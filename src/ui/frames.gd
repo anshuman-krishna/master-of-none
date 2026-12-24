@@ -3,6 +3,9 @@ extends RefCounted
 ## the three kinds of box in the game: paper for speech, purple hatching for thoughts, a printed sheet
 ## for documents. drawn, not pictures, because they have to grow with the text.
 
+## how large a portrait is with its frame.
+const PORTRAIT: float = 50.0
+
 static var _hatch: ImageTexture
 
 static func paper(on: CanvasItem, r: Rect2) -> void:
@@ -19,6 +22,12 @@ static func thought(on: CanvasItem, r: Rect2) -> void:
 static func sheet(on: CanvasItem, r: Rect2) -> void:
 	on.draw_rect(r, Palette.INK)
 	on.draw_rect(r.grow(-1), Palette.CLINIC_WHITE)
+
+static func portrait(on: CanvasItem, at: Vector2, who: Texture2D) -> void:
+	var r: Rect2 = Rect2(at, Vector2(PORTRAIT, PORTRAIT))
+	on.draw_rect(r, Palette.INK)
+	on.draw_rect(r.grow(-1), Palette.PAPER_MID)
+	on.draw_texture(who, at + Vector2(2, 2))
 
 static func tag(on: CanvasItem, at: Vector2, name: String) -> void:
 	var width: float = Lettering.measure(name, Lettering.Face.SPOKEN)

@@ -4,6 +4,7 @@ extends Control
 ## empty. see docs/DIALOGUE_FORMAT.md.
 
 const FOLDER: String = "res://data/dialogue/ch0/%s.json"
+const PORTRAITS: String = "res://assets/sprites/portraits/%s.png"
 const LETTERS_PER_SECOND: float = 30.0
 const PAUSES: Dictionary = {",": 0.15, ".": 0.35}
 const ELLIPSIS_PAUSE: float = 0.6
@@ -18,6 +19,7 @@ var waiting: bool = false
 
 var _node: Dictionary = {}
 var _text: TextBlock = TextBlock.new()
+var _portrait: Texture2D
 var _asked_on: bool = false
 var _blink: float = 0.0
 var _options: Array = []
@@ -55,7 +57,7 @@ func cut_off(id: String, after: int, seconds: float) -> void:
 
 func _start_saying(id: String, seconds: float) -> Act:
 	var line: Dictionary = _read(id)[0]
-	_node = {"type": "mute", "speaker": line["speaker"]}
+	_node = line.merged({"type": "mute"}, true)
 	_text.text = line["text"]
 	_text.shown = 0
 	_lay_out()
@@ -169,6 +171,10 @@ func _box() -> Rect2:
 func _named() -> bool:
 	return _node.get("type", "") in ["say", "mute"] or _node.get("header", "") != ""
 
+## the two jacks do not look the same. nobody else changes.
+func _portrait_id() -> String:
+	return _node["portrait"] + ("_" + GameState.who() if _node["speaker"] == "jack" else "")
+
 func _lay_out() -> void:
 	match _node.get("type", ""):
 		"think":
@@ -183,6 +189,7 @@ func _lay_out() -> void:
 			_text.color = Palette.INK
 			_text.italic = false
 			_text.face = Lettering.Face.SPOKEN
+	_portrait = load(PORTRAITS % _portrait_id()) if _node.has("portrait") else null
 	var box: Rect2 = _box()
 	var down: float = MARGIN + (Lettering.line_height(Lettering.Face.SPOKEN) + 1 if _named() else 0)
 	_text.position = box.position + Vector2(MARGIN, down)
@@ -200,6 +207,8 @@ func _draw() -> void:
 			Frames.sheet(self, box)
 			Lettering.draw(self, box.position + Vector2(MARGIN, MARGIN - 2), _node.get("header", ""), Lettering.Face.PRINTED, Palette.STONE)
 		_:
+			if _portrait != null:
+				Frames.portrait(self, Vector2(box.position.x + MARGIN - 2, box.end.y - 1 if on_top else box.position.y + 1 - Frames.PORTRAIT), _portrait)
 			Frames.paper(self, box)
 			if _node.has("speaker"):
 				Frames.tag(self, box.position + Vector2(MARGIN - 2, 4), _node["speaker"])

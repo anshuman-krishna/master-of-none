@@ -9,6 +9,7 @@ const Cast = preload("cast.gd")
 const HouseProps = preload("house_props.gd")
 const Lookup = preload("lookup.gd")
 const Pages = preload("pages.gd")
+const Portraits = preload("portraits.gd")
 const Road = preload("road.gd")
 const Shore = preload("shore.gd")
 const Views = preload("views.gd")
@@ -22,6 +23,7 @@ func _init() -> void:
 		"cast": Cast.draw,
 		"house": HouseProps.draw,
 		"pages": Pages.draw,
+		"portraits": Portraits.draw,
 		"road": Road.draw,
 		"shore": Shore.draw,
 		"views": Views.draw,
