@@ -87,7 +87,7 @@ func _test_input_map() -> void:
 	var enter: InputEventKey = InputEventKey.new()
 	enter.physical_keycode = KEY_ENTER
 	enter.pressed = true
-	_check("input: enter moves a line of dialogue on", enter.is_action_pressed("advance_dialogue"))
+	_check("input: enter does what space does", enter.is_action_pressed("interact"))
 
 func _test_token_resolver() -> void:
 	_check("token resolver: boy pronoun set",
@@ -453,6 +453,17 @@ func _test_rebinding() -> void:
 	twice.close()
 	Settings.load_file()
 	_check("keys: one key cannot be stored for two actions", Settings.first_key("move_up") == KEY_T and Settings.first_key("move_down") != KEY_T)
+	Settings.reset_bindings()
+
+	var e: InputEventKey = InputEventKey.new()
+	e.physical_keycode = KEY_E
+	e.pressed = true
+	_check("keys: e is a spare key for doing things", e.is_action("interact"))
+	Settings.bind_key("open_map", KEY_E)
+	_check("keys: a spare key can be given away", e.is_action("open_map") and not e.is_action("interact"))
+	Settings.save_file()
+	Settings.load_file()
+	_check("keys: and stays given away", e.is_action("open_map") and not e.is_action("interact"))
 	Settings.reset_bindings()
 
 func _test_event_registry() -> void:

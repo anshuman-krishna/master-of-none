@@ -70,7 +70,7 @@ func bind_button(action: String, button: JoyButton) -> String:
 func reset_bindings() -> void:
 	_keys.clear()
 	_buttons.clear()
-	InputMap.load_from_project_settings()
+	_use_bindings()
 	changed.emit()
 
 func first_key(action: String) -> Key:
@@ -108,11 +108,7 @@ func load_file() -> void:
 				_values[option] = stored[option]
 		_read_bindings(stored.get("keys"), _keys)
 		_read_bindings(stored.get("buttons"), _buttons)
-	InputMap.load_from_project_settings()
-	for action: String in _keys:
-		_replace_events(action, _key_event(_keys[action]))
-	for action: String in _buttons:
-		_replace_events(action, _button_event(_buttons[action]))
+	_use_bindings()
 	for option: String in DEFAULTS:
 		_apply(option)
 	changed.emit()
@@ -146,11 +142,22 @@ func _bind(table: Dictionary, action: String, code: int, current: Callable) -> S
 	table[action] = code
 	if not other.is_empty():
 		table[other] = before
-	for touched: String in [action, other]:
-		if not touched.is_empty():
-			_replace_events(touched, _key_event(table[touched]) if table == _keys else _button_event(table[touched]))
+	_use_bindings()
 	changed.emit()
 	return other
+
+func _use_bindings() -> void:
+	InputMap.load_from_project_settings()
+	for action: String in _buttons:
+		_replace_events(action, _button_event(_buttons[action]))
+	for action: String in _keys:
+		_replace_events(action, _key_event(_keys[action]))
+	# most actions come with a spare key. once somebody wants it for something else, it is only that
+	for action: String in REBINDABLE:
+		for event: InputEvent in InputMap.action_get_events(action):
+			if event is InputEventKey and not _keys.has(action) and first_key(action) != (event as InputEventKey).physical_keycode \
+					and _keys.values().has(int((event as InputEventKey).physical_keycode)):
+				InputMap.action_erase_event(action, event)
 
 func _key_event(code: int) -> InputEventKey:
 	var event: InputEventKey = InputEventKey.new()
