@@ -32,8 +32,10 @@ func _bring_it(pieces: int) -> void:
 	var cat: Actor = warehouse.add_actor(CAT, warehouse.place("beside"), "down", "look")
 	await stage.cover.open(0.8)
 	await use(["dish"])
+	warehouse.dish(true, pieces > 0)
 	cat.go(warehouse.place("beside") + Vector2(-14, 6), 40.0, "walk", "look")
 	await wait(1.6 + pieces * 0.8)
+	warehouse.dish(true)
 	cat.pose = "loaf"
 	await wait(2.0)
 	await stage.cover.shut(1.0)

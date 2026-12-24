@@ -17,9 +17,9 @@ func play() -> void:
 func _set_up(at: String, weeks: String) -> void:
 	_warehouse = enter("warehouse", at) as Warehouse
 	_warehouse.mood("gold")
-	_warehouse.water(0.28)
+	_warehouse.water(0.17)
 	_warehouse.shelter(4)
-	_cat = _warehouse.add_actor("res://assets/sprites/cats/cat.tres", _warehouse.place("beside") + Vector2(24, 4), "down", "loaf")
+	_cat = _warehouse.add_actor("res://assets/sprites/cats/cat.tres", _warehouse.place("beside") + Vector2(26, 8), "down", "loaf")
 	_kittens.clear()
 	for i: int in range(CATS.size()):
 		var kitten: Kitten = Kitten.born(CATS[i], _cat.position + Vector2(-26 + i * 9, 10 + (i % 2) * 5))

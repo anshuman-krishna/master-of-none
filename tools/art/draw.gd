@@ -7,6 +7,7 @@ const Cast = preload("cast.gd")
 const HouseProps = preload("house_props.gd")
 const Lookup = preload("lookup.gd")
 const Shore = preload("shore.gd")
+const Warehouse = preload("warehouse.gd")
 
 func _init() -> void:
 	var parts: Dictionary = {
@@ -14,6 +15,7 @@ func _init() -> void:
 		"cast": Cast.draw,
 		"house": HouseProps.draw,
 		"shore": Shore.draw,
+		"warehouse": Warehouse.draw,
 	}
 	var wanted: PackedStringArray = OS.get_cmdline_user_args()
 	for part: String in parts:

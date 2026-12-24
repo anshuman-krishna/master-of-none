@@ -1,13 +1,27 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=28 format=3]
 
 [ext_resource type="Script" path="res://src/rooms/warehouse.gd" id="1"]
-[ext_resource type="Script" path="res://src/stage/spot.gd" id="2"]
+[ext_resource type="Script" path="res://src/world/lake.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/warehouse/warehouse.png" id="3"]
+[ext_resource type="Script" path="res://src/world/flood.gd" id="4"]
+[ext_resource type="Texture2D" path="res://assets/sprites/warehouse/floor_height.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/sprites/warehouse/crates.png" id="6"]
+[ext_resource type="Texture2D" path="res://assets/sprites/warehouse/pallets.png" id="7"]
+[ext_resource type="Texture2D" path="res://assets/sprites/warehouse/barrel.png" id="8"]
+[ext_resource type="Texture2D" path="res://assets/sprites/warehouse/rope.png" id="9"]
+[ext_resource type="Texture2D" path="res://assets/sprites/warehouse/boards_3.png" id="10"]
+[ext_resource type="Texture2D" path="res://assets/sprites/warehouse/shelter_1.png" id="11"]
+[ext_resource type="Texture2D" path="res://assets/sprites/warehouse/dish.png" id="12"]
+[ext_resource type="Texture2D" path="res://assets/sprites/warehouse/carton.png" id="13"]
+[ext_resource type="Texture2D" path="res://assets/sprites/warehouse/door_light.png" id="14"]
+[ext_resource type="Script" path="res://src/world/falling.gd" id="15"]
+[ext_resource type="Script" path="res://src/stage/spot.gd" id="16"]
 
-[sub_resource type="RectangleShape2D" id="r480x22_walls"]
-size = Vector2(480, 22)
+[sub_resource type="RectangleShape2D" id="r480x48_walls"]
+size = Vector2(480, 48)
 
-[sub_resource type="RectangleShape2D" id="r14x270_walls"]
-size = Vector2(14, 270)
+[sub_resource type="RectangleShape2D" id="r12x270_walls"]
+size = Vector2(12, 270)
 
 [sub_resource type="RectangleShape2D" id="r90x10_walls"]
 size = Vector2(90, 10)
@@ -18,11 +32,24 @@ size = Vector2(346, 10)
 [sub_resource type="RectangleShape2D" id="r44x10_walls"]
 size = Vector2(44, 10)
 
-[sub_resource type="RectangleShape2D" id="r52x14_walls"]
-size = Vector2(52, 14)
+[sub_resource type="RectangleShape2D" id="r80x12_walls"]
+size = Vector2(80, 12)
 
-[sub_resource type="RectangleShape2D" id="r40x12_walls"]
-size = Vector2(40, 12)
+[sub_resource type="RectangleShape2D" id="r64x24_walls"]
+size = Vector2(64, 24)
+
+[sub_resource type="RectangleShape2D" id="r56x16_walls"]
+size = Vector2(56, 16)
+
+[sub_resource type="RectangleShape2D" id="r24x9_walls"]
+size = Vector2(24, 9)
+
+[sub_resource type="RectangleShape2D" id="r48x15_walls"]
+size = Vector2(48, 15)
+
+[sub_resource type="CanvasItemMaterial" id="adds"]
+blend_mode = 1
+light_mode = 1
 
 [node name="Warehouse" type="Node2D"]
 script = ExtResource("1")
@@ -31,78 +58,93 @@ ground = "stone"
 [node name="Air" type="CanvasModulate" parent="."]
 color = Color(1, 1, 1, 1)
 
-[node name="Set" type="Node2D" parent="."]
+[node name="Lake" type="ColorRect" parent="."]
+offset_left = 322.0
+offset_top = 12.0
+offset_right = 454.0
+offset_bottom = 112.0
+script = ExtResource("2")
+horizon = 30.0
+mouse_filter = 2
 
-[node name="Floor" type="ColorRect" parent="Set"]
-offset_left = 0.0
-offset_top = 0.0
+[node name="Set" type="Sprite2D" parent="."]
+texture = ExtResource("3")
+centered = false
+
+[node name="Flood" type="ColorRect" parent="."]
+offset_top = 92.0
 offset_right = 480.0
 offset_bottom = 270.0
-color = Color(0.2745, 0.3373, 0.4, 1)
 mouse_filter = 2
-
-[node name="BackWall" type="ColorRect" parent="Set"]
-offset_left = 0.0
-offset_top = 0.0
-offset_right = 480.0
-offset_bottom = 70.0
-color = Color(0.1804, 0.1216, 0.1098, 1)
-mouse_filter = 2
-
-[node name="LakeDoor" type="ColorRect" parent="Set"]
-offset_left = 350.0
-offset_top = 10.0
-offset_right = 460.0
-offset_bottom = 70.0
-color = Color(0.3725, 0.6275, 0.8, 1)
-mouse_filter = 2
-
-[node name="Water" type="ColorRect" parent="."]
-offset_left = 0.0
-offset_top = 70.0
-offset_right = 480.0
-offset_bottom = 270.0
-color = Color(0.1569, 0.3176, 0.4902, 0.6)
-mouse_filter = 2
+script = ExtResource("4")
+floor_height = ExtResource("5")
 
 [node name="Actors" type="Node2D" parent="."]
 y_sort_enabled = true
 
-[node name="Shelter" type="Node2D" parent="Actors"]
-position = Vector2(330, 150)
+[node name="Crates" type="Sprite2D" parent="Actors"]
+position = Vector2(46, 150)
+texture = ExtResource("6")
+centered = false
+offset = Vector2(-32, -58)
 
-[node name="Shape" type="ColorRect" parent="Actors/Shelter"]
-offset_left = -26.0
-offset_top = -30.0
-offset_right = 26.0
-offset_bottom = 0.0
-color = Color(0.5608, 0.4078, 0.2667, 1)
-mouse_filter = 2
+[node name="Pallets" type="Sprite2D" parent="Actors"]
+position = Vector2(46, 218)
+texture = ExtResource("7")
+centered = false
+offset = Vector2(-31, -60)
 
-[node name="Boards" type="Node2D" parent="Actors"]
-position = Vector2(96, 112)
+[node name="Barrel" type="Sprite2D" parent="Actors"]
+position = Vector2(262, 128)
+texture = ExtResource("8")
+centered = false
+offset = Vector2(-12, -34)
 
-[node name="Shape" type="ColorRect" parent="Actors/Boards"]
-offset_left = -20.0
-offset_top = -26.0
-offset_right = 20.0
-offset_bottom = 0.0
-color = Color(0.7098, 0.5412, 0.3608, 1)
-mouse_filter = 2
+[node name="Rope" type="Sprite2D" parent="Actors"]
+position = Vector2(222, 120)
+texture = ExtResource("9")
+centered = false
+offset = Vector2(-13, -14)
+
+[node name="Boards" type="Sprite2D" parent="Actors"]
+position = Vector2(128, 136)
+texture = ExtResource("10")
+centered = false
+offset = Vector2(-26, -24)
+
+[node name="Shelter" type="Sprite2D" parent="Actors"]
+position = Vector2(330, 152)
+texture = ExtResource("11")
+centered = false
+offset = Vector2(-30, -40)
+
+[node name="Dish" type="Sprite2D" parent="Actors"]
+position = Vector2(258, 184)
+texture = ExtResource("12")
+centered = false
+offset = Vector2(-8, -9)
+visible = false
+
+[node name="Carton" type="Sprite2D" parent="Actors"]
+position = Vector2(180, 228)
+texture = ExtResource("13")
+centered = false
+offset = Vector2(-15, -22)
+visible = false
 
 [node name="Walls" type="StaticBody2D" parent="."]
 
 [node name="Wall1" type="CollisionShape2D" parent="Walls"]
-position = Vector2(240.0, 61.0)
-shape = SubResource("r480x22_walls")
+position = Vector2(240.0, 74.0)
+shape = SubResource("r480x48_walls")
 
 [node name="Wall2" type="CollisionShape2D" parent="Walls"]
-position = Vector2(7.0, 135.0)
-shape = SubResource("r14x270_walls")
+position = Vector2(6.0, 135.0)
+shape = SubResource("r12x270_walls")
 
 [node name="Wall3" type="CollisionShape2D" parent="Walls"]
-position = Vector2(473.0, 135.0)
-shape = SubResource("r14x270_walls")
+position = Vector2(474.0, 135.0)
+shape = SubResource("r12x270_walls")
 
 [node name="Wall4" type="CollisionShape2D" parent="Walls"]
 position = Vector2(45.0, 267.0)
@@ -117,12 +159,69 @@ position = Vector2(112.0, 273.0)
 shape = SubResource("r44x10_walls")
 
 [node name="Wall7" type="CollisionShape2D" parent="Walls"]
-position = Vector2(330.0, 143.0)
-shape = SubResource("r52x14_walls")
+position = Vector2(330.0, 144.0)
+shape = SubResource("r80x12_walls")
 
 [node name="Wall8" type="CollisionShape2D" parent="Walls"]
-position = Vector2(96.0, 106.0)
-shape = SubResource("r40x12_walls")
+position = Vector2(46.0, 138.0)
+shape = SubResource("r64x24_walls")
+
+[node name="Wall9" type="CollisionShape2D" parent="Walls"]
+position = Vector2(46.0, 210.0)
+shape = SubResource("r56x16_walls")
+
+[node name="Wall10" type="CollisionShape2D" parent="Walls"]
+position = Vector2(262.0, 122.5)
+shape = SubResource("r24x9_walls")
+
+[node name="Wall11" type="CollisionShape2D" parent="Walls"]
+position = Vector2(128.0, 127.5)
+shape = SubResource("r48x15_walls")
+
+[node name="Daylight" type="PointLight2D" parent="."]
+position = Vector2(353, 177)
+texture = ExtResource("14")
+
+[node name="Shafts" type="Node2D" parent="."]
+z_index = 4
+
+[node name="Shaft1" type="Polygon2D" parent="Shafts"]
+material = SubResource("adds")
+polygon = PackedVector2Array(204, 0, 222, 0, 186, 214, 140, 220)
+vertex_colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0)
+
+[node name="Shaft2" type="Polygon2D" parent="Shafts"]
+material = SubResource("adds")
+polygon = PackedVector2Array(96, 0, 106, 0, 58, 176, 30, 180)
+vertex_colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0)
+
+[node name="Shaft3" type="Polygon2D" parent="Shafts"]
+material = SubResource("adds")
+polygon = PackedVector2Array(268, 0, 276, 0, 262, 196, 238, 198)
+vertex_colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0)
+
+[node name="Dust" type="CPUParticles2D" parent="."]
+z_index = 4
+position = Vector2(190, 120)
+amount = 22
+lifetime = 9.0
+preprocess = 9.0
+emission_shape = 3
+emission_rect_extents = Vector2(150, 90)
+direction = Vector2(1, 0.3)
+spread = 60.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 1.5
+initial_velocity_max = 5.0
+color = Color(0.9765, 0.7843, 0.4667, 0.6)
+
+[node name="Drips" type="ColorRect" parent="."]
+z_index = 4
+visible = false
+offset_right = 300.0
+offset_bottom = 262.0
+modulate = Color(1, 1, 1, 0.45)
+script = ExtResource("15")
 
 [node name="Places" type="Node2D" parent="."]
 
@@ -130,19 +229,19 @@ shape = SubResource("r40x12_walls")
 position = Vector2(112, 250)
 
 [node name="middle" type="Marker2D" parent="Places"]
-position = Vector2(230, 170)
+position = Vector2(210, 196)
 
 [node name="hiding" type="Marker2D" parent="Places"]
-position = Vector2(420, 96)
+position = Vector2(286, 122)
 
 [node name="beside" type="Marker2D" parent="Places"]
-position = Vector2(292, 166)
+position = Vector2(266, 176)
 
 [node name="in_the_shelter" type="Marker2D" parent="Places"]
-position = Vector2(330, 152)
+position = Vector2(318, 156)
 
 [node name="on_top" type="Marker2D" parent="Places"]
-position = Vector2(330, 122)
+position = Vector2(330, 114)
 
 [node name="near_door" type="Marker2D" parent="Places"]
 position = Vector2(150, 226)
@@ -150,91 +249,101 @@ position = Vector2(150, 226)
 [node name="far_side" type="Marker2D" parent="Places"]
 position = Vector2(420, 210)
 
-[node name="boards" type="Marker2D" parent="Places"]
-position = Vector2(96, 122)
+[node name="on_crates" type="Marker2D" parent="Places"]
+position = Vector2(50, 98)
+
+[node name="on_pallets" type="Marker2D" parent="Places"]
+position = Vector2(48, 162)
+
+[node name="on_barrel" type="Marker2D" parent="Places"]
+position = Vector2(262, 98)
 
 [node name="Spots" type="Node2D" parent="."]
 
 [node name="door" type="Marker2D" parent="Spots"]
 position = Vector2(112, 254)
-script = ExtResource("2")
+script = ExtResource("16")
 verb = "go out"
 reach = 16.0
-label = Vector2(0, -46)
+label = Vector2(0, -50)
 
 [node name="boards" type="Marker2D" parent="Spots"]
-position = Vector2(96, 122)
-script = ExtResource("2")
+position = Vector2(128, 142)
+script = ExtResource("16")
 verb = "take one"
-reach = 22.0
-label = Vector2(0, -48)
+reach = 26.0
+label = Vector2(0, -50)
 
 [node name="shelter" type="Marker2D" parent="Spots"]
-position = Vector2(330, 158)
-script = ExtResource("2")
+position = Vector2(330, 160)
+script = ExtResource("16")
 verb = "put it up"
 hold = 1.4
-reach = 24.0
-label = Vector2(0, -52)
+reach = 26.0
+label = Vector2(0, -58)
 
 [node name="beside" type="Marker2D" parent="Spots"]
-position = Vector2(292, 166)
-script = ExtResource("2")
+position = Vector2(266, 176)
+script = ExtResource("16")
 verb = "sit down"
 reach = 18.0
-label = Vector2(0, -46)
+label = Vector2(0, -50)
 
 [node name="dish" type="Marker2D" parent="Spots"]
-position = Vector2(270, 176)
-script = ExtResource("2")
+position = Vector2(250, 190)
+script = ExtResource("16")
 verb = "put it down"
 hold = 0.8
 reach = 18.0
-label = Vector2(0, -46)
+label = Vector2(0, -50)
 
 [node name="top" type="Marker2D" parent="Spots"]
-position = Vector2(330, 158)
-script = ExtResource("2")
+position = Vector2(330, 164)
+script = ExtResource("16")
 verb = "pat the roof"
 hold = 0.8
-reach = 26.0
-label = Vector2(0, -52)
+reach = 28.0
+label = Vector2(0, -66)
 
 [node name="carton" type="Marker2D" parent="Spots"]
-position = Vector2(180, 226)
-script = ExtResource("2")
-verb = "put them in"
+position = Vector2(180, 234)
+script = ExtResource("16")
+verb = "pick it up"
 hold = 0.6
 reach = 20.0
-label = Vector2(0, -46)
+label = Vector2(0, -50)
 
 [node name="one" type="Marker2D" parent="Spots"]
-position = Vector2(372, 120)
-script = ExtResource("2")
-verb = "pick up"
-reach = 18.0
-label = Vector2(0, -40)
+position = Vector2(330, 164)
+script = ExtResource("16")
+verb = "lift in"
+hold = 0.7
+reach = 28.0
+label = Vector2(0, -66)
 
 [node name="two" type="Marker2D" parent="Spots"]
-position = Vector2(400, 180)
-script = ExtResource("2")
-verb = "pick up"
-reach = 18.0
-label = Vector2(0, -40)
+position = Vector2(84, 154)
+script = ExtResource("16")
+verb = "lift in"
+hold = 0.7
+reach = 20.0
+label = Vector2(0, -50)
 
 [node name="three" type="Marker2D" parent="Spots"]
-position = Vector2(330, 158)
-script = ExtResource("2")
-verb = "pick up"
-reach = 22.0
-label = Vector2(0, -40)
+position = Vector2(80, 220)
+script = ExtResource("16")
+verb = "lift in"
+hold = 0.7
+reach = 20.0
+label = Vector2(0, -50)
 
 [node name="four" type="Marker2D" parent="Spots"]
-position = Vector2(240, 110)
-script = ExtResource("2")
-verb = "pick up"
-reach = 18.0
-label = Vector2(0, -40)
+position = Vector2(262, 136)
+script = ExtResource("16")
+verb = "lift in"
+hold = 0.7
+reach = 20.0
+label = Vector2(0, -50)
 
 [node name="Camera" type="Camera2D" parent="."]
 position = Vector2(240, 135)

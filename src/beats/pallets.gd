@@ -13,11 +13,13 @@ func play() -> void:
 	await stage.cover.open(1.0)
 	await _build(warehouse)
 	await wait(0.7)
-	warehouse.shelter(0)
+	warehouse.fall_down()
 	Sound.step("wood")
 	cat.go(warehouse.place("hiding"), 130.0, "run", "look")
 	await wait(2.2)
+	warehouse.loose_boards(3)
 	await _build(warehouse)
+	warehouse.shelter(1)
 	await wait(1.2)
 	cat.go(warehouse.place("in_the_shelter"), 34.0, "walk", "loaf")
 	await cat.arrived
@@ -32,6 +34,7 @@ func _build(warehouse: Warehouse) -> void:
 	for i: int in range(BOARDS):
 		await use(["boards"])
 		warehouse.jack.carrying = "board"
+		warehouse.loose_boards(BOARDS - 1 - i)
 		await use(["shelter"])
 		warehouse.jack.carrying = ""
-		warehouse.shelter(1)
+		warehouse.half_built(i + 1)

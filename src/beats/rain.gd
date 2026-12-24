@@ -3,10 +3,11 @@ extends Beat
 
 const CATS: Array[String] = ["kit_ginger", "kit_grey", "kit_patch", "kit_calico"]
 const SPOTS: Array[String] = ["one", "two", "three", "four"]
+const PERCHES: Array[String] = ["on_top", "on_crates", "on_pallets", "on_barrel"]
 const WADING: float = 0.62
 
 var _warehouse: Warehouse
-var _level: float = 0.5
+var _level: float = 0.4
 var _dry_pace: float = 0.0
 
 func play() -> void:
@@ -28,9 +29,11 @@ func _out_of_the_water() -> void:
 	_warehouse = warehouse
 	warehouse.mood("rain")
 	warehouse.shelter(4)
+	warehouse.carton(true)
 	var kittens: Array[Kitten] = []
 	for i: int in range(CATS.size()):
-		var kitten: Kitten = Kitten.born(CATS[i], warehouse.spot(SPOTS[i]).position + Vector2(0, -10))
+		var kitten: Kitten = Kitten.born(CATS[i], warehouse.place(PERCHES[i]))
+		kitten.z_index = 1
 		kitten.mind = Kitten.Mind.HELD
 		kitten.pose = "look"
 		warehouse.actors.add_child(kitten)
@@ -38,6 +41,7 @@ func _out_of_the_water() -> void:
 	var cat: Actor = warehouse.add_actor("res://assets/sprites/cats/cat.tres", warehouse.place("in_the_shelter"), "down", "look")
 	await stage.cover.open(1.2)
 	await use(["carton"])
+	warehouse.carton(false)
 	warehouse.jack.carrying = "box"
 	await use(SPOTS, func(spot: String) -> void: kittens[SPOTS.find(spot)].queue_free())
 	cat.go(warehouse.place("entrance") + Vector2(20, -6), 60.0, "walk", "look")
