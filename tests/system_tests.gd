@@ -1,27 +1,27 @@
 extends Node
-# owns: a permanent, rerunnable regression suite for the static-dispatch gameplay systems and
-#   the two autoloads that persist state (SaveManager, GameState). replaces the disposable
-#   boot.gd swaps this project used before to hand-verify the same behaviour by hand each time.
-# does not own: dialogue content validation (see tests/lint_dialogue.gd), or any visual/pixel
-#   check, since headless mode cannot produce a real frame to inspect
-#
-# run with: godot --headless --path . res://tests/system_tests.tscn
-#
-# touches the real user:// save and settings files while it runs, since GameState, SaveManager
-# and SettingsSystem have no test-only path to write to. backs both up before running and
-# restores them afterwards, deleting them again if they did not exist beforehand.
+## checks for the systems behind the game and for the files it writes.
+## godot --headless --path . res://tests/system_tests.tscn
+##
+## saves go to a folder of their own. settings still use the real file, so that one is put back afterwards.
+
+const SAVES: String = "user://test_saves"
 
 var _pass_count: int = 0
 var _fail_count: int = 0
 
 func _ready() -> void:
-	_reset_game_state()
+	SaveManager.folder = SAVES
+	_clear_saves()
+	GameState.reset()
 	var backups: Dictionary = _backup_user_files()
 
 	_test_input_map()
 	_test_token_resolver()
 	_test_player_tokens()
-	_test_save_manager()
+	_test_save_round_trip()
+	_test_save_survives_a_crash()
+	_test_save_refuses_bad_files()
+	_test_save_checks_every_field()
 	_test_upkeep_system()
 	_test_debt_system()
 	_test_skill_system()
@@ -32,6 +32,7 @@ func _ready() -> void:
 	_test_event_registry()
 
 	_restore_user_files(backups)
+	_clear_saves()
 
 	if _fail_count > 0:
 		printerr("system_tests: %d failed, %d passed" % [_fail_count, _pass_count])
@@ -47,24 +48,14 @@ func _check(check_name: String, condition: bool) -> void:
 		_fail_count += 1
 		printerr("FAIL: %s" % check_name)
 
-func _reset_game_state() -> void:
-	GameState.current_chapter = 0
-	GameState.pronoun = 0
-	GameState.flags = {}
-	GameState.player_tokens = {}
-	GameState.current_day = 0
-	GameState.hunger = 100.0
-	GameState.hydration = 100.0
-	GameState.debt = 0.0
-	GameState.cash = 0.0
-	GameState.skills = {}
-	GameState.letters = []
-	GameState.scheduled_letters = []
-	GameState.map_stage = 0
+func _clear_saves() -> void:
+	DirAccess.make_dir_recursive_absolute(SAVES)
+	for file_name: String in DirAccess.get_files_at(SAVES):
+		DirAccess.remove_absolute(SAVES.path_join(file_name))
 
 func _backup_user_files() -> Dictionary:
 	var backups: Dictionary = {}
-	for path: String in [SaveManager.SAVE_PATH, SettingsSystem.SETTINGS_PATH]:
+	for path: String in [SettingsSystem.SETTINGS_PATH]:
 		if FileAccess.file_exists(path):
 			var file: FileAccess = FileAccess.open(path, FileAccess.READ)
 			backups[path] = file.get_as_text()
@@ -72,7 +63,7 @@ func _backup_user_files() -> Dictionary:
 	return backups
 
 func _restore_user_files(backups: Dictionary) -> void:
-	for path: String in [SaveManager.SAVE_PATH, SettingsSystem.SETTINGS_PATH]:
+	for path: String in [SettingsSystem.SETTINGS_PATH]:
 		if backups.has(path):
 			var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
 			file.store_string(backups[path])
@@ -123,22 +114,140 @@ func _test_player_tokens() -> void:
 	_check("game state: control characters are stripped",
 		GameState.get_player_token("kitten_1") == "abc")
 
-func _test_save_manager() -> void:
-	GameState.current_chapter = 2
-	GameState.set_flag("met_fen", true)
-	GameState.cash = 40.0
-	var saved: bool = SaveManager.save_game()
-	_check("save manager: save_game reports success", saved)
+func _write(file_name: String, text: String) -> void:
+	var file: FileAccess = FileAccess.open(SAVES.path_join(file_name), FileAccess.WRITE)
+	file.store_string(text)
+	file.close()
 
-	GameState.current_chapter = 0
-	GameState.flags = {}
-	GameState.cash = 0.0
+func _read(file_name: String) -> String:
+	return FileAccess.get_file_as_string(SAVES.path_join(file_name))
 
-	var loaded: bool = SaveManager.load_game()
-	_check("save manager: load_game reports success", loaded)
-	_check("save manager: chapter round trips", GameState.current_chapter == 2)
-	_check("save manager: flag round trips", GameState.get_flag("met_fen") == true)
-	_check("save manager: cash round trips", is_equal_approx(GameState.cash, 40.0))
+func _a_run(day: int) -> void:
+	GameState.reset()
+	GameState.beat = "somewhere"
+	GameState.pronoun = GameState.Pronoun.GIRL
+	GameState.current_day = day
+	GameState.hunger = 61.5
+	GameState.set_flag("tins_watered", 3)
+	GameState.set_flag("door_open", true)
+	GameState.set_player_token("kitten_1", "ash")
+	SkillSystem.increase_level("repair", 1)
+	LetterSystem.receive_letter("water")
+
+func _test_save_round_trip() -> void:
+	_check("saves: an empty slot says so", SaveManager.look(1)["health"] == SaveManager.Health.EMPTY and SaveManager.latest() == 0)
+	SaveManager.slot = 1
+	_a_run(4)
+	_check("saves: writing works", SaveManager.save_game())
+	SaveManager.slot = 2
+	_a_run(9)
+	_check("saves: a second slot works", SaveManager.save_game())
+	GameState.reset()
+	_check("saves: slot one loads", SaveManager.load_game(1) == SaveManager.Health.GOOD and SaveManager.slot == 1)
+	_check("saves: everything comes back", GameState.current_day == 4 and GameState.beat == "somewhere"
+		and GameState.pronoun == GameState.Pronoun.GIRL and is_equal_approx(GameState.hunger, 61.5)
+		and GameState.get_flag("tins_watered") == 3 and GameState.get_flag("door_open") == true
+		and GameState.get_player_token("kitten_1") == "ash" and SkillSystem.get_level("repair") == 1
+		and LetterSystem.get_unopened_count() == 1)
+	_check("saves: slots do not share", SaveManager.load_game(2) == SaveManager.Health.GOOD and GameState.current_day == 9)
+	SaveManager.erase(2)
+	_check("saves: erasing one leaves the other", SaveManager.look(2)["health"] == SaveManager.Health.EMPTY
+		and SaveManager.look(1)["health"] == SaveManager.Health.GOOD and SaveManager.latest() == 1)
+	SaveManager.slot = 0
+	_check("saves: no slot, no write", not SaveManager.save_game())
+
+## the three states a slot can be left in when the power goes during a write.
+func _test_save_survives_a_crash() -> void:
+	_clear_saves()
+	SaveManager.slot = 1
+	_a_run(1)
+	SaveManager.save_game()
+	var old: String = _read("slot_1.json")
+	_a_run(2)
+	SaveManager.save_game()
+	var newer: String = _read("slot_1.json")
+	_check("saves: the last good save is kept", _read("slot_1.bak") == old)
+
+	_write("slot_1.new", newer.left(newer.length() / 2))
+	_check("saves: half a new file is ignored", SaveManager.load_game(1) == SaveManager.Health.GOOD and GameState.current_day == 2)
+
+	DirAccess.remove_absolute(SAVES.path_join("slot_1.json"))
+	_write("slot_1.new", newer)
+	_check("saves: a finished file that was never swapped in is used",
+		SaveManager.load_game(1) == SaveManager.Health.RESTORED and GameState.current_day == 2)
+
+	DirAccess.remove_absolute(SAVES.path_join("slot_1.new"))
+	_write("slot_1.json", newer.left(newer.length() - 20))
+	_check("saves: a damaged file falls back to the one before",
+		SaveManager.load_game(1) == SaveManager.Health.RESTORED and GameState.current_day == 1)
+
+	_a_run(3)
+	_check("saves: saving over a damaged file works", SaveManager.save_game() and SaveManager.load_game(1) == SaveManager.Health.GOOD)
+	_check("saves: the damaged file is set aside", FileAccess.file_exists(SAVES.path_join("slot_1.broken")) and _read("slot_1.bak") == old)
+
+func _test_save_refuses_bad_files() -> void:
+	_clear_saves()
+	SaveManager.slot = 1
+	_a_run(5)
+	SaveManager.save_game()
+	var good: String = _read("slot_1.json")
+	SaveManager.erase(1)
+	GameState.reset()
+	GameState.current_day = 77
+	var bad: Dictionary = {
+		"an empty file": "",
+		"not json": "hello",
+		"a list": "[1, 2, 3]",
+		"cut short": good.left(good.length() / 3),
+		"an edited number": good.replace("61.5", "99.5"),
+		"no checksum": good.replace("\"check\"", "\"chock\""),
+		"an old layout": "{\"save_version\": 1, \"game_state\": {}}",
+		"a run that is a word": "{\"version\": 2, \"check\": \"\", \"run\": \"no\"}",
+		"far too big": good + " ".repeat(SaveManager.MAX_BYTES),
+		"nested a thousand deep": "[".repeat(1000) + "]".repeat(1000),
+	}
+	for what: String in bad:
+		_write("slot_1.json", bad[what])
+		_check("saves: refuses %s" % what, SaveManager.load_game(1) == SaveManager.Health.DAMAGED and GameState.current_day == 77)
+	var binary: FileAccess = FileAccess.open(SAVES.path_join("slot_1.json"), FileAccess.WRITE)
+	binary.store_buffer(PackedByteArray([0, 255, 0, 17, 254, 0, 3]))
+	binary.close()
+	_check("saves: refuses binary junk", SaveManager.load_game(1) == SaveManager.Health.DAMAGED)
+	_write("slot_1.json", good.replace("\"version\": 2", "\"version\": 3"))
+	_check("saves: a save from a later version is left alone", SaveManager.load_game(1) == SaveManager.Health.NEWER)
+	SaveManager.erase(1)
+
+## a correct checksum is not enough: these are files somebody signed again after editing them.
+func _test_save_checks_every_field() -> void:
+	_clear_saves()
+	_a_run(5)
+	var good: Dictionary = GameState.to_save_dict()
+	_check("saves: the untouched run is accepted", GameState.find_fault(JSON.parse_string(JSON.stringify(good))).is_empty())
+	var wrong: Dictionary = {
+		"beat": [5, "../../etc", "a b", null],
+		"pronoun": [0, "they", null],
+		"flags": [[], {"a b": true}, {"x": [1]}, {"x": "y".repeat(65)}],
+		"player_tokens": [[], {"kitten_9": "ash"}, {"kitten_1": 4}, {"kitten_1": "x".repeat(17)}, {"kitten_1": "a\u0001b"}, {"kitten_1": ""}],
+		"current_chapter": ["one", -1, 40],
+		"current_day": ["4", -3, 1.0e12],
+		"hunger": ["full", -1, 101, null],
+		"hydration": [{}, 1000],
+		"skills": [[], {"flying": 3}, {"repair": 100}, {"repair": "good"}],
+		"letters": [{}, [4], [{"id": "nope", "arrived_day": 1}], [{"id": "tax", "arrived_day": "x"}], [{"id": "tax", "arrived_day": 1, "opened": 3}]],
+		"scheduled_letters": ["soon", [{"id": "tax"}]],
+		"map_stage": [-1, "two"],
+		"seconds_played": [-5, "long"],
+	}
+	for field: String in wrong:
+		for value: Variant in wrong[field]:
+			var edited: Dictionary = good.duplicate(true)
+			edited[field] = value
+			_write("slot_1.json", SaveManager._pack(edited))
+			_check("saves: refuses %s = %s" % [field, str(value).left(24)], SaveManager.load_game(1) == SaveManager.Health.DAMAGED)
+		var missing: Dictionary = good.duplicate(true)
+		missing.erase(field)
+		_write("slot_1.json", SaveManager._pack(missing))
+		_check("saves: refuses a run without %s" % field, SaveManager.load_game(1) == SaveManager.Health.DAMAGED)
 
 func _test_upkeep_system() -> void:
 	GameState.hunger = 100.0

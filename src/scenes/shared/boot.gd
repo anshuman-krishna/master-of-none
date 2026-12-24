@@ -9,9 +9,10 @@ const HOME_SCENE: String = "res://src/scenes/ch0/home.tscn"
 
 func _ready() -> void:
 	print("master of none: engine booted")
-	if SaveManager.has_save():
+	var slot: int = SaveManager.latest()
+	if slot > 0:
 		print("boot: existing save found, continuing")
-		SaveManager.load_game()
+		SaveManager.load_game(slot)
 		# the tree is still busy processing boot's own entry into it here, so the scene swap
 		# has to wait a frame; calling it synchronously errors ("parent node is busy adding/
 		# removing children")
