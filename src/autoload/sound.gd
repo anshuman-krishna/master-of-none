@@ -59,6 +59,15 @@ func silence(fade: float = 1.0) -> void:
 	for sound: String in _beds.keys():
 		hush(sound, fade)
 
+## for the very end. the mixer gives a stopped sound back a moment later, and only while the game still
+## runs. whatever it has not given back by then is never freed.
+func fall_silent() -> void:
+	for player: AudioStreamPlayer in get_children():
+		player.stop()
+	var enough: int = Time.get_ticks_msec() + 250
+	while Time.get_ticks_msec() < enough:
+		await get_tree().process_frame
+
 func _slide(player: AudioStreamPlayer, to: float, seconds: float) -> Tween:
 	var tween: Tween = player.create_tween()
 	tween.tween_property(player, "volume_db", to, maxf(seconds, 0.01))

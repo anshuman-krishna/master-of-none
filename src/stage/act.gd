@@ -41,28 +41,29 @@ func _init(new_how: How, new_verb: String, new_seconds: float = 0.0, new_at: Vec
 static func newest() -> Act:
 	return null if _asking.is_empty() else _asking.back()
 
-static func tap(under: Node, new_verb: String, where: Vector2 = CORNER) -> void:
-	await ask(under, Act.new(How.TAP, new_verb, 0.0, where))
+## these hand back the signal to wait for. they do not wait themselves: a static function that is still
+## waiting when its scene goes away is never freed.
+static func tap(under: Node, new_verb: String, where: Vector2 = CORNER) -> Signal:
+	return ask(under, Act.new(How.TAP, new_verb, 0.0, where))
 
-static func hold(under: Node, new_verb: String, long: float, where: Vector2 = CORNER, during: Callable = Callable()) -> void:
-	await ask(under, Act.new(How.HOLD, new_verb, long, where), during)
+static func hold(under: Node, new_verb: String, long: float, where: Vector2 = CORNER, during: Callable = Callable()) -> Signal:
+	return ask(under, Act.new(How.HOLD, new_verb, long, where), during)
 
 ## goes on for as long as the player does nothing at all.
-static func still(under: Node, new_verb: String, long: float, where: Vector2 = CORNER, during: Callable = Callable()) -> void:
-	await ask(under, Act.new(How.STILL, new_verb, long, where), during)
+static func still(under: Node, new_verb: String, long: float, where: Vector2 = CORNER, during: Callable = Callable()) -> Signal:
+	return ask(under, Act.new(How.STILL, new_verb, long, where), during)
 
 ## during gets the act itself and has to move its progress along.
-static func steer(under: Node, new_verb: String, with: Array[String], during: Callable, where: Vector2 = CORNER) -> void:
+static func steer(under: Node, new_verb: String, with: Array[String], during: Callable, where: Vector2 = CORNER) -> Signal:
 	var act: Act = Act.new(How.STEER, new_verb, 0.0, where)
 	act.actions = with
-	await ask(under, act, func(_progress: float, _busy: bool) -> void: during.call(act))
+	return ask(under, act, func(_progress: float, _busy: bool) -> void: during.call(act))
 
-static func ask(under: Node, act: Act, during: Callable = Callable()) -> void:
+static func ask(under: Node, act: Act, during: Callable = Callable()) -> Signal:
 	if during.is_valid():
 		act.going.connect(during)
 	under.add_child(act)
-	await act.done
-	act.queue_free()
+	return act.done
 
 func _enter_tree() -> void:
 	_asking.append(self)
@@ -92,6 +93,7 @@ func finish() -> void:
 	busy = false
 	_asking.erase(self)
 	done.emit()
+	queue_free()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not event.is_action_pressed("interact") or newest() != self:

@@ -90,7 +90,7 @@ func _physics_process(delta: float) -> void:
 	if not _option("shots").is_empty() and _tick % 120 == 60:
 		_take_shot()
 	if not _option("until").is_empty() and _beats.has(_option("until")) and _beats[-1] != _option("until"):
-		get_tree().quit()
+		_quit(0)
 		return
 	if _in_beat > PATIENCE:
 		_fail()
@@ -308,7 +308,12 @@ func _finish() -> void:
 	for problem: String in problems:
 		printerr("FAIL: %s" % problem)
 	print("playthrough (%s): %s, %d:%02d of play" % [" ".join(_options), "finished" if problems.is_empty() else "failed", int(_total) / 60, int(_total) % 60])
-	get_tree().quit(0 if problems.is_empty() else 1)
+	_quit(0 if problems.is_empty() else 1)
+
+func _quit(code: int) -> void:
+	set_physics_process(false)
+	await Sound.fall_silent()
+	get_tree().quit(code)
 
 func _fail() -> void:
 	set_physics_process(false)
@@ -317,4 +322,4 @@ func _fail() -> void:
 	printerr("FAIL: stuck in %s for %d s. asked: %s. goals: %s. jack: %s" % [_beats[-1] if not _beats.is_empty() else "the menus", int(_in_beat),
 		"nothing" if act == null else "%s %s %.2f" % [Act.How.keys()[act.how], act.verb, act.progress], _stage.hud.goals(),
 		"nowhere" if jack == null else "%s, free %s" % [jack.position, jack.free]])
-	get_tree().quit(1)
+	_quit(1)

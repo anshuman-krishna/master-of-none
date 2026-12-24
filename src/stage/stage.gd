@@ -20,6 +20,7 @@ var _close_up: Node2D
 func _ready() -> void:
 	hud.stage = self
 	menus.stage = self
+	get_tree().auto_accept_quit = false
 	to_title()
 
 func _process(_delta: float) -> void:
@@ -32,13 +33,22 @@ func _unhandled_input(event: InputEvent) -> void:
 		menus.open_pause()
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and telling != null and not menus.is_open():
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		leave()
+	elif what == NOTIFICATION_APPLICATION_FOCUS_OUT and telling != null and not menus.is_open():
 		menus.open_pause()
 
 func to_title() -> void:
 	_leave_chapter()
 	cover.lift()
 	menus.open_title()
+
+func leave() -> void:
+	_leave_chapter()
+	menus.close_all()
+	cover.cut()
+	await Sound.fall_silent()
+	get_tree().quit()
 
 func begin(pronoun: GameState.Pronoun, slot: int) -> void:
 	GameState.reset()

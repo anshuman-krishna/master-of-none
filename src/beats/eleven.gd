@@ -35,8 +35,8 @@ func _catch_one(page: Page) -> void:
 		while left > 0.0 and not caught[0]:
 			left -= get_process_delta_time()
 			await get_tree().process_frame
-		act.queue_free()
 		if caught[0]:
 			page.set_state("fish", 1.0)
 			return
+		act.queue_free()
 		patience += 0.5

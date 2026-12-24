@@ -42,21 +42,15 @@ func play(id: String) -> void:
 ## the box with nothing in it, until the player says the word. half said, it slips away again.
 func fill(id: String, seconds: float) -> void:
 	var act: Act = await _start_saying(id, seconds)
-	var word: String = _text.text
-	while act.progress < 1.0:
-		_text.shown = int(act.progress * word.length() + 0.001)
-		await get_tree().process_frame
+	await act.done
 	_text.shown = -1
-	act.queue_free()
 	await _pause(1.6)
 
 ## the same, but somebody talks over him after a few letters.
 func cut_off(id: String, after: int, seconds: float) -> void:
 	var act: Act = await _start_saying(id, seconds)
-	var word: String = _text.text
 	while _text.shown < after:
-		_text.shown = int(act.progress * word.length() + 0.001)
-		await get_tree().process_frame
+		await act.going
 	act.queue_free()
 
 func _start_saying(id: String, seconds: float) -> Act:
@@ -67,6 +61,7 @@ func _start_saying(id: String, seconds: float) -> Act:
 	_lay_out()
 	await _pause(1.2)
 	var act: Act = Act.new(Act.How.HOLD, "", seconds, _box().end - Vector2(40, 13))
+	act.going.connect(func(progress: float, _busy: bool) -> void: _text.shown = int(progress * _text.text.length() + 0.001))
 	add_child(act)
 	return act
 

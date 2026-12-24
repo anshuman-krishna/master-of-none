@@ -24,6 +24,7 @@ func _ready() -> void:
 	_test_player_tokens()
 	_test_text_rules()
 	_test_words_after_a_skipped_scene()
+	_test_leaving_lets_go()
 	_test_save_round_trip()
 	_test_save_survives_a_crash()
 	_test_save_refuses_bad_files()
@@ -161,6 +162,21 @@ func _test_words_after_a_skipped_scene() -> void:
 				_check("skipping %s is about the child who was picked: %s" % [entry["id"], shown], other_child[pronoun].search(shown) == null)
 				cover.free()
 			beat.free()
+
+## leaving in the middle of something frees whatever was still waiting for the player.
+func _test_leaving_lets_go() -> void:
+	var before: int = int(Performance.get_monitor(Performance.OBJECT_COUNT))
+	for how: Callable in [
+		func(under: Node) -> void: await Act.tap(under, "press"),
+		func(under: Node) -> void: await Act.hold(under, "hold", 1.0),
+		func(under: Node) -> void: await Act.still(under, "wait", 1.0),
+		func(under: Node) -> void: await Act.steer(under, "steer", ["move_left"], func(_act: Act) -> void: pass),
+	]:
+		var somebody: Node = Node.new()
+		add_child(somebody)
+		how.call(somebody)
+		somebody.free()
+	_check("leaving in the middle of an act leaves nothing behind", int(Performance.get_monitor(Performance.OBJECT_COUNT)) <= before)
 
 func _write(file_name: String, text: String) -> void:
 	var file: FileAccess = FileAccess.open(SAVES.path_join(file_name), FileAccess.WRITE)
