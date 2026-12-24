@@ -22,7 +22,6 @@ var hydration: float = 100.0
 var skills: Dictionary = {}
 var letters: Array = []
 var scheduled_letters: Array = []
-var map_stage: int = 0
 var seconds_played: float = 0.0
 ## the line the player drew on the map, as [x, y] pairs from 0 to 1.
 var road: Array = []
@@ -39,7 +38,6 @@ func reset() -> void:
 	skills = {}
 	letters = []
 	scheduled_letters = []
-	map_stage = 0
 	seconds_played = 0.0
 	road = []
 
@@ -52,14 +50,9 @@ func who() -> String:
 
 func set_flag(flag_name: String, value: Variant) -> void:
 	flags[flag_name] = value
-	EventBus.flag_changed.emit(flag_name, value)
 
 func get_flag(flag_name: String, default_value: Variant = false) -> Variant:
 	return flags.get(flag_name, default_value)
-
-func set_chapter(chapter: int) -> void:
-	current_chapter = chapter
-	EventBus.chapter_changed.emit(chapter)
 
 ## stores a name the player typed. returns false when nothing printable is left of it.
 func set_player_token(token_key: String, raw_value: String) -> bool:
@@ -100,7 +93,6 @@ func to_save_dict() -> Dictionary:
 		"skills": skills,
 		"letters": letters,
 		"scheduled_letters": scheduled_letters,
-		"map_stage": map_stage,
 		"seconds_played": seconds_played,
 		"road": road,
 	}
@@ -114,7 +106,7 @@ func find_fault(data: Dictionary) -> String:
 		return "beat is not an id"
 	if not data["pronoun"] in ["boy", "girl"]:
 		return "pronoun is not one of the two"
-	for field: Array in [["current_chapter", 9], ["current_day", MAX_DAYS], ["map_stage", 99], ["hunger", 100], ["hydration", 100], ["seconds_played", 1.0e9]]:
+	for field: Array in [["current_chapter", 9], ["current_day", MAX_DAYS], ["hunger", 100], ["hydration", 100], ["seconds_played", 1.0e9]]:
 		if not _is_number(data[field[0]], 0.0, field[1]):
 			return "%s is out of range" % field[0]
 	if not (data["flags"] is Dictionary and data["flags"].size() <= MAX_FLAGS):
@@ -166,7 +158,6 @@ func restore(data: Dictionary) -> bool:
 		skills[trade] = int(data["skills"][trade])
 	letters = data["letters"].duplicate(true)
 	scheduled_letters = data["scheduled_letters"].duplicate(true)
-	map_stage = int(data["map_stage"])
 	seconds_played = data["seconds_played"]
 	road = data["road"].duplicate(true)
 	return true

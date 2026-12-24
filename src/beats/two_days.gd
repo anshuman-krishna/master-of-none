@@ -15,7 +15,8 @@ func play() -> void:
 	await _the_one_that_cries()
 
 func settle() -> void:
-	GameState.current_day += 2
+	CalendarSystem.advance_day()
+	CalendarSystem.advance_day()
 
 func _process(delta: float) -> void:
 	_next_stir -= delta

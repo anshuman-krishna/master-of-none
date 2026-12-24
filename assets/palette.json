@@ -1,6 +1,6 @@
 {
   "count": 44,
-  "note": "closed palette per DESIGN.md section 2. no colour outside this list enters the game.",
+  "note": "closed palette. no colour outside this list enters the game.",
   "colors": [
     { "index": "01", "hex": "#1a1114", "name": "ink", "family": "warm" },
     { "index": "02", "hex": "#2e1f1c", "name": "bark", "family": "warm" },

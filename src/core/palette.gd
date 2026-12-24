@@ -1,7 +1,8 @@
 class_name Palette
 extends RefCounted
-# owns: the closed 44-colour palette as engine-readable constants, matching DESIGN.md section 2
-# does not own: which colours a given chapter or room is allowed to use (also DESIGN.md section 2)
+## the 44 colours there are. nothing on screen has any other: the world is mapped back onto them by
+## src/world/palette_pass.gdshader, the drawing tools cannot name another, and assets/palette.gpl is the
+## same list for a drawing program.
 
 const INK: Color = Color("#1a1114")
 const BARK: Color = Color("#2e1f1c")

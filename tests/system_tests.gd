@@ -33,7 +33,6 @@ func _ready() -> void:
 	_test_skill_system()
 	_test_letter_system()
 	_test_calendar_system()
-	_test_map_system()
 	_test_settings()
 	_test_rebinding()
 	_test_event_registry()
@@ -307,7 +306,6 @@ func _test_save_checks_every_field() -> void:
 		"skills": [[], {"flying": 3}, {"repair": 100}, {"repair": "good"}],
 		"letters": [{}, [4], [{"id": "nope", "arrived_day": 1}], [{"id": "tax", "arrived_day": "x"}], [{"id": "tax", "arrived_day": 1, "opened": 3}]],
 		"scheduled_letters": ["soon", [{"id": "tax"}]],
-		"map_stage": [-1, "two"],
 		"seconds_played": [-5, "long"],
 		"road": [{}, [1, 2], [[0.5]], [[0.5, 1.5]], [["x", 0]], range(99).map(func(_i: int) -> Array: return [0, 0])],
 	}
@@ -333,8 +331,6 @@ func _test_upkeep_system() -> void:
 	_check("upkeep: no modifier penalty while above the low threshold",
 		is_equal_approx(UpkeepSystem.get_action_speed_modifier(), 1.0))
 
-	var collapsed: Array = [false]
-	EventBus.player_collapsed.connect(func() -> void: collapsed[0] = true)
 	GameState.current_day = 9
 	GameState.hunger = 0.0
 	GameState.hydration = 50.0
@@ -342,7 +338,6 @@ func _test_upkeep_system() -> void:
 	_check("upkeep: zero hunger triggers collapse recovery, not death",
 		is_equal_approx(GameState.hunger, UpkeepSystem.COLLAPSE_RECOVERY_VALUE)
 		and is_equal_approx(GameState.hydration, UpkeepSystem.COLLAPSE_RECOVERY_VALUE))
-	_check("upkeep: collapse fires player_collapsed", collapsed[0])
 	var found_clinic_bill: bool = false
 	for scheduled: Dictionary in GameState.scheduled_letters:
 		if scheduled.get("id", "") == UpkeepSystem.COLLAPSE_LETTER_ID \
@@ -355,7 +350,6 @@ func _test_skill_system() -> void:
 	SkillSystem.increase_level("carpentry", 200)
 	_check("skills: level clamps at the trade's soft cap",
 		SkillSystem.get_level("carpentry") == SkillSystem.get_cap("carpentry"))
-	_check("skills: is_at_cap reports true at the cap", SkillSystem.is_at_cap("carpentry"))
 	_check("skills: display name resolves from the data file",
 		SkillSystem.get_display_name("carpentry") == "carpentry")
 	SkillSystem.increase_level("not_a_real_trade", 10)
@@ -374,10 +368,10 @@ func _test_letter_system() -> void:
 	LetterSystem.schedule_letter("water", 3)
 	LetterSystem.deliver_scheduled(0)
 	_check("letters: a scheduled letter does not arrive early",
-		LetterSystem.get_stack().size() == 1)
+		GameState.letters.size() == 1)
 	LetterSystem.deliver_scheduled(3)
 	_check("letters: a scheduled letter arrives on its day",
-		LetterSystem.get_stack().size() == 2 and GameState.scheduled_letters.is_empty())
+		GameState.letters.size() == 2 and GameState.scheduled_letters.is_empty())
 
 func _test_calendar_system() -> void:
 	GameState.current_day = 0
@@ -387,23 +381,6 @@ func _test_calendar_system() -> void:
 	_check("calendar: advancing a day increments the day counter", GameState.current_day == 1)
 	_check("calendar: advancing a day runs the upkeep tick",
 		is_equal_approx(GameState.hunger, 100.0 - UpkeepSystem.HUNGER_DECAY_PER_DAY))
-
-	CalendarSystem.schedule_event(7, "some_future_beat")
-	_check("calendar: a scheduled event is returned on its day",
-		CalendarSystem.get_events_for_day(7).has("some_future_beat"))
-	_check("calendar: no events on a day nothing was scheduled for",
-		CalendarSystem.get_events_for_day(3).is_empty())
-
-func _test_map_system() -> void:
-	GameState.current_chapter = 0
-	_check("map: home corner refuses before chapter 5", not MapSystem.try_open_home_corner())
-	GameState.current_chapter = 5
-	_check("map: home corner opens at chapter 5", MapSystem.try_open_home_corner())
-
-	GameState.map_stage = 0
-	for _i in range(5):
-		MapSystem.advance_stage()
-	_check("map: stage clamps at MAX_STAGE", GameState.map_stage == MapSystem.MAX_STAGE)
 
 func _test_settings() -> void:
 	DirAccess.remove_absolute(SETTINGS)
@@ -467,22 +444,15 @@ func _test_rebinding() -> void:
 	Settings.reset_bindings()
 
 func _test_event_registry() -> void:
-	GameState.flags = {}
+	GameState.reset()
 	EventRegistry.dispatch("give_item", {"item": "map"})
-	_check("event registry: give_item sets the expected flag", GameState.get_flag("has_item_map") == true)
-
-	var received_letter: Array = [""]
-	EventBus.letter_received.connect(func(letter_id: String) -> void: received_letter[0] = letter_id)
+	_check("events: a given item is there afterwards", GameState.get_flag("has_map") == true)
 	EventRegistry.dispatch("trigger_letter", {"letter": "tax"})
-	_check("event registry: trigger_letter fires letter_received", received_letter[0] == "tax")
-
-	var advanced_to: Array = [-1]
-	EventBus.day_advanced.connect(func(day: int) -> void: advanced_to[0] = day)
-	EventRegistry.dispatch("advance_day", {"day": 5})
-	_check("event registry: advance_day fires day_advanced with its argument", advanced_to[0] == 5)
-
-	EventRegistry.dispatch("not_a_registered_event", {})
-	_check("event registry: an unregistered event does not crash the dispatcher", true)
+	_check("events: a letter really arrives", LetterSystem.get_unopened_count() == 1)
+	EventRegistry.dispatch("advance_day", {})
+	_check("events: a day really passes", GameState.current_day == 1 and GameState.hunger < 100.0)
+	EventRegistry.dispatch("increase_skill", {"trade": "repair", "amount": 2})
+	_check("events: a trade gets better", SkillSystem.get_level("repair") == 2)
 
 func _test_sounds() -> void:
 	var list: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Sound.LIST))

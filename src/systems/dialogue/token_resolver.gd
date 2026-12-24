@@ -1,7 +1,7 @@
 class_name TokenResolver
 extends RefCounted
-# owns: substituting {token} placeholders in dialogue and document text
-# does not own: where the text is displayed, node walking, or the linter's schema checks
+## fills {they}, {their} and the names the player typed into a line. every line is written once and has
+## to be right for the boy and the girl.
 
 const PRONOUN_TABLE: Dictionary = {
 	"they": {"boy": "he", "girl": "she"},
@@ -11,27 +11,17 @@ const PRONOUN_TABLE: Dictionary = {
 	"themself": {"boy": "himself", "girl": "herself"},
 	"child": {"boy": "son", "girl": "daughter"},
 	"kid_term": {"boy": "boy", "girl": "girl"},
-	# stored lowercase on purpose: all spoken dialogue is lowercase with no exceptions, full
-	# name included. capitalise_sentences=true (document nodes only) capitalises it like any
-	# other token when it happens to open a sentence.
 	"full_name": {"boy": "jacob", "girl": "jacqueline"},
 }
 
-static var _token_regex: RegEx = _build_regex()
+static var _token_regex: RegEx = RegEx.create_from_string("\\{(\\w+)\\}")
 
-static func _build_regex() -> RegEx:
-	var regex: RegEx = RegEx.new()
-	regex.compile("\\{(\\w+)\\}")
-	return regex
-
-## resolves both pronoun tokens and player-authored tokens (kitten names, surname) in one pass.
-## capitalise_sentences should be true for document nodes and false for say/think nodes,
-## since all spoken dialogue stays lowercase regardless of sentence position.
+## capitals are for documents only. whatever is said or thought stays lowercase, names included.
 static func resolve(text: String, pronoun: int, player_tokens: Dictionary = {}, capitalise_sentences: bool = false) -> String:
 	var pronoun_key: String = "boy" if pronoun == 0 else "girl"
 	var result: String = text
 	var offset_shift: int = 0
-	for regex_match in _token_regex.search_all(text):
+	for regex_match: RegExMatch in _token_regex.search_all(text):
 		var token_name: String = regex_match.get_string(1)
 		var replacement: String = _lookup(token_name, pronoun_key, player_tokens)
 		if replacement.is_empty() and not player_tokens.has(token_name):
