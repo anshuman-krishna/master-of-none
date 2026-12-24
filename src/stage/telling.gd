@@ -40,6 +40,7 @@ func _play(entry: Dictionary) -> void:
 	beat = null
 	stage.clear()
 	if skipped:
+		Sound.silence(0.6)
 		stage.cover.cut()
 		await stage.cover.write(summary)
 

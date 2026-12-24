@@ -46,7 +46,7 @@ func _take(piece: int) -> void:
 	await _pause(0.22)
 	_left.erase(piece)
 	_held = piece
-	Sound.tick()
+	Sound.play("paper" if keeping else "fork")
 	_hand_to = where
 	await _pause(0.4)
 	_held = -1
@@ -74,6 +74,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 
 func _process(delta: float) -> void:
+	if _dip(_time) <= 0.0 and _dip(_time + delta) > 0.0:
+		Sound.play("page")
 	_time += delta
 	_hand = _hand.lerp(_hand_to, 1.0 - exp(-delta * 13.0))
 	queue_redraw()
@@ -84,12 +86,15 @@ func _draw() -> void:
 		_draw_piece(_under_the_table[i], ON_THE_NAPKIN[i])
 	for piece: int in _left:
 		_draw_piece(piece, ON_THE_PLATE[piece])
-	# somebody shifts behind it from time to time. it never comes down.
-	var dip: float = 0.0 if Settings.on("reduced_motion") else maxf(0.0, sin(_time * 0.7) - 0.8) * 12.0
+	var dip: float = 0.0 if Settings.on("reduced_motion") else _dip(_time)
 	draw_texture(preload(ART + "newspaper.png"), Vector2(80, -4 + roundf(dip)))
 	if _held >= 0:
 		_draw_piece(_held, _hand)
 	draw_texture(preload(ART + "hand_open.png") if keeping else preload(ART + "hand_fork.png"), (_hand - (FINGERS if keeping else TINES)).round())
+
+## somebody turns a page behind it from time to time. it never comes down.
+func _dip(at: float) -> float:
+	return maxf(0.0, sin(at * 0.7) - 0.8) * 12.0
 
 func _draw_piece(piece: int, at: Vector2) -> void:
 	draw_texture_rect_region(preload(ART + "pieces.png"), Rect2((at - PIECE * 0.5).round(), PIECE), Rect2(Vector2(PIECE.x * (piece % KINDS), 0), PIECE))

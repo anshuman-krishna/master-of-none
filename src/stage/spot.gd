@@ -10,6 +10,9 @@ signal used
 @export var reach: float = 16.0
 ## what jack does with his hands meanwhile.
 @export var pose: String = "tend"
+## heard while it is being done, and once when it is done. see data/audio/sounds.json.
+@export var sound: String = ""
+@export var after: String = ""
 ## where the prompt goes, seen from here.
 @export var label: Vector2 = Vector2(0, -22)
 
@@ -29,4 +32,6 @@ func withdraw() -> void:
 func _on_done() -> void:
 	open = false
 	withdraw()
+	if not after.is_empty():
+		Sound.play(after)
 	used.emit()

@@ -290,6 +290,7 @@ verb = "climb in"
 hold = 1.0
 reach = 24.0
 label = Vector2(0, -50)
+after = "sliding"
 
 [node name="Camera" type="Camera2D" parent="."]
 position = Vector2(240, 135)

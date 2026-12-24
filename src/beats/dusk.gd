@@ -16,6 +16,7 @@ func play() -> void:
 	stage.cover.cut()
 	var bank: FarBank = FarBank.new()
 	stage.look_closely(bank)
+	Sound.around(["lake_dusk"], 0.6)
 	await stage.cover.open(0.3)
 	await wait(2.6)
 	bank.somebody()
@@ -23,6 +24,7 @@ func play() -> void:
 	stage.cover.cut()
 	var along: Bank = enter("bank", "start") as Bank
 	along.mood("dusk")
+	along.jack.surface = func(_at: Vector2) -> String: return ""
 	along.jack.free = false
 	along.jack.runs = true
 	along.jack.walk_to(along.place("end"))

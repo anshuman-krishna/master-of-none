@@ -30,6 +30,9 @@ func _init(inside: Array[String]) -> void:
 	for thing: String in things:
 		_art[thing] = load(ART + thing + ".png")
 
+func _ready() -> void:
+	Sound.play("lid")
+
 ## the next thing the player reaches for.
 func touch(verb: String = "") -> String:
 	var act: Act = Act.new(Act.How.TAP, "", 0.0)
@@ -39,6 +42,12 @@ func touch(verb: String = "") -> String:
 	await Act.ask(self, act, aim)
 	return things[picked]
 
+func take(thing: String) -> void:
+	taken.append(thing)
+	Sound.play("rustle")
+	picked = _along(1)
+	queue_redraw()
+
 ## what there is to do with the thing under the hand.
 func look_at_picked() -> void:
 	var thing: String = things[picked]
@@ -46,14 +55,28 @@ func look_at_picked() -> void:
 		"pen":
 			await Act.hold(self, "blow", 1.4, _above(thing), func(progress: float, busy: bool) -> void:
 				spin += progress * 0.5 if busy else 0.0
+				Sound.during("breath", busy)
 				queue_redraw())
+			Sound.during("breath", false)
 			await _run_down()
 		"photograph", "paper":
 			unfolded = thing
 			queue_redraw()
+			Sound.play("paper")
 			await Act.tap(self, "put it back")
 			unfolded = ""
+			Sound.play("paper")
+		"coin":
+			take(thing)
 	queue_redraw()
+
+## the next one in that direction that is still there.
+func _along(step: int) -> int:
+	for i: int in range(1, things.size() + 1):
+		var at: int = wrapi(picked + step * i, 0, things.size())
+		if not taken.has(things[at]):
+			return at
+	return picked
 
 func _above(thing: String) -> Vector2:
 	return THINGS[thing]["at"] - Vector2(0, (_art[thing] as Texture2D).get_height() * 0.5 + 6.0)
@@ -73,7 +96,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("move_left") or event.is_action_pressed("move_up"):
 		step = -1
 	if step != 0 and unfolded.is_empty() and Act.newest() != null and Act.newest().how == Act.How.TAP:
-		picked = wrapi(picked + step, 0, things.size())
+		picked = _along(step)
 		Sound.tick()
 		queue_redraw()
 		get_viewport().set_input_as_handled()

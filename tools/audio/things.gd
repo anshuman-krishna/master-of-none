@@ -74,7 +74,7 @@ static func fork() -> Wave:
 	out.ring(0.0, 2630.0, 0.055, 0.4).ring(0.0, 4180.0, 0.038, 0.25).ring(0.0, 6350.0, 0.018, 0.15)
 	return out.room(0.5, 0.18)
 
-## a tap running in a sink, and somebody who would rather not be here washing plates in it.
+## a tap running in a sink, and plates.
 static func dishes() -> Wave:
 	var out: Wave = Wave.noise(11.0).band(1500.0, 0.5).gain(0.06)
 	for i: int in range(700):
@@ -162,3 +162,9 @@ static func _sentence(out: Wave, at: float, long: float, pitch: float, by: float
 				sum += sin(turn * h) / h / (1.0 + pow((top * h - mouth) / 170.0, 2.0))
 			out.s[from + i] += sum * by * stress * pow(sin(PI * share), 0.6)
 		t += syllable + (randf_range(0.06, 0.2) if randf() < 0.18 else 0.015)
+
+## a fingernail on a table, for menus.
+static func tick() -> Wave:
+	var out: Wave = Wave.silence(0.09)
+	out.ring(0.001, 1180.0, 0.007, 0.5).ring(0.001, 2350.0, 0.003, 0.2)
+	return out.put(Wave.noise(0.012).band(900.0, 1.2).ends_softly(0.002, 0.008), 0.0, 0.4)

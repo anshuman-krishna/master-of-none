@@ -30,7 +30,12 @@ func _physics_process(delta: float) -> void:
 	if velocity.length() > 6.0:
 		# the sheet starts facing the viewer and turns to the right from there
 		_heading = rotate_toward(_heading, atan2(velocity.x, velocity.y), LOCK * delta)
+	Sound.during("motor", velocity.length() > 6.0)
+	Sound.turn("motor", 0.55 + 0.5 * velocity.length() / TOP_SPEED)
 	queue_redraw()
+
+func _exit_tree() -> void:
+	Sound.during("motor", false)
 
 func _draw() -> void:
 	var frame: int = posmod(roundi(_heading / TAU * DIRECTIONS), DIRECTIONS)

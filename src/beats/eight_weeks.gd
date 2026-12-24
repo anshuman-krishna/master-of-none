@@ -2,7 +2,9 @@ extends Beat
 ## the best two months of his life so far.
 
 const CATS: Array[String] = ["kit_ginger", "kit_grey", "kit_patch", "kit_calico"]
-const SITTING: float = 9.0
+## as long as the tune, and a little.
+const SITTING: float = 38.0
+const BEFORE_ASKING: float = 12.0
 
 var _warehouse: Warehouse
 var _cat: Actor
@@ -39,6 +41,7 @@ func _two() -> void:
 		await wait(1.1)
 		_kittens[i].halt("look")
 		_kittens[i].facing = "left"
+		_kittens[i].mew(-4.0)
 	await wait(2.2)
 	await stage.cover.shut(0.9)
 
@@ -59,6 +62,7 @@ func _four() -> void:
 		GameState.set_player_token(GameState.KITTEN_TOKEN_KEYS[i], await form.named)
 		form.queue_free()
 		kitten.pose = "look"
+		Sound.play("note_%d" % (i + 1))
 		await wait(0.6)
 		kitten.home = _cat.position + Vector2(-30 + i * 16, 14)
 		kitten.mind = Kitten.Mind.IDLE
@@ -67,6 +71,7 @@ func _four() -> void:
 	last.go(at, 40.0, "walk", "sit")
 	await last.arrived
 	await wait(0.5)
+	last.mew()
 	last.go(_warehouse.place("on_top") + Vector2(0, 34), 110.0, "run", "look")
 	await wait(2.0)
 	await stage.cover.shut(0.9)
@@ -85,6 +90,7 @@ func _six() -> void:
 		climber.go_along([_warehouse.place("in_the_shelter") + Vector2(0, 4), _warehouse.place("on_top") + Vector2(-18 + i * 12, 2)], 52.0, "run", "sit")
 		climber.z_index = 2
 		await climber.arrived
+		Sound.play("note_%d" % (i + 1))
 		await wait(0.4)
 	await wait(1.6)
 	await stage.cover.shut(0.9)
@@ -103,8 +109,24 @@ func _eight() -> void:
 		_kittens[i].mind = Kitten.Mind.HELD
 		_kittens[i].go(_warehouse.jack.position + Vector2(-9 + i * 7, 5 - (i % 2) * 3), 40.0, "walk", "sleep")
 	_cat.go(_warehouse.jack.position + Vector2(17, 1), 30.0, "walk", "loaf")
-	await wait(SITTING)
+	Sound.also("purr", 3.0)
+	Sound.bed("all_of_it", 0.0)
+	await _stay()
+	Sound.silence(2.6)
 	await stage.cover.shut(2.6)
+
+## until the tune is over or the player has had enough, whichever is first.
+func _stay() -> void:
+	var up: Act = Act.new(Act.How.TAP, "get up")
+	up.hint_after = BEFORE_ASKING
+	var left: Array[float] = [SITTING]
+	up.done.connect(func() -> void: left[0] = 0.0)
+	add_child(up)
+	while left[0] > 0.0:
+		left[0] -= get_process_delta_time()
+		await get_tree().process_frame
+	if is_instance_valid(up):
+		up.queue_free()
 
 func _sit() -> void:
 	await _warehouse.jack.walk_to(_warehouse.place("beside"))

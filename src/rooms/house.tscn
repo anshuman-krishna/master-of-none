@@ -401,6 +401,7 @@ verb = "water"
 hold = 1.8
 reach = 15.0
 label = Vector2(0, -46)
+sound = "pouring"
 
 [node name="tin_2" type="Marker2D" parent="Spots"]
 position = Vector2(154, 192)
@@ -409,6 +410,7 @@ verb = "water"
 hold = 1.8
 reach = 15.0
 label = Vector2(0, -46)
+sound = "pouring"
 
 [node name="tin_3" type="Marker2D" parent="Spots"]
 position = Vector2(178, 204)
@@ -417,6 +419,7 @@ verb = "water"
 hold = 1.8
 reach = 13.0
 label = Vector2(0, -42)
+sound = "pouring"
 
 [node name="tin_4" type="Marker2D" parent="Spots"]
 position = Vector2(200, 206)
@@ -425,6 +428,7 @@ verb = "water"
 hold = 1.8
 reach = 13.0
 label = Vector2(0, -44)
+sound = "pouring"
 
 [node name="tin_5" type="Marker2D" parent="Spots"]
 position = Vector2(232, 196)
@@ -433,6 +437,7 @@ verb = "water"
 hold = 1.8
 reach = 15.0
 label = Vector2(0, -42)
+sound = "pouring"
 
 [node name="bed" type="Marker2D" parent="Spots"]
 position = Vector2(230, 222)
@@ -441,6 +446,7 @@ verb = "lie down"
 hold = 0.8
 reach = 18.0
 label = Vector2(0, -44)
+after = "bed"
 
 [node name="box" type="Marker2D" parent="Spots"]
 position = Vector2(240, 254)
@@ -448,6 +454,7 @@ script = ExtResource("15")
 verb = "open"
 reach = 18.0
 label = Vector2(8, -52)
+after = "sliding"
 
 [node name="table" type="Marker2D" parent="Spots"]
 position = Vector2(300, 132)
@@ -455,6 +462,7 @@ script = ExtResource("15")
 verb = "sit down"
 reach = 24.0
 label = Vector2(0, -44)
+after = "sliding"
 
 [node name="parents" type="Marker2D" parent="Spots"]
 position = Vector2(262, 112)
@@ -495,6 +503,7 @@ verb = "push it under"
 hold = 1.0
 reach = 22.0
 label = Vector2(6, -50)
+sound = "sliding"
 
 [node name="hush" type="Marker2D" parent="Spots"]
 position = Vector2(226, 232)

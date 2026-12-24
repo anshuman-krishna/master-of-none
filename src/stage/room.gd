@@ -13,6 +13,7 @@ var jack: Jack
 
 var _near: Spot
 var _busy: bool = false
+var _hum: String = ""
 
 @onready var actors: Node2D = $Actors
 @onready var camera: Camera2D = $Camera
@@ -61,6 +62,9 @@ func _process(delta: float) -> void:
 	_aim_camera(1.0 - exp(-delta * 5.0))
 	_offer_nearest()
 
+func _exit_tree() -> void:
+	_sound_like("")
+
 func _aim_camera(share: float) -> void:
 	var middle: Vector2 = extent * 0.5
 	if jack != null:
@@ -104,5 +108,14 @@ func _be_busy(value: bool) -> void:
 	if value:
 		jack.face(_near.position)
 		jack.act(_near.pose)
+		_sound_like(_near.sound)
 	else:
 		jack.act("idle")
+		_sound_like("")
+
+func _sound_like(work: String) -> void:
+	if not _hum.is_empty():
+		Sound.during(_hum, false)
+	_hum = work
+	if not _hum.is_empty():
+		Sound.during(_hum, true)

@@ -33,7 +33,7 @@ func scrape(clip: int) -> void:
 			if signf(side) != _last_side:
 				_last_side = signf(side)
 				act.progress = minf(act.progress + PER_TURN, 1.0)
-				Sound.step("stone")
+				Sound.play("scratch")
 			act.progress = minf(act.progress + PER_SECOND * get_process_delta_time(), 1.0)
 		_hand_to = CLIPS[clip] + Vector2(_last_side * 9.0, 2.0)
 		clean[clip] = act.progress, CLIPS[clip] + Vector2(0, -26))
@@ -42,6 +42,8 @@ func scrape(clip: int) -> void:
 func twist() -> void:
 	_has_coin = false
 	await Act.hold(self, "twist", 2.4, POST + Vector2(0, -40), func(progress: float, _busy: bool) -> void:
+		if int(progress * TURNS) > int(twisted * TURNS):
+			Sound.play("twist")
 		twisted = progress
 		_hand_to = POST + Vector2.from_angle(progress * TAU * TURNS) * Vector2(7, 4) + Vector2(6, 6))
 	_hand_to = RESTING + Vector2(80, 60)
@@ -49,7 +51,9 @@ func twist() -> void:
 func run_wheels(seconds: float) -> void:
 	var tween: Tween = create_tween()
 	tween.tween_property(self, "spin", seconds * 26.0, seconds).set_ease(Tween.EASE_IN_OUT)
+	Sound.bed("motor", 0.05)
 	await tween.finished
+	Sound.hush("motor", 0.2)
 
 func _process(delta: float) -> void:
 	_hand = _hand.lerp(_hand_to, 1.0 - exp(-delta * 16.0))

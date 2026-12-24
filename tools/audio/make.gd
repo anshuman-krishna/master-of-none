@@ -59,6 +59,19 @@ var _sounds: Array[Array] = [
 	["things/switch", Things.switch, -10.0, false],
 	["things/bed", Things.bed, -12.0, false],
 	["things/door", Things.door, -3.0, false],
+	["things/tick", Things.tick, -12.0, false],
+	["steps/wood_1", Steps.wood.bind(1.0), -8.0, false],
+	["steps/wood_2", Steps.wood.bind(0.9), -8.0, false],
+	["steps/wood_3", Steps.wood.bind(1.12), -8.0, false],
+	["steps/stone_1", Steps.stone.bind(1.0), -8.0, false],
+	["steps/stone_2", Steps.stone.bind(0.91), -8.0, false],
+	["steps/stone_3", Steps.stone.bind(1.1), -8.0, false],
+	["steps/grass_1", Steps.grass.bind(1.0), -8.0, false],
+	["steps/grass_2", Steps.grass.bind(0.88), -8.0, false],
+	["steps/grass_3", Steps.grass.bind(1.14), -8.0, false],
+	["steps/water_1", Steps.water.bind(1.0), -8.0, false],
+	["steps/water_2", Steps.water.bind(0.86), -8.0, false],
+	["steps/water_3", Steps.water.bind(1.16), -8.0, false],
 	["music/first", Tune.few.bind("a4 1.5 f#4 0.5 b4 3", 0.8, 6.5), -12.0, false],
 	["music/ten", Tune.bars.bind(0, 2, 0.74), -12.0, false],
 	["music/eleven", Tune.bars.bind(0, 4, 0.74), -12.0, false],
@@ -84,7 +97,8 @@ func _init() -> void:
 		seed(called.hash())
 		var wave: Wave = (sound[1] as Callable).call()
 		if not sound[3]:
-			wave.ends_softly(0.0, 0.03)
+			# even a hammer needs a moment. a wave that begins at its loudest is a click
+			wave.ends_softly(0.003, 0.03)
 		wave.to_peak(sound[2])
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT + called.get_base_dir()))
 		wave.save("%s%s.wav" % [OUT, called], sound[3])

@@ -29,6 +29,7 @@ func play() -> void:
 	_house.father.go(_house.place("hall"), 40.0)
 	_house.mother.go(_house.place("stove"), 34.0)
 	await wait(2.4)
+	Sound.play("switch")
 	_house.mood("dark", 0.2)
 	_house.father.hide()
 	_house.mother.hide()

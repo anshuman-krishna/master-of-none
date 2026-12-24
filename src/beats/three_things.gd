@@ -13,10 +13,7 @@ func play() -> void:
 	var box: Keepsakes = Keepsakes.new(INSIDE)
 	stage.look_closely(box)
 	while box.taken.size() < ROOM_FOR:
-		var thing: String = await box.touch("take it")
-		if not box.taken.has(thing):
-			box.taken.append(thing)
-			box.queue_redraw()
+		box.take(await box.touch("take it"))
 	for thing: String in INSIDE:
 		GameState.set_flag("took_" + thing, box.taken.has(thing))
 	await wait(1.4)

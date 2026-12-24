@@ -12,6 +12,7 @@ extends Node
 ##   until=rain   stops after it
 ##   shots=C:/somewhere   saves what is on screen every two seconds. needs a window, so no --headless
 ##   every=0.5    more or fewer of those
+##   sound=C:/somewhere.wav   keeps what one would have heard. takes as long as playing does, so no --fixed-fps
 
 ## an error anywhere during the run is a failure too, even when the chapter carries on.
 class Listener extends Logger:
@@ -42,6 +43,7 @@ var _dice: RandomNumberGenerator = RandomNumberGenerator.new()
 var _shake: float = 0.0
 var _way: Vector2 = Vector2.ZERO
 var _tick: int = 0
+var _recorder: AudioEffectRecord
 
 func _ready() -> void:
 	OS.add_logger(_listener)
@@ -57,6 +59,10 @@ func _ready() -> void:
 	add_child(_stage)
 	if not _option("from").is_empty():
 		_jump_to(_option("from"))
+	if not _option("sound").is_empty():
+		_recorder = AudioEffectRecord.new()
+		AudioServer.add_bus_effect(AudioServer.get_bus_index("Master"), _recorder)
+		_recorder.set_recording_active(true)
 
 func _option(called: String) -> String:
 	for option: String in _options:
@@ -317,6 +323,9 @@ func _finish() -> void:
 func _quit(code: int) -> void:
 	set_physics_process(false)
 	await Sound.fall_silent()
+	if _recorder != null:
+		_recorder.set_recording_active(false)
+		_recorder.get_recording().save_to_wav(_option("sound"))
 	get_tree().quit(code)
 
 func _fail() -> void:

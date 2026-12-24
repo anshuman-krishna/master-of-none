@@ -14,12 +14,14 @@ func play() -> void:
 	await warehouse.jack.walk_to(warehouse.place("beside"))
 	warehouse.jack.body.facing = "down"
 	warehouse.jack.act("sit")
+	Sound.also("purr", 2.0)
 	await wait(3.0)
 	var box: Speech = stage.open_box()
 	await box.fill("c0_one_word", 7.0)
 	box.queue_free()
 	cat.pose = "look"
-	await wait(3.5)
+	Sound.play("first")
+	await wait(5.0)
 	await stage.cover.shut(2.0)
 
 func settle() -> void:

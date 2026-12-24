@@ -46,6 +46,7 @@ func to_title() -> void:
 	shore.mood("night")
 	# dark once somebody has seen the chapter to its end
 	shore.light_his_window(not SaveManager.any_finished())
+	Sound.also("title", 3.0)
 	cover.lift()
 	menus.open_title()
 
@@ -151,4 +152,5 @@ func _on_finished() -> void:
 	SaveManager.save_game()
 	_leave_chapter()
 	cover.cut()
+	Sound.bed("the_end", 0.0)
 	menus.open_ending()

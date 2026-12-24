@@ -37,6 +37,8 @@ func _ready() -> void:
 	_test_settings()
 	_test_rebinding()
 	_test_event_registry()
+	_test_sounds()
+	await _test_volumes_are_heard()
 
 	DirAccess.remove_absolute(SETTINGS)
 	_clear_saves()
@@ -469,3 +471,88 @@ func _test_event_registry() -> void:
 
 	EventRegistry.dispatch("not_a_registered_event", {})
 	_check("event registry: an unregistered event does not crash the dispatcher", true)
+
+func _test_sounds() -> void:
+	var list: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Sound.LIST))
+	var faults: Array[String] = []
+	for sound: String in list:
+		var entry: Dictionary = list[sound]
+		if entry["files"].is_empty() or not entry["files"].all(func(file: String) -> bool: return ResourceLoader.exists(Sound.FILES + file)):
+			faults.append(sound)
+		if AudioServer.get_bus_index(entry.get("bus", "SFX")) < 0 or absf(entry["db"]) > 40.0:
+			faults.append(sound)
+	_check("sounds: every one has its files, its bus and a sane level %s" % [faults], faults.is_empty())
+	faults.clear()
+	for sound: String in list:
+		for file: String in list[sound]["files"]:
+			if not _begins_softly(file):
+				faults.append(file)
+	_check("sounds: none begins with a click %s" % [faults], faults.is_empty())
+
+	for sound: String in ["voices", "mosquitoes", "greeting", "purr", "first", "snow_wind", "all_of_it", "rain", "rain_on_a_roof", "stirring", "crying", "small_purr", "door"]:
+		_check("sounds: %s can be read" % sound, not list[sound].get("caption", "").is_empty())
+
+	var read: Array[String] = []
+	Sound.heard.connect(func(caption: String) -> void: read.append(caption))
+	Sound.around(["warehouse", "rain_on_a_roof"], 0.0)
+	Sound.around(["warehouse", "rain_on_a_roof"], 0.0)
+	Sound.play("board")
+	_check("sounds: a place is described once, and only what matters is", read == ["rain on the roof"])
+	Sound.around(["lake_day"], 0.0)
+	Sound.also("purr", 0.0)
+	Sound.bed("title", 0.0)
+	_check("sounds: a new place takes the old one's away", Sound._beds.keys() == ["lake_day", "purr", "title"])
+	Sound.during("motor", true)
+	Sound.during("motor", true)
+	Sound.during("motor", false)
+	Sound.during("motor", false)
+	Sound.around([], 0.0)
+	_check("sounds: what does not belong to a place stays", Sound._beds.keys() == ["title"])
+	Sound.silence(0.0)
+	_check("sounds: silence is silence", Sound._beds.is_empty())
+
+## the first half millisecond of the file itself. loops are left out, they are always faded in.
+func _begins_softly(file: String) -> bool:
+	if (load(Sound.FILES + file) as AudioStreamWAV).loop_mode != AudioStreamWAV.LOOP_DISABLED:
+		return true
+	var wav: FileAccess = FileAccess.open(Sound.FILES + file, FileAccess.READ)
+	wav.seek(44)
+	for i: int in range(12):
+		if absi(wrapi(wav.get_16(), -32768, 32768)) > 6500:
+			return false
+	return true
+
+## asks the mixer what comes out in the end. a slider that only moves a number, or a sound on the wrong
+## bus, would pass every other check here.
+func _test_volumes_are_heard() -> void:
+	DirAccess.remove_absolute(SETTINGS)
+	Settings.load_file()
+	Settings.put("music_volume", 1.0)
+	Sound.bed("all_of_it", 0.0)
+	_check("volume: music is heard", await _loudest() > -50.0)
+	Settings.put("music_volume", 0.0)
+	_check("volume: music at zero is silent", await _loudest() < -100.0)
+	Sound.bed("rain", 0.0)
+	var full: float = await _loudest()
+	_check("volume: and leaves the sounds alone", full > -50.0)
+	Settings.put("master_volume", 0.25)
+	var quarter: float = await _loudest()
+	_check("volume: a quarter is about 12 db less (%.1f)" % (full - quarter), absf(full - quarter - 12.0) < 4.0)
+	Settings.put("master_volume", 0.0)
+	_check("volume: everything at zero is silent", await _loudest() < -100.0)
+	Settings.put("master_volume", 1.0)
+	Settings.put("sfx_volume", 0.0)
+	_check("volume: sounds at zero are silent", await _loudest() < -100.0)
+	Settings.put("music_volume", 1.0)
+	_check("volume: and leave the music alone", await _loudest() > -50.0)
+	Sound.silence(0.0)
+	Settings.load_file()
+
+func _loudest() -> float:
+	# the mixer is a little ahead, and what it had already mixed is not what is being asked about
+	await get_tree().create_timer(0.25).timeout
+	var top: float = -200.0
+	for i: int in range(20):
+		await get_tree().create_timer(0.05).timeout
+		top = maxf(top, AudioServer.get_bus_peak_volume_left_db(AudioServer.get_bus_index("Master"), 0))
+	return top

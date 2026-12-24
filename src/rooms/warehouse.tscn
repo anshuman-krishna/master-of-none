@@ -280,6 +280,7 @@ script = ExtResource("16")
 verb = "take one"
 reach = 26.0
 label = Vector2(0, -50)
+after = "board"
 
 [node name="shelter" type="Marker2D" parent="Spots"]
 position = Vector2(330, 160)
@@ -288,6 +289,7 @@ verb = "put it up"
 hold = 1.4
 reach = 26.0
 label = Vector2(0, -58)
+after = "board"
 
 [node name="beside" type="Marker2D" parent="Spots"]
 position = Vector2(266, 176)
@@ -303,6 +305,7 @@ verb = "put it down"
 hold = 0.8
 reach = 18.0
 label = Vector2(0, -50)
+after = "fork"
 
 [node name="top" type="Marker2D" parent="Spots"]
 position = Vector2(330, 164)
@@ -311,6 +314,7 @@ verb = "pat the roof"
 hold = 0.8
 reach = 28.0
 label = Vector2(0, -66)
+after = "board"
 
 [node name="carton" type="Marker2D" parent="Spots"]
 position = Vector2(180, 234)
@@ -319,6 +323,7 @@ verb = "pick it up"
 hold = 0.6
 reach = 20.0
 label = Vector2(0, -50)
+after = "rustle"
 
 [node name="one" type="Marker2D" parent="Spots"]
 position = Vector2(330, 164)
@@ -327,6 +332,7 @@ verb = "lift in"
 hold = 0.7
 reach = 28.0
 label = Vector2(0, -66)
+after = "rustle"
 
 [node name="two" type="Marker2D" parent="Spots"]
 position = Vector2(84, 154)
@@ -335,6 +341,7 @@ verb = "lift in"
 hold = 0.7
 reach = 20.0
 label = Vector2(0, -50)
+after = "rustle"
 
 [node name="three" type="Marker2D" parent="Spots"]
 position = Vector2(80, 220)
@@ -343,6 +350,7 @@ verb = "lift in"
 hold = 0.7
 reach = 20.0
 label = Vector2(0, -50)
+after = "rustle"
 
 [node name="four" type="Marker2D" parent="Spots"]
 position = Vector2(262, 136)
@@ -351,6 +359,7 @@ verb = "lift in"
 hold = 0.7
 reach = 20.0
 label = Vector2(0, -50)
+after = "rustle"
 
 [node name="Camera" type="Camera2D" parent="."]
 position = Vector2(240, 135)

@@ -5,6 +5,7 @@ extends Actor
 enum Mind { ASLEEP, IDLE, FOLLOW, CHASE, HELD }
 
 const SMALL: Dictionary = {"kit_ginger": 0.0, "kit_grey": 1.7, "kit_patch": 3.1, "kit_calico": 4.4}
+const VOICES: Dictionary = {"kit_ginger": "mew_1", "kit_grey": "mew_3", "kit_patch": "mew_2", "kit_calico": "mew_4"}
 const SHEET: String = "res://assets/sprites/cats/%s.tres"
 
 var coat: String = "kit_calico"
@@ -16,6 +17,7 @@ var roam: float = 26.0
 var pace: float = 26.0
 
 var _rest_left: float = 0.0
+var _quiet_for: float = 0.0
 var _dice: RandomNumberGenerator = RandomNumberGenerator.new()
 
 static func born(new_coat: String, at: Vector2) -> Kitten:
@@ -31,6 +33,12 @@ func _ready() -> void:
 	super()
 	_dice.seed = hash(coat)
 	_rest_left = _dice.randf_range(0.3, 2.0)
+	_quiet_for = _dice.randf_range(2.0, 9.0)
+
+func mew(louder: float = 0.0) -> void:
+	_quiet_for = _dice.randf_range(4.0, 13.0)
+	if VOICES.has(coat):
+		Sound.play(VOICES[coat], louder)
 
 func sleep() -> void:
 	mind = Mind.ASLEEP
@@ -38,6 +46,10 @@ func sleep() -> void:
 
 func _process(delta: float) -> void:
 	super(delta)
+	if mind != Mind.ASLEEP and mind != Mind.HELD:
+		_quiet_for -= delta
+		if _quiet_for <= 0.0:
+			mew(-3.0)
 	match mind:
 		Mind.IDLE:
 			_wander(delta)

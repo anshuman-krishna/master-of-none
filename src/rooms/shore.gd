@@ -10,12 +10,18 @@ const AIR: Dictionary = {
 	"rain": Color(0.66, 0.74, 0.86),
 }
 
+const SOUNDS: Dictionary = {"day": "lake_day", "evening": "lake_day", "dusk": "lake_dusk", "night": "lake_night", "rain": "rain"}
+
 @onready var lake: Lake = $Lake
 
 func mood(called: String) -> void:
 	($Air as CanvasModulate).color = AIR[called]
 	lake.mood(called)
 	($Rain as Falling).visible = called == "rain"
+	Sound.around(sounds(called))
+
+func sounds(called: String) -> Array:
+	return [SOUNDS[called]]
 
 ## his window, and whether anybody is behind it.
 func light_his_window(lit: bool) -> void:

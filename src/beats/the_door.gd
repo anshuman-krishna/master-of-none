@@ -6,6 +6,7 @@ func play() -> void:
 	house.mood("night")
 	house.bring_parents("head_of_table", "read", "down", "sink", "busy", "up")
 	house.jack.dress(16, true)
+	house.hushed = true
 	await stage.cover.open(1.6)
 	await use(["front_door"])
 	house.front_door(true)
@@ -13,7 +14,7 @@ func play() -> void:
 	await use(["shut_it"])
 	house.front_door(false)
 	house.mood("dark")
-	Sound.step("wood")
+	Sound.play("door")
 	await wait(3.0)
 	await reach("yard", 20.0)
 	await stage.cover.shut(0.8)

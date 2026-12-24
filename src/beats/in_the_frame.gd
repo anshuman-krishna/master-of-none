@@ -28,9 +28,11 @@ func play() -> void:
 	stage.free_hands(false)
 	house.father.go_along([house.place("in_the_frame") + Vector2(0, 26), house.place("by_the_bed")], 46.0)
 	await house.father.arrived
+	Sound.play("sliding")
 	house.carton(false)
 	house.father.go_along([house.place("light") + Vector2(20, 0), house.place("in_the_frame"), house.place("kitchen"), house.place("hall")], 44.0, "carry", "carry")
 	house.mother.facing = "up"
 	await house.father.arrived
 	stage.cover.cut()
+	Sound.silence(0.05)
 	await wait(1.6)

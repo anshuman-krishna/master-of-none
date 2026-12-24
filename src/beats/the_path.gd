@@ -21,9 +21,11 @@ func play() -> void:
 	warehouse.jack.act("tend")
 	await Act.hold(self, "hold out a hand", 1.8, cat.position + Vector2(0, -34))
 	cat.pose = "sit"
+	Sound.play("greeting")
 	await wait(1.0)
 	cat.queue_free()
 	warehouse.jack.carrying = "cat"
+	Sound.also("purr")
 	warehouse.jack.free = true
 	await use(["door"])
 	await stage.cover.shut(0.8)

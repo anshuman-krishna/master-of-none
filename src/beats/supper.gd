@@ -34,8 +34,13 @@ func _bring_it(pieces: int) -> void:
 	await use(["dish"])
 	warehouse.dish(true, pieces > 0)
 	cat.go(warehouse.place("beside") + Vector2(-14, 6), 40.0, "walk", "look")
-	await wait(1.6 + pieces * 0.8)
+	await cat.arrived
+	if pieces > 0:
+		Sound.bed("eating", 0.1)
+	await wait(0.8 + pieces * 0.8)
+	Sound.hush("eating", 0.3)
 	warehouse.dish(true)
 	cat.pose = "loaf"
-	await wait(2.0)
+	Sound.also("purr", 1.0)
+	await wait(2.6)
 	await stage.cover.shut(1.0)

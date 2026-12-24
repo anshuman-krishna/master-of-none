@@ -20,6 +20,7 @@ var _washing: float = 0.0
 func another() -> void:
 	_here.append(0.0)
 	_washing = WASHING
+	Sound.play("washing")
 
 func _process(delta: float) -> void:
 	_washing = maxf(0.0, _washing - delta)

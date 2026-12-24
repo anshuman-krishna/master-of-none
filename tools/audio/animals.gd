@@ -66,7 +66,7 @@ static func in_cardboard(long: float) -> Wave:
 		out.put(Wave.noise(0.09).low(330.0).ends_softly(0.01, 0.07), randf() * long * 0.7, 0.7)
 	return out
 
-## one of the reasons for the tins by the window.
+## two of them. one is always closer.
 static func mosquitoes() -> Wave:
 	var out: Wave = Wave.silence(9.0)
 	for one: Array in [[0.0, 560.0, 1.0], [1.7, 610.0, 0.6]]:

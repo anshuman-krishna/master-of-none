@@ -11,5 +11,6 @@ func play() -> void:
 	await stage.cover.open(3.0)
 	await wait(2.0)
 	await Act.hold(self, "keep her warm", 5.0, shore.on_screen(shore.jack.position + Vector2(0, -44)))  # about: the kitten
-	await wait(2.4)
+	Sound.also("small_purr", 2.0)
+	await wait(4.5)
 	await stage.cover.shut(2.0)

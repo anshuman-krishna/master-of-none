@@ -16,6 +16,7 @@ func play() -> void:
 	await box.fill("c0_evening_answer", 4.0)
 	box.queue_free()
 	house.mother.pose = "idle"
+	Sound.hush("dishes", 0.2)
 	await wait(2.4)
 	await say("c0_evening")
 	await wait(0.6)

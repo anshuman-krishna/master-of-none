@@ -6,16 +6,23 @@ const TINS: int = 5
 const TIN: String = "res://assets/sprites/house/tin_%s.png"
 ## air is the light everywhere, window is what falls in from outside, lamp hangs over the table.
 const MOODS: Dictionary = {
-	"day": {"air": Color(0.88, 0.92, 1.0), "lamp": 0.0, "window": 0.5, "from_outside": Color(1.0, 0.94, 0.8), "lake": "day"},
-	"evening": {"air": Color(0.66, 0.54, 0.56), "lamp": 0.45, "window": 0.9, "from_outside": Color(1.0, 0.6, 0.3), "lake": "evening"},
-	"night": {"air": Color(0.36, 0.43, 0.7), "lamp": 1.5, "window": 0.35, "from_outside": Color(0.55, 0.72, 1.0), "lake": "night"},
-	"dark": {"air": Color(0.24, 0.3, 0.54), "lamp": 0.0, "window": 0.6, "from_outside": Color(0.6, 0.76, 1.0), "lake": "night"},
-	"rain": {"air": Color(0.5, 0.56, 0.68), "lamp": 0.0, "window": 0.2, "from_outside": Color(0.8, 0.88, 1.0), "lake": "rain"},
-	"dusk": {"air": Color(0.42, 0.34, 0.44), "lamp": 0.0, "window": 1.1, "from_outside": Color(1.0, 0.42, 0.2), "lake": "dusk"},
+	"day": {"air": Color(0.88, 0.92, 1.0), "lamp": 0.0, "window": 0.5, "from_outside": Color(1.0, 0.94, 0.8), "lake": "day", "sounds": ["clock", "lake_outside"]},
+	"evening": {"air": Color(0.66, 0.54, 0.56), "lamp": 0.45, "window": 0.9, "from_outside": Color(1.0, 0.6, 0.3), "lake": "evening", "sounds": ["clock", "lake_outside"]},
+	"night": {"air": Color(0.36, 0.43, 0.7), "lamp": 1.5, "window": 0.35, "from_outside": Color(0.55, 0.72, 1.0), "lake": "night", "sounds": ["clock", "night_outside"]},
+	"dark": {"air": Color(0.24, 0.3, 0.54), "lamp": 0.0, "window": 0.6, "from_outside": Color(0.6, 0.76, 1.0), "lake": "night", "sounds": ["clock", "night_outside"]},
 }
 
 var father: Actor
 var mother: Actor
+## no clock, no steps, not even a page turning.
+var hushed: bool = false:
+	set(value):
+		hushed = value
+		if hushed:
+			Sound.around([], 0.5)
+
+var _next_page: float = 5.0
+var _swarms: Dictionary = {}
 
 @onready var _air: CanvasModulate = $Air
 @onready var _lamp: PointLight2D = $Lights/Lamp
@@ -26,6 +33,8 @@ func mood(called: String, seconds: float = 0.0) -> void:
 	var to: Dictionary = MOODS[called]
 	for lake: Lake in _lakes:
 		lake.mood(to["lake"], seconds)
+	if not hushed:
+		Sound.around(to["sounds"])
 	if seconds <= 0.0:
 		between(called, called, 0.0)
 		return
@@ -49,14 +58,32 @@ func between(from: String, to: String, share: float) -> void:
 		for lake: Lake in _lakes:
 			lake.between(a["lake"], b["lake"], share)
 
+## the thirsty ones keep nothing away.
 func tin(which: int, stage: String) -> void:
-	(get_node("Actors/Tin%d" % which) as Sprite2D).texture = load(TIN % stage)
+	var pot: Sprite2D = get_node("Actors/Tin%d" % which)
+	pot.texture = load(TIN % stage)
+	if stage == "thirsty":
+		_swarms[which] = Mosquitoes.new()
+		pot.add_child(_swarms[which])
+	elif _swarms.has(which):
+		(_swarms[which] as Mosquitoes).leave()
+		_swarms.erase(which)
+	else:
+		return
+	if _swarms.is_empty():
+		Sound.hush("mosquitoes", 1.0)
+	else:
+		Sound.also("mosquitoes", 1.0, linear_to_db(_swarms.size() / float(TINS)))
 
 func bring_parents(father_at: String, father_pose: String, father_facing: String, mother_at: String, mother_pose: String, mother_facing: String) -> void:
 	father = add_actor("res://assets/sprites/people/father.tres", place(father_at), father_facing, father_pose)
 	mother = add_actor("res://assets/sprites/people/mother.tres", place(mother_at), mother_facing, mother_pose)
+	father.weight = 0.74
 	for parent: Actor in [father, mother]:
+		parent.floor_under = surface_at
 		_give_shadow(parent)
+	if mother_pose == "busy":
+		Sound.also("dishes")
 
 ## when they walk between the lamp and the frame, their shadows cross his floor.
 func _give_shadow(who: Actor) -> void:
@@ -64,6 +91,26 @@ func _give_shadow(who: Actor) -> void:
 	shade.occluder = OccluderPolygon2D.new()
 	shade.occluder.polygon = PackedVector2Array([Vector2(-6, 0), Vector2(0, -3), Vector2(6, 0), Vector2(0, 2)])
 	who.add_child(shade)
+
+func surface_at(at: Vector2) -> String:
+	if hushed:
+		return ""
+	if at.y < 188.0:
+		return "stone"
+	return "wood" if at.x < 244.0 else "grass"
+
+## he turns the page when nothing else has his attention. it is how one can tell.
+func _process(delta: float) -> void:
+	super(delta)
+	if father == null or father.pose != "read" or hushed:
+		return
+	_next_page -= delta
+	if _next_page <= 0.0:
+		turn_page()
+
+func turn_page() -> void:
+	_next_page = randf_range(7.0, 15.0)
+	Sound.play("page")
 
 func front_door(is_open: bool) -> void:
 	($Actors/FrontDoor as Sprite2D).visible = not is_open

@@ -14,7 +14,7 @@ func play() -> void:
 	await _build(warehouse)
 	await wait(0.7)
 	warehouse.fall_down()
-	Sound.step("wood")
+	Sound.play("boards_falling")
 	cat.go(warehouse.place("hiding"), 130.0, "run", "look")
 	await wait(2.2)
 	warehouse.loose_boards(3)
@@ -23,7 +23,8 @@ func play() -> void:
 	await wait(1.2)
 	cat.go(warehouse.place("in_the_shelter"), 34.0, "walk", "loaf")
 	await cat.arrived
-	await wait(1.6)
+	Sound.also("purr", 1.0)
+	await wait(2.4)
 	await stage.show_trades("carpentry")
 	await stage.cover.shut(1.0)
 

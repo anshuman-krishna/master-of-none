@@ -11,4 +11,5 @@ func play() -> void:
 	while road.jack.position.x < road.place("line").x:
 		await get_tree().process_frame
 	stage.cover.cut()
+	Sound.silence(0.05)
 	await wait(3.0)

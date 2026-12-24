@@ -3,7 +3,7 @@ extends Year
 
 func play() -> void:
 	var page: WindowPage = WindowPage.new()
-	await turn_to(page)
+	await turn_to(page, ["lake_outside"])
 	var act: Act = Act.new(Act.How.STILL, "just look", 14.0, page.below())
 	act.spill = 0.0
 	act.hint_after = 5.0

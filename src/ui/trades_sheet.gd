@@ -12,6 +12,7 @@ func _init(trade: String = "") -> void:
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	Settings.changed.connect(queue_redraw)
+	Sound.play("page")
 
 func _draw() -> void:
 	var face: Lettering.Face = Lettering.Face.PRINTED

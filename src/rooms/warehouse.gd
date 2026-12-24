@@ -5,11 +5,11 @@ extends Room
 const ART: String = "res://assets/sprites/warehouse/"
 ## floor is what the daylight turns the floor into, sun and strong are what it adds to everything else.
 const MOODS: Dictionary = {
-	"day": {"air": Color(0.72, 0.78, 0.9), "floor": Color(1.62, 1.66, 1.68), "sun": Color(1.0, 0.95, 0.84), "strong": 0.9, "shafts": 0.13, "lake": "day",
+	"day": {"air": Color(0.72, 0.78, 0.9), "floor": Color(1.62, 1.66, 1.68), "sun": Color(1.0, 0.95, 0.84), "strong": 0.9, "shafts": 0.13, "lake": "day", "sounds": ["warehouse", "lake_outside"],
 		"shallow": Color("7fa9c4"), "deep": Color("28517d")},
-	"gold": {"air": Color(0.74, 0.64, 0.66), "floor": Color(2.8, 1.72, 0.96), "sun": Color(1.0, 0.72, 0.4), "strong": 1.1, "shafts": 0.2, "lake": "evening",
+	"gold": {"air": Color(0.74, 0.64, 0.66), "floor": Color(2.8, 1.72, 0.96), "sun": Color(1.0, 0.72, 0.4), "strong": 1.1, "shafts": 0.2, "lake": "evening", "sounds": ["warehouse", "lake_outside"],
 		"shallow": Color("c98a4c"), "deep": Color("3a3654")},
-	"rain": {"air": Color(0.5, 0.58, 0.72), "floor": Color(0.76, 0.88, 1.08), "sun": Color(0.7, 0.82, 1.0), "strong": 0.35, "shafts": 0.0, "lake": "rain",
+	"rain": {"air": Color(0.5, 0.58, 0.72), "floor": Color(0.76, 0.88, 1.08), "sun": Color(0.7, 0.82, 1.0), "strong": 0.35, "shafts": 0.0, "lake": "rain", "sounds": ["warehouse", "rain_on_a_roof"],
 		"shallow": Color("647486"), "deep": Color("1c222e")},
 }
 
@@ -42,6 +42,7 @@ func mood(called: String) -> void:
 	($Dust as CPUParticles2D).visible = to["shafts"] > 0.0 and not Settings.on("reduced_motion")
 	($Drips as Falling).visible = called == "rain"
 	_flood.tint(to["shallow"], to["deep"], Palette.FROST)
+	Sound.around(to["sounds"])
 
 ## how far the lake has come in, 0 to 1.
 func water(level: float) -> void:

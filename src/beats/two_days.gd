@@ -5,6 +5,8 @@ const FIRST_NIGHT: int = 3
 const SECOND_NIGHT: int = 3
 
 var _house: House
+var _restless: bool = false
+var _next_stir: float = 0.0
 
 func play() -> void:
 	await _night("the first night", FIRST_NIGHT)
@@ -14,6 +16,12 @@ func play() -> void:
 
 func settle() -> void:
 	GameState.current_day += 2
+
+func _process(delta: float) -> void:
+	_next_stir -= delta
+	if _restless and _next_stir <= 0.0:
+		_next_stir = randf_range(1.5, 2.6)
+		Sound.play("stirring")
 
 func _night(called: String, stirs: int) -> void:
 	_house = enter("house", "by_the_bed") as House
@@ -28,21 +36,25 @@ func _night(called: String, stirs: int) -> void:
 
 ## a small noise. father stops turning pages until it stops.
 func _stir(seconds: float) -> void:
-	Sound.step("grass")
-	stage.hud.caption("something small moving in cardboard")
-	_house.carton_stirs(true)
-	_house.father.pose = "seated"
+	_wake(true)
 	_house.spot("hush").hold = seconds
 	await use(["hush"])
-	_house.carton_stirs(false)
+	_wake(false)
 	await wait(0.9)
 	_house.father.pose = "read"
+	_house.turn_page()
+	stage.hud.caption("a page turns")
+
+func _wake(value: bool) -> void:
+	_restless = value
+	_next_stir = 0.0
+	_house.carton_stirs(value)
+	if value:
+		_house.father.pose = "seated"
 
 func _the_one_that_cries() -> void:
 	await wait(2.6)
-	Sound.step("grass")
-	_house.carton_stirs(true)
-	_house.father.pose = "seated"
+	_wake(true)
 	var act: Act = Act.new(Act.How.HOLD, "hush", 5.0, _house.on_screen(_house.spot("hush").position + _house.spot("hush").label))
 	# this one cannot be finished. it ends by itself, sooner if he is trying.
 	add_child(act)
@@ -55,10 +67,17 @@ func _the_one_that_cries() -> void:
 			_house.jack.act("tend")
 		await get_tree().process_frame
 	act.queue_free()
-	stage.hud.caption("a kitten, crying")
+	_restless = false
+	Sound.play("crying")
+	await wait(1.1)
+	Sound.play("crying", 2.0)
+	await wait(0.8)
+	Sound.play("sliding")
+	stage.hud.caption("heavy steps, coming closer")
 	_house.father.pose = "idle"
 	_house.father.go_along([_house.place("kitchen"), _house.place("kitchen") + Vector2(0, 8)], 46.0)
 	await _house.father.arrived
 	await wait(1.2)
 	stage.cover.cut()
+	Sound.silence(0.05)
 	await wait(1.4)
