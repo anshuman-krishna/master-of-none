@@ -72,11 +72,3 @@ everything routes through one day-advance call so the two stay in sync.
 player's keys or comfort options. A value that is missing, of the wrong type or out of range falls
 back to its default on its own. Text speed starts at the written pace of about 30 characters a
 second and can only go up from there. That floor is locked.
-
-## Footstep audio
-
-Placeholder end to end. `data/audio/footsteps.json` maps four surfaces (wood, grass, stone,
-water) to three procedurally synthesised clips each. `FootstepSystem.STEP_DISTANCE_PX = 10.0`
-triggers a step by distance travelled, not by animation frame, since no walk cycle exists yet
-(see `testing/todos.md` F-026). Re-derive this trigger from animation frames once that lands;
-the distance-based trigger is a stopgap, not a design decision.
