@@ -23,7 +23,6 @@ func _ready() -> void:
 	_test_save_refuses_bad_files()
 	_test_save_checks_every_field()
 	_test_upkeep_system()
-	_test_debt_system()
 	_test_skill_system()
 	_test_letter_system()
 	_test_calendar_system()
@@ -277,26 +276,6 @@ func _test_upkeep_system() -> void:
 			found_clinic_bill = true
 	_check("upkeep: collapse schedules the clinic bill eleven days out", found_clinic_bill)
 
-func _test_debt_system() -> void:
-	GameState.debt = 0.0
-	DebtSystem.add_debt(100.0)
-	_check("debt: add_debt increases debt", is_equal_approx(GameState.debt, 100.0))
-	_check("debt: tier reflects the 100 threshold", DebtSystem.get_debt_tier() == 1)
-	DebtSystem.pay_debt(1000.0)
-	_check("debt: debt never goes negative", is_equal_approx(GameState.debt, 0.0))
-
-	GameState.debt = 100.0
-	DebtSystem.tick_day()
-	_check("debt: compounds by the daily interest rate on a tick",
-		is_equal_approx(GameState.debt, 101.0))
-
-	GameState.cash = 0.0
-	DebtSystem.add_cash(50.0)
-	_check("debt: spend_cash succeeds within balance",
-		DebtSystem.spend_cash(30.0) and is_equal_approx(GameState.cash, 20.0))
-	_check("debt: spend_cash refuses to overdraw",
-		not DebtSystem.spend_cash(1000.0) and is_equal_approx(GameState.cash, 20.0))
-
 func _test_skill_system() -> void:
 	GameState.skills = {}
 	SkillSystem.increase_level("carpentry", 200)
@@ -330,7 +309,6 @@ func _test_calendar_system() -> void:
 	GameState.current_day = 0
 	GameState.hunger = 100.0
 	GameState.hydration = 100.0
-	GameState.debt = 0.0
 	CalendarSystem.advance_day()
 	_check("calendar: advancing a day increments the day counter", GameState.current_day == 1)
 	_check("calendar: advancing a day runs the upkeep tick",

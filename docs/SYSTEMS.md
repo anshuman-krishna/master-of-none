@@ -30,24 +30,6 @@ The below-threshold modifier is `lerpf(0.5, 1.0, lowest_stat / LOW_THRESHOLD)`: 
 50% penalty, scaling linearly back to no penalty at the threshold. The 50% floor itself is a
 placeholder.
 
-## Debt / economy
-
-Source: `docs/STORY.md`: "Compounding but survivable. Debt closes options rather than ending
-runs. There should be a floor below which the game becomes very hard and very sad but never
-unwinnable."
-
-Placeholder (`src/systems/economy/debt_system.gd`):
-
-| constant | value |
-|---|---|
-| `DAILY_INTEREST_RATE` | 0.01 (1% daily compounding) |
-| `TIER_THRESHOLDS` | [0, 100, 400, 1000] |
-
-`get_debt_tier()` returns which band the current debt sits in; nothing currently reads the tier
-to actually close an option, since no shop/job system exists yet to close. The floor STORY.md
-describes is not yet implemented as a hard mechanical clamp, since it depends on which specific
-options should stay open at maximum debt, which is a Chapter 1/2 content decision.
-
 ## Trades / skills
 
 Source: `docs/STORY.md`: every trade sits at a soft cap of 70 to 85; the capped bar reads
@@ -79,10 +61,10 @@ whether the corner is allowed to open.
 
 ## Calendar
 
-`CalendarSystem.advance_day()` is the single entry point that ticks upkeep, debt, and letter
-delivery together, then dispatches any events scheduled for that day through the same
-`EventRegistry` dialogue events already use. No system should tick upkeep or debt on its own;
-everything routes through one day-advance call so the three stay in sync.
+`CalendarSystem.advance_day()` is the single entry point that ticks upkeep and letter delivery
+together, then dispatches any events scheduled for that day through the same
+`EventRegistry` dialogue events already use. No system should tick upkeep on its own;
+everything routes through one day-advance call so the two stay in sync.
 
 ## Settings
 

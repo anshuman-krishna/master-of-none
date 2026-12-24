@@ -10,7 +10,6 @@ static var _scheduled_events: Dictionary = {}
 static func advance_day() -> void:
 	GameState.current_day += 1
 	UpkeepSystem.tick_day()
-	DebtSystem.tick_day()
 	LetterSystem.deliver_scheduled(GameState.current_day)
 	EventBus.day_advanced.emit(GameState.current_day)
 	for event_id: String in get_events_for_day(GameState.current_day):

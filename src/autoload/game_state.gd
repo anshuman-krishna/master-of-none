@@ -18,8 +18,6 @@ var current_chapter: int = 0
 var current_day: int = 0
 var hunger: float = 100.0
 var hydration: float = 100.0
-var debt: float = 0.0
-var cash: float = 0.0
 var skills: Dictionary = {}
 var letters: Array = []
 var scheduled_letters: Array = []
@@ -35,8 +33,6 @@ func reset() -> void:
 	current_day = 0
 	hunger = 100.0
 	hydration = 100.0
-	debt = 0.0
-	cash = 0.0
 	skills = {}
 	letters = []
 	scheduled_letters = []
@@ -86,8 +82,6 @@ func to_save_dict() -> Dictionary:
 		"current_day": current_day,
 		"hunger": hunger,
 		"hydration": hydration,
-		"debt": debt,
-		"cash": cash,
 		"skills": skills,
 		"letters": letters,
 		"scheduled_letters": scheduled_letters,
@@ -104,8 +98,7 @@ func find_fault(data: Dictionary) -> String:
 		return "beat is not an id"
 	if not data["pronoun"] in ["boy", "girl"]:
 		return "pronoun is neither boy nor girl"
-	for field: Array in [["current_chapter", 9], ["current_day", MAX_DAYS], ["map_stage", 99], ["hunger", 100], ["hydration", 100],
-			["debt", 1.0e9], ["cash", 1.0e9], ["seconds_played", 1.0e9]]:
+	for field: Array in [["current_chapter", 9], ["current_day", MAX_DAYS], ["map_stage", 99], ["hunger", 100], ["hydration", 100], ["seconds_played", 1.0e9]]:
 		if not _is_number(data[field[0]], 0.0, field[1]):
 			return "%s is out of range" % field[0]
 	if not (data["flags"] is Dictionary and data["flags"].size() <= MAX_FLAGS):
@@ -147,8 +140,6 @@ func restore(data: Dictionary) -> bool:
 	current_day = int(data["current_day"])
 	hunger = data["hunger"]
 	hydration = data["hydration"]
-	debt = data["debt"]
-	cash = data["cash"]
 	skills = {}
 	for trade: String in data["skills"]:
 		skills[trade] = int(data["skills"][trade])
