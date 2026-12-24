@@ -18,8 +18,7 @@ func play() -> void:
 	stage.look_closely(bank)
 	await stage.cover.open(0.3)
 	await wait(2.6)
-	bank.figure = true
-	bank.queue_redraw()
+	bank.somebody()
 	await wait(4.2)
 	stage.cover.cut()
 	var along: Bank = enter("bank", "start") as Bank

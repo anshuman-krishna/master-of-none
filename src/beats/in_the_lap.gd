@@ -2,6 +2,7 @@ extends Beat
 ## she chose where. all he has to do is not move.
 
 func play() -> void:
+	await card(Chapter.AGES[age], 1.6)
 	var lap: Lap = Lap.new()
 	stage.look_closely(lap)
 	await stage.cover.open(2.4)
@@ -10,7 +11,7 @@ func play() -> void:
 		act.spill = 0.6
 		act.hint_after = 3.0 if i == 0 else 8.0
 		await Act.ask(self, act)
-		lap.small_ones = i + 1
-		await wait(1.6)
+		lap.another()
+		await wait(Lap.WASHING)
 	await wait(3.0)
 	await stage.cover.shut(2.4)

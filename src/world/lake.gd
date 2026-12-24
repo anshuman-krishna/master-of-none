@@ -32,6 +32,7 @@ const MOODS: Dictionary = {
 	},
 }
 
+const PARTS: Array[String] = ["sky_top", "sky_low", "bank", "far_water", "near_water", "shine", "sun_color", "sun", "glow", "clouds", "stars", "rain"]
 const FAR: float = 0.12
 
 @export var horizon: float = 34.0
@@ -51,7 +52,7 @@ func mood(called: String, seconds: float = 0.0) -> void:
 	if material == null:
 		return
 	var tween: Tween = create_tween().set_parallel() if seconds > 0.0 else null
-	for part: String in ["sky_top", "sky_low", "bank", "far_water", "near_water", "shine", "sun_color", "sun", "glow", "clouds", "stars", "rain"]:
+	for part: String in PARTS:
 		var to: Variant = MOODS[called].get(part, 0.0)
 		if tween == null:
 			material.set_shader_parameter(part, to)
@@ -59,8 +60,12 @@ func mood(called: String, seconds: float = 0.0) -> void:
 			tween.tween_property(material, "shader_parameter/" + part, to, seconds)
 
 func between(from: String, to: String, share: float) -> void:
-	for part: String in MOODS[from]:
-		material.set_shader_parameter(part, lerp(MOODS[from][part], MOODS[to].get(part, 0.0), share))
+	for part: String in PARTS:
+		material.set_shader_parameter(part, lerp(MOODS[from].get(part, 0.0), MOODS[to].get(part, 0.0), share))
+
+## across, down and how wide, for a sun that has to be somewhere else than its mood puts it.
+func put_sun(at: Vector3) -> void:
+	material.set_shader_parameter("sun", at)
 
 ## keeps itself across the screen while the camera moves along the bank.
 func follow(left: float) -> void:

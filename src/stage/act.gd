@@ -25,6 +25,9 @@ var progress: float = 0.0
 var busy: bool = false
 ## how fast it runs back out when the player lets go, measured against how fast it fills.
 var spill: float = 0.4
+## what the button would do after a step to the side, and where that is written.
+var instead: String = ""
+var instead_at: Vector2 = CORNER
 ## the prompt waits this long, for things worth finding out alone.
 var hint_after: float = 0.0
 var lasted: float = 0.0

@@ -183,7 +183,7 @@ static func _head(clay: Clay, c: Coat, at: Callable, where: Vector3, nod: float,
 		var ear: int = _ramp(clay, c.ear_l if side > 0 else c.ear_r)
 		clay.limb(place.call(Vector3(side * r * 0.62, r * 0.66, -r * 0.1)), place.call(Vector3(side * r * 0.82, r * 1.36, -r * 0.1)), 1.15 * s, 0.5 * s, ear, Part.HEAD)
 		if asleep:
-			clay.dot(place.call(Vector3(side * r * 0.44, -r * 0.05, r * 0.98)), Canvas.STONE)
+			clay.dot(place.call(Vector3(side * r * 0.44, -r * 0.05, r * 0.98)), Canvas.STONE, 0.4)
 		else:
 			clay.dot(place.call(Vector3(side * r * 0.42, r * 0.12, r * 0.96)), Canvas.INK, 2 if s > 0.8 else 1)
 	clay.dot(place.call(Vector3(0, -r * 0.18, r * 1.16)), Canvas.EMBER)

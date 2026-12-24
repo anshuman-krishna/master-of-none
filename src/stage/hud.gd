@@ -102,6 +102,8 @@ func _draw_label(middle: Vector2, text: String, color: Color) -> Rect2:
 	return r
 
 func _draw_act(act: Act) -> void:
+	if not act.instead.is_empty():
+		_draw_label(act.instead_at, act.instead, Palette.CONCRETE)
 	var face: Lettering.Face = Lettering.Face.SPOKEN
 	var keys: PackedStringArray = []
 	if act.how != Act.How.STILL:

@@ -10,6 +10,7 @@ const HouseProps = preload("house_props.gd")
 const Lookup = preload("lookup.gd")
 const Road = preload("road.gd")
 const Shore = preload("shore.gd")
+const Views = preload("views.gd")
 const Warehouse = preload("warehouse.gd")
 
 func _init() -> void:
@@ -21,6 +22,7 @@ func _init() -> void:
 		"house": HouseProps.draw,
 		"road": Road.draw,
 		"shore": Shore.draw,
+		"views": Views.draw,
 		"warehouse": Warehouse.draw,
 	}
 	var wanted: PackedStringArray = OS.get_cmdline_user_args()
