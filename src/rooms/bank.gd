@@ -1,8 +1,10 @@
 class_name Bank
-extends Room
+extends Shore
 ## the long way round.
 
 ## how far through the run it is. the other side comes no nearer.
 func across(share: float) -> void:
-	($Far as Node2D).position.x = top_left().x * 0.94
-	($Far/Figure as CanvasItem).visible = share < 0.72
+	var figure: Sprite2D = $Lake/Figure
+	figure.position.x = 330.0 - top_left().x * Lake.FAR
+	figure.frame = 0 if share < 0.45 else 1
+	figure.visible = share < 0.7

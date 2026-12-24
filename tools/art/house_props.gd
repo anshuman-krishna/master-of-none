@@ -3,6 +3,7 @@ extends RefCounted
 ## behind it or because it changes.
 
 const House = preload("house.gd")
+const Light = preload("light.gd")
 
 const OUT: String = "res://assets/sprites/house/"
 
@@ -19,5 +20,6 @@ static func draw() -> void:
 	House.crate().save(OUT + "crate.png")
 	House.cup().save(OUT + "cup.png")
 	House.lamp().save(OUT + "lamp.png")
+	Light.window(1.0).save_png(ProjectSettings.globalize_path(OUT + "window_light.png"))
 	for stage: String in House.PLANTS:
 		House.flower_tin(stage).save(OUT + "tin_%s.png" % stage)

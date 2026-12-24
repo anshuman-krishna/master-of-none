@@ -25,8 +25,8 @@ size = Vector2(52, 14)
 size = Vector2(40, 12)
 
 [node name="Warehouse" type="Node2D"]
-ground = "stone"
 script = ExtResource("1")
+ground = "stone"
 
 [node name="Air" type="CanvasModulate" parent="."]
 color = Color(1, 1, 1, 1)

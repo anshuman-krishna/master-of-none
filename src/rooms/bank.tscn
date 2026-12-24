@@ -1,333 +1,440 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://src/rooms/bank.gd" id="1"]
+[ext_resource type="Script" path="res://src/world/lake.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/shore/figure.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/shore/bank_long.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/sprites/shore/reeds_2.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/sprites/shore/willow.png" id="6"]
+[ext_resource type="Texture2D" path="res://assets/sprites/shore/reeds_1.png" id="7"]
+[ext_resource type="Texture2D" path="res://assets/sprites/shore/reeds_3.png" id="8"]
+[ext_resource type="Texture2D" path="res://assets/sprites/shore/pole.png" id="9"]
+[ext_resource type="Texture2D" path="res://assets/sprites/shore/weeds_2.png" id="10"]
+[ext_resource type="Texture2D" path="res://assets/sprites/shore/weeds_3.png" id="11"]
+[ext_resource type="Texture2D" path="res://assets/sprites/shore/weeds_1.png" id="12"]
+[ext_resource type="Script" path="res://src/world/falling.gd" id="13"]
 
 [node name="Bank" type="Node2D"]
+script = ExtResource("1")
 extent = Vector2(5200, 270)
 ground = "grass"
-script = ExtResource("1")
 
 [node name="Air" type="CanvasModulate" parent="."]
-color = Color(0.72, 0.46, 0.46, 1)
+color = Color(1, 1, 1, 1)
 
-[node name="Set" type="Node2D" parent="."]
-
-[node name="Sky" type="ColorRect" parent="Set"]
-offset_left = 0.0
-offset_top = 0.0
-offset_right = 5200.0
-offset_bottom = 26.0
-color = Color(0.8784, 0.4784, 0.1725, 1)
+[node name="Lake" type="ColorRect" parent="."]
+offset_right = 480.0
+offset_bottom = 150.0
+script = ExtResource("2")
+horizon = 36.0
 mouse_filter = 2
 
-[node name="Water" type="ColorRect" parent="Set"]
-offset_left = 0.0
-offset_top = 42.0
-offset_right = 5200.0
-offset_bottom = 120.0
-color = Color(0.1569, 0.3176, 0.4902, 1)
-mouse_filter = 2
+[node name="Figure" type="Sprite2D" parent="Lake"]
+position = Vector2(330, 37)
+texture = ExtResource("3")
+centered = false
+offset = Vector2(-5, -12)
+hframes = 2
+use_parent_material = false
 
-[node name="Reeds" type="ColorRect" parent="Set"]
-offset_left = 0.0
-offset_top = 120.0
-offset_right = 5200.0
-offset_bottom = 136.0
-color = Color(0.2, 0.3333, 0.1804, 1)
-mouse_filter = 2
+[node name="Ground1" type="Sprite2D" parent="."]
+position = Vector2(0, 112)
+texture = ExtResource("4")
+centered = false
 
-[node name="Path" type="ColorRect" parent="Set"]
-offset_left = 0.0
-offset_top = 136.0
-offset_right = 5200.0
-offset_bottom = 216.0
-color = Color(0.4196, 0.2902, 0.2078, 1)
-mouse_filter = 2
+[node name="Ground2" type="Sprite2D" parent="."]
+position = Vector2(1300, 112)
+texture = ExtResource("4")
+centered = false
 
-[node name="Field" type="ColorRect" parent="Set"]
-offset_left = 0.0
-offset_top = 216.0
-offset_right = 5200.0
-offset_bottom = 270.0
-color = Color(0.1176, 0.2275, 0.1333, 1)
-mouse_filter = 2
+[node name="Ground3" type="Sprite2D" parent="."]
+position = Vector2(2600, 112)
+texture = ExtResource("4")
+centered = false
 
-[node name="Post0" type="ColorRect" parent="Set"]
-offset_left = 120.0
-offset_top = 118.0
-offset_right = 125.0
-offset_bottom = 144.0
-color = Color(0.102, 0.06667, 0.07843, 1)
-mouse_filter = 2
-
-[node name="Post1" type="ColorRect" parent="Set"]
-offset_left = 280.0
-offset_top = 118.0
-offset_right = 285.0
-offset_bottom = 144.0
-color = Color(0.102, 0.06667, 0.07843, 1)
-mouse_filter = 2
-
-[node name="Post2" type="ColorRect" parent="Set"]
-offset_left = 440.0
-offset_top = 118.0
-offset_right = 445.0
-offset_bottom = 144.0
-color = Color(0.102, 0.06667, 0.07843, 1)
-mouse_filter = 2
-
-[node name="Post3" type="ColorRect" parent="Set"]
-offset_left = 600.0
-offset_top = 118.0
-offset_right = 605.0
-offset_bottom = 144.0
-color = Color(0.102, 0.06667, 0.07843, 1)
-mouse_filter = 2
-
-[node name="Post4" type="ColorRect" parent="Set"]
-offset_left = 760.0
-offset_top = 118.0
-offset_right = 765.0
-offset_bottom = 144.0
-color = Color(0.102, 0.06667, 0.07843, 1)
-mouse_filter = 2
-
-[node name="Post5" type="ColorRect" parent="Set"]
-offset_left = 920.0
-offset_top = 118.0
-offset_right = 925.0
-offset_bottom = 144.0
-color = Color(0.102, 0.06667, 0.07843, 1)
-mouse_filter = 2
-
-[node name="Post6" type="ColorRect" parent="Set"]
-offset_left = 1080.0
-offset_top = 118.0
-offset_right = 1085.0
-offset_bottom = 144.0
-color = Color(0.102, 0.06667, 0.07843, 1)
-mouse_filter = 2
-
-[node name="Post7" type="ColorRect" parent="Set"]
-offset_left = 1240.0
-offset_top = 118.0
-offset_right = 1245.0
-offset_bottom = 144.0
-color = Color(0.102, 0.06667, 0.07843, 1)
-mouse_filter = 2
-
-[node name="Post8" type="ColorRect" parent="Set"]
-offset_left = 1400.0
-offset_top = 118.0
-offset_right = 1405.0
-offset_bottom = 144.0
-color = Color(0.102, 0.06667, 0.07843, 1)
-mouse_filter = 2
-
-[node name="Post9" type="ColorRect" parent="Set"]
-offset_left = 1560.0
-offset_top = 118.0
-offset_right = 1565.0
-offset_bottom = 144.0
-color = Color(0.102, 0.06667, 0.07843, 1)
-mouse_filter = 2
-
-[node name="Post10" type="ColorRect" parent="Set"]
-offset_left = 1720.0
-offset_top = 118.0
-offset_right = 1725.0
-offset_bottom = 144.0
-color = Color(0.102, 0.06667, 0.07843, 1)
-mouse_filter = 2
-
-[node name="Post11" type="ColorRect" parent="Set"]
-offset_left = 1880.0
-offset_top = 118.0
-offset_right = 1885.0
-offset_bottom = 144.0
-color = Color(0.102, 0.06667, 0.07843, 1)
-mouse_filter = 2
-
-[node name="Post12" type="ColorRect" parent="Set"]
-offset_left = 2040.0
-offset_top = 118.0
-offset_right = 2045.0
-offset_bottom = 144.0
-color = Color(0.102, 0.06667, 0.07843, 1)
-mouse_filter = 2
-
-[node name="Post13" type="ColorRect" parent="Set"]
-offset_left = 2200.0
-offset_top = 118.0
-offset_right = 2205.0
-offset_bottom = 144.0
-color = Color(0.102, 0.06667, 0.07843, 1)
-mouse_filter = 2
-
-[node name="Post14" type="ColorRect" parent="Set"]
-offset_left = 2360.0
-offset_top = 118.0
-offset_right = 2365.0
-offset_bottom = 144.0
-color = Color(0.102, 0.06667, 0.07843, 1)
-mouse_filter = 2
-
-[node name="Post15" type="ColorRect" parent="Set"]
-offset_left = 2520.0
-offset_top = 118.0
-offset_right = 2525.0
-offset_bottom = 144.0
-color = Color(0.102, 0.06667, 0.07843, 1)
-mouse_filter = 2
-
-[node name="Post16" type="ColorRect" parent="Set"]
-offset_left = 2680.0
-offset_top = 118.0
-offset_right = 2685.0
-offset_bottom = 144.0
-color = Color(0.102, 0.06667, 0.07843, 1)
-mouse_filter = 2
-
-[node name="Post17" type="ColorRect" parent="Set"]
-offset_left = 2840.0
-offset_top = 118.0
-offset_right = 2845.0
-offset_bottom = 144.0
-color = Color(0.102, 0.06667, 0.07843, 1)
-mouse_filter = 2
-
-[node name="Post18" type="ColorRect" parent="Set"]
-offset_left = 3000.0
-offset_top = 118.0
-offset_right = 3005.0
-offset_bottom = 144.0
-color = Color(0.102, 0.06667, 0.07843, 1)
-mouse_filter = 2
-
-[node name="Post19" type="ColorRect" parent="Set"]
-offset_left = 3160.0
-offset_top = 118.0
-offset_right = 3165.0
-offset_bottom = 144.0
-color = Color(0.102, 0.06667, 0.07843, 1)
-mouse_filter = 2
-
-[node name="Post20" type="ColorRect" parent="Set"]
-offset_left = 3320.0
-offset_top = 118.0
-offset_right = 3325.0
-offset_bottom = 144.0
-color = Color(0.102, 0.06667, 0.07843, 1)
-mouse_filter = 2
-
-[node name="Post21" type="ColorRect" parent="Set"]
-offset_left = 3480.0
-offset_top = 118.0
-offset_right = 3485.0
-offset_bottom = 144.0
-color = Color(0.102, 0.06667, 0.07843, 1)
-mouse_filter = 2
-
-[node name="Post22" type="ColorRect" parent="Set"]
-offset_left = 3640.0
-offset_top = 118.0
-offset_right = 3645.0
-offset_bottom = 144.0
-color = Color(0.102, 0.06667, 0.07843, 1)
-mouse_filter = 2
-
-[node name="Post23" type="ColorRect" parent="Set"]
-offset_left = 3800.0
-offset_top = 118.0
-offset_right = 3805.0
-offset_bottom = 144.0
-color = Color(0.102, 0.06667, 0.07843, 1)
-mouse_filter = 2
-
-[node name="Post24" type="ColorRect" parent="Set"]
-offset_left = 3960.0
-offset_top = 118.0
-offset_right = 3965.0
-offset_bottom = 144.0
-color = Color(0.102, 0.06667, 0.07843, 1)
-mouse_filter = 2
-
-[node name="Post25" type="ColorRect" parent="Set"]
-offset_left = 4120.0
-offset_top = 118.0
-offset_right = 4125.0
-offset_bottom = 144.0
-color = Color(0.102, 0.06667, 0.07843, 1)
-mouse_filter = 2
-
-[node name="Post26" type="ColorRect" parent="Set"]
-offset_left = 4280.0
-offset_top = 118.0
-offset_right = 4285.0
-offset_bottom = 144.0
-color = Color(0.102, 0.06667, 0.07843, 1)
-mouse_filter = 2
-
-[node name="Post27" type="ColorRect" parent="Set"]
-offset_left = 4440.0
-offset_top = 118.0
-offset_right = 4445.0
-offset_bottom = 144.0
-color = Color(0.102, 0.06667, 0.07843, 1)
-mouse_filter = 2
-
-[node name="Post28" type="ColorRect" parent="Set"]
-offset_left = 4600.0
-offset_top = 118.0
-offset_right = 4605.0
-offset_bottom = 144.0
-color = Color(0.102, 0.06667, 0.07843, 1)
-mouse_filter = 2
-
-[node name="Post29" type="ColorRect" parent="Set"]
-offset_left = 4760.0
-offset_top = 118.0
-offset_right = 4765.0
-offset_bottom = 144.0
-color = Color(0.102, 0.06667, 0.07843, 1)
-mouse_filter = 2
-
-[node name="Post30" type="ColorRect" parent="Set"]
-offset_left = 4920.0
-offset_top = 118.0
-offset_right = 4925.0
-offset_bottom = 144.0
-color = Color(0.102, 0.06667, 0.07843, 1)
-mouse_filter = 2
-
-[node name="Post31" type="ColorRect" parent="Set"]
-offset_left = 5080.0
-offset_top = 118.0
-offset_right = 5085.0
-offset_bottom = 144.0
-color = Color(0.102, 0.06667, 0.07843, 1)
-mouse_filter = 2
-
-[node name="Far" type="Node2D" parent="."]
-
-[node name="Trees" type="ColorRect" parent="Far"]
-offset_left = -40.0
-offset_top = 26.0
-offset_right = 520.0
-offset_bottom = 42.0
-color = Color(0.06275, 0.1216, 0.08627, 1)
-mouse_filter = 2
-
-[node name="Figure" type="ColorRect" parent="Far"]
-offset_left = 330.0
-offset_top = 20.0
-offset_right = 333.0
-offset_bottom = 30.0
-color = Color(0.102, 0.06667, 0.07843, 1)
-mouse_filter = 2
+[node name="Ground4" type="Sprite2D" parent="."]
+position = Vector2(3900, 112)
+texture = ExtResource("4")
+centered = false
 
 [node name="Actors" type="Node2D" parent="."]
 y_sort_enabled = true
+
+[node name="P1" type="Sprite2D" parent="Actors"]
+position = Vector2(150, 138)
+texture = ExtResource("5")
+centered = false
+offset = Vector2(0, -44)
+
+[node name="P2" type="Sprite2D" parent="Actors"]
+position = Vector2(233, 150)
+texture = ExtResource("6")
+centered = false
+offset = Vector2(0, -150)
+
+[node name="P3" type="Sprite2D" parent="Actors"]
+position = Vector2(364, 135)
+texture = ExtResource("5")
+centered = false
+offset = Vector2(0, -44)
+
+[node name="P4" type="Sprite2D" parent="Actors"]
+position = Vector2(442, 140)
+texture = ExtResource("7")
+centered = false
+offset = Vector2(0, -44)
+
+[node name="P5" type="Sprite2D" parent="Actors"]
+position = Vector2(582, 134)
+texture = ExtResource("8")
+centered = false
+offset = Vector2(0, -44)
+
+[node name="P6" type="Sprite2D" parent="Actors"]
+position = Vector2(680, 142)
+texture = ExtResource("5")
+centered = false
+offset = Vector2(0, -44)
+
+[node name="P7" type="Sprite2D" parent="Actors"]
+position = Vector2(796, 136)
+texture = ExtResource("8")
+centered = false
+offset = Vector2(0, -44)
+
+[node name="P8" type="Sprite2D" parent="Actors"]
+position = Vector2(971, 138)
+texture = ExtResource("7")
+centered = false
+offset = Vector2(0, -44)
+
+[node name="P9" type="Sprite2D" parent="Actors"]
+position = Vector2(1068, 138)
+texture = ExtResource("7")
+centered = false
+offset = Vector2(0, -44)
+
+[node name="P10" type="Sprite2D" parent="Actors"]
+position = Vector2(1240, 137)
+texture = ExtResource("8")
+centered = false
+offset = Vector2(0, -44)
+
+[node name="P11" type="Sprite2D" parent="Actors"]
+position = Vector2(1331, 138)
+texture = ExtResource("8")
+centered = false
+offset = Vector2(0, -44)
+
+[node name="P12" type="Sprite2D" parent="Actors"]
+position = Vector2(1481, 139)
+texture = ExtResource("7")
+centered = false
+offset = Vector2(0, -44)
+
+[node name="P13" type="Sprite2D" parent="Actors"]
+position = Vector2(1562, 139)
+texture = ExtResource("7")
+centered = false
+offset = Vector2(0, -44)
+
+[node name="P14" type="Sprite2D" parent="Actors"]
+position = Vector2(1717, 146)
+texture = ExtResource("9")
+centered = false
+offset = Vector2(0, -128)
+
+[node name="P15" type="Sprite2D" parent="Actors"]
+position = Vector2(1818, 137)
+texture = ExtResource("5")
+centered = false
+offset = Vector2(0, -44)
+
+[node name="P16" type="Sprite2D" parent="Actors"]
+position = Vector2(1948, 135)
+texture = ExtResource("8")
+centered = false
+offset = Vector2(0, -44)
+
+[node name="P17" type="Sprite2D" parent="Actors"]
+position = Vector2(2138, 142)
+texture = ExtResource("7")
+centered = false
+offset = Vector2(0, -44)
+
+[node name="P18" type="Sprite2D" parent="Actors"]
+position = Vector2(2315, 134)
+texture = ExtResource("8")
+centered = false
+offset = Vector2(0, -44)
+
+[node name="P19" type="Sprite2D" parent="Actors"]
+position = Vector2(2501, 138)
+texture = ExtResource("8")
+centered = false
+offset = Vector2(0, -44)
+
+[node name="P20" type="Sprite2D" parent="Actors"]
+position = Vector2(2679, 142)
+texture = ExtResource("7")
+centered = false
+offset = Vector2(0, -44)
+
+[node name="P21" type="Sprite2D" parent="Actors"]
+position = Vector2(2773, 146)
+texture = ExtResource("9")
+centered = false
+offset = Vector2(0, -128)
+
+[node name="P22" type="Sprite2D" parent="Actors"]
+position = Vector2(2919, 140)
+texture = ExtResource("8")
+centered = false
+offset = Vector2(0, -44)
+
+[node name="P23" type="Sprite2D" parent="Actors"]
+position = Vector2(3046, 137)
+texture = ExtResource("5")
+centered = false
+offset = Vector2(0, -44)
+
+[node name="P24" type="Sprite2D" parent="Actors"]
+position = Vector2(3155, 134)
+texture = ExtResource("8")
+centered = false
+offset = Vector2(0, -44)
+
+[node name="P25" type="Sprite2D" parent="Actors"]
+position = Vector2(3235, 141)
+texture = ExtResource("7")
+centered = false
+offset = Vector2(0, -44)
+
+[node name="P26" type="Sprite2D" parent="Actors"]
+position = Vector2(3385, 142)
+texture = ExtResource("8")
+centered = false
+offset = Vector2(0, -44)
+
+[node name="P27" type="Sprite2D" parent="Actors"]
+position = Vector2(3523, 150)
+texture = ExtResource("6")
+centered = false
+offset = Vector2(0, -150)
+
+[node name="P28" type="Sprite2D" parent="Actors"]
+position = Vector2(3682, 136)
+texture = ExtResource("8")
+centered = false
+offset = Vector2(0, -44)
+
+[node name="P29" type="Sprite2D" parent="Actors"]
+position = Vector2(3838, 135)
+texture = ExtResource("5")
+centered = false
+offset = Vector2(0, -44)
+
+[node name="P30" type="Sprite2D" parent="Actors"]
+position = Vector2(3960, 141)
+texture = ExtResource("5")
+centered = false
+offset = Vector2(0, -44)
+
+[node name="P31" type="Sprite2D" parent="Actors"]
+position = Vector2(4065, 139)
+texture = ExtResource("5")
+centered = false
+offset = Vector2(0, -44)
+
+[node name="P32" type="Sprite2D" parent="Actors"]
+position = Vector2(4190, 150)
+texture = ExtResource("6")
+centered = false
+offset = Vector2(0, -150)
+
+[node name="P33" type="Sprite2D" parent="Actors"]
+position = Vector2(4341, 137)
+texture = ExtResource("5")
+centered = false
+offset = Vector2(0, -44)
+
+[node name="P34" type="Sprite2D" parent="Actors"]
+position = Vector2(4526, 135)
+texture = ExtResource("8")
+centered = false
+offset = Vector2(0, -44)
+
+[node name="P35" type="Sprite2D" parent="Actors"]
+position = Vector2(4703, 137)
+texture = ExtResource("7")
+centered = false
+offset = Vector2(0, -44)
+
+[node name="P36" type="Sprite2D" parent="Actors"]
+position = Vector2(4808, 137)
+texture = ExtResource("7")
+centered = false
+offset = Vector2(0, -44)
+
+[node name="P37" type="Sprite2D" parent="Actors"]
+position = Vector2(4893, 136)
+texture = ExtResource("8")
+centered = false
+offset = Vector2(0, -44)
+
+[node name="P38" type="Sprite2D" parent="Actors"]
+position = Vector2(5000, 146)
+texture = ExtResource("9")
+centered = false
+offset = Vector2(0, -128)
+
+[node name="P39" type="Sprite2D" parent="Actors"]
+position = Vector2(5075, 135)
+texture = ExtResource("8")
+centered = false
+offset = Vector2(0, -44)
+
+[node name="Above" type="Node2D" parent="."]
+z_index = 5
+
+[node name="W1" type="Sprite2D" parent="Above"]
+position = Vector2(60, 274)
+texture = ExtResource("10")
+centered = false
+offset = Vector2(0, -30)
+
+[node name="W2" type="Sprite2D" parent="Above"]
+position = Vector2(398, 274)
+texture = ExtResource("11")
+centered = false
+offset = Vector2(0, -30)
+
+[node name="W3" type="Sprite2D" parent="Above"]
+position = Vector2(631, 274)
+texture = ExtResource("12")
+centered = false
+offset = Vector2(0, -30)
+
+[node name="W4" type="Sprite2D" parent="Above"]
+position = Vector2(863, 274)
+texture = ExtResource("10")
+centered = false
+offset = Vector2(0, -30)
+
+[node name="W5" type="Sprite2D" parent="Above"]
+position = Vector2(1095, 274)
+texture = ExtResource("12")
+centered = false
+offset = Vector2(0, -30)
+
+[node name="W6" type="Sprite2D" parent="Above"]
+position = Vector2(1443, 274)
+texture = ExtResource("11")
+centered = false
+offset = Vector2(0, -30)
+
+[node name="W7" type="Sprite2D" parent="Above"]
+position = Vector2(1698, 274)
+texture = ExtResource("11")
+centered = false
+offset = Vector2(0, -30)
+
+[node name="W8" type="Sprite2D" parent="Above"]
+position = Vector2(2022, 274)
+texture = ExtResource("12")
+centered = false
+offset = Vector2(0, -30)
+
+[node name="W9" type="Sprite2D" parent="Above"]
+position = Vector2(2247, 274)
+texture = ExtResource("11")
+centered = false
+offset = Vector2(0, -30)
+
+[node name="W10" type="Sprite2D" parent="Above"]
+position = Vector2(2446, 274)
+texture = ExtResource("10")
+centered = false
+offset = Vector2(0, -30)
+
+[node name="W11" type="Sprite2D" parent="Above"]
+position = Vector2(2670, 274)
+texture = ExtResource("12")
+centered = false
+offset = Vector2(0, -30)
+
+[node name="W12" type="Sprite2D" parent="Above"]
+position = Vector2(2884, 274)
+texture = ExtResource("10")
+centered = false
+offset = Vector2(0, -30)
+
+[node name="W13" type="Sprite2D" parent="Above"]
+position = Vector2(3187, 274)
+texture = ExtResource("12")
+centered = false
+offset = Vector2(0, -30)
+
+[node name="W14" type="Sprite2D" parent="Above"]
+position = Vector2(3421, 274)
+texture = ExtResource("11")
+centered = false
+offset = Vector2(0, -30)
+
+[node name="W15" type="Sprite2D" parent="Above"]
+position = Vector2(3573, 274)
+texture = ExtResource("10")
+centered = false
+offset = Vector2(0, -30)
+
+[node name="W16" type="Sprite2D" parent="Above"]
+position = Vector2(3734, 274)
+texture = ExtResource("10")
+centered = false
+offset = Vector2(0, -30)
+
+[node name="W17" type="Sprite2D" parent="Above"]
+position = Vector2(3927, 274)
+texture = ExtResource("10")
+centered = false
+offset = Vector2(0, -30)
+
+[node name="W18" type="Sprite2D" parent="Above"]
+position = Vector2(4277, 274)
+texture = ExtResource("10")
+centered = false
+offset = Vector2(0, -30)
+
+[node name="W19" type="Sprite2D" parent="Above"]
+position = Vector2(4501, 274)
+texture = ExtResource("11")
+centered = false
+offset = Vector2(0, -30)
+
+[node name="W20" type="Sprite2D" parent="Above"]
+position = Vector2(4675, 274)
+texture = ExtResource("10")
+centered = false
+offset = Vector2(0, -30)
+
+[node name="W21" type="Sprite2D" parent="Above"]
+position = Vector2(4878, 274)
+texture = ExtResource("10")
+centered = false
+offset = Vector2(0, -30)
+
+[node name="W22" type="Sprite2D" parent="Above"]
+position = Vector2(5081, 274)
+texture = ExtResource("12")
+centered = false
+offset = Vector2(0, -30)
+
+[node name="Rain" type="ColorRect" parent="."]
+z_index = 6
+offset_right = 480.0
+offset_bottom = 270.0
+script = ExtResource("13")
+visible = false
 
 [node name="Places" type="Node2D" parent="."]
 

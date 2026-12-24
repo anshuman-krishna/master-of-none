@@ -6,12 +6,14 @@ extends SceneTree
 const Cast = preload("cast.gd")
 const HouseProps = preload("house_props.gd")
 const Lookup = preload("lookup.gd")
+const Shore = preload("shore.gd")
 
 func _init() -> void:
 	var parts: Dictionary = {
 		"palette": _palette,
 		"cast": Cast.draw,
 		"house": HouseProps.draw,
+		"shore": Shore.draw,
 	}
 	var wanted: PackedStringArray = OS.get_cmdline_user_args()
 	for part: String in parts:

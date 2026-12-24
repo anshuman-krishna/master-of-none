@@ -8,6 +8,9 @@ extends Node
 ##   resume   goes back to the title in the middle of every scene and continues from the save
 ##   mash     presses everything at random for a while before every scene
 ##   skip     skips every scene that can be skipped
+##   from=rain    starts at that scene
+##   until=rain   stops after it
+##   shots=C:/somewhere   saves what is on screen every two seconds. needs a window, so no --headless
 
 ## an error anywhere during the run is a failure too, even when the chapter carries on.
 class Listener extends Logger:
@@ -40,15 +43,38 @@ var _tick: int = 0
 
 func _ready() -> void:
 	OS.add_logger(_listener)
-	SaveManager.folder = SAVES % ("_".join(_options) if not _options.is_empty() else "boy")
+	SaveManager.folder = SAVES % ("_".join(_options).validate_filename())
 	Settings.path = "user://test_playthrough_settings.json"
 	Settings.load_file()
 	for slot: int in range(1, SaveManager.SLOTS + 1):
 		SaveManager.erase(slot)
 	_dice.seed = 7
+	seed(7)
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_stage = (load("res://src/stage/stage.tscn") as PackedScene).instantiate()
 	add_child(_stage)
+	if not _option("from").is_empty():
+		_jump_to(_option("from"))
+
+func _option(called: String) -> String:
+	for option: String in _options:
+		if option.begins_with(called + "="):
+			return option.trim_prefix(called + "=")
+	return ""
+
+func _jump_to(beat: String) -> void:
+	GameState.reset()
+	GameState.set_pronoun(GameState.Pronoun.GIRL if _options.has("girl") else GameState.Pronoun.BOY)
+	for i: int in range(3):
+		GameState.set_player_token(GameState.KITTEN_TOKEN_KEYS[i], NAMES[i])
+	SaveManager.slot = 1
+	GameState.beat = beat
+	_stage.go_on()
+
+func _take_shot() -> void:
+	await RenderingServer.frame_post_draw
+	var picture: Image = get_viewport().get_texture().get_image()
+	picture.save_png(_option("shots").path_join("%s_%03d.png" % [_beats[-1] if not _beats.is_empty() else "title", int(_in_beat)]))
 
 func _physics_process(delta: float) -> void:
 	_tick += 1
@@ -61,6 +87,11 @@ func _physics_process(delta: float) -> void:
 				print("  %-14s %5.1f s" % [_beats[-1], _in_beat])
 			_beats.append(now)
 			_in_beat = 0.0
+	if not _option("shots").is_empty() and _tick % 120 == 60:
+		_take_shot()
+	if not _option("until").is_empty() and _beats.has(_option("until")) and _beats[-1] != _option("until"):
+		get_tree().quit()
+		return
 	if _in_beat > PATIENCE:
 		_fail()
 		return

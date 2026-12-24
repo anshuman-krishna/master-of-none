@@ -2,12 +2,22 @@ class_name Shore
 extends Room
 ## the bank between the house and the warehouse, with the whole lake along it.
 
-const MOODS: Dictionary = {
-	"day": Color(1.0, 1.0, 1.0),
-	"rain": Color(0.5, 0.56, 0.66),
-	"dusk": Color(0.7, 0.45, 0.45),
-	"night": Color(0.25, 0.3, 0.48),
+const AIR: Dictionary = {
+	"day": Color(1.32, 1.24, 1.08),
+	"evening": Color(1.1, 0.78, 0.66),
+	"dusk": Color(0.72, 0.46, 0.46),
+	"night": Color(0.44, 0.54, 0.86),
+	"rain": Color(0.66, 0.74, 0.86),
 }
 
+@onready var lake: Lake = $Lake
+
 func mood(called: String) -> void:
-	($Air as CanvasModulate).color = MOODS[called]
+	($Air as CanvasModulate).color = AIR[called]
+	lake.mood(called)
+	($Rain as Falling).visible = called == "rain"
+
+func _process(delta: float) -> void:
+	super(delta)
+	lake.follow(top_left().x)
+	($Rain as Falling).follow(top_left())
