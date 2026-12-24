@@ -32,7 +32,7 @@ static func bloom(c: Canvas, root: Vector2, tall: float, size: float, seed_value
 		heads.append(head)
 		_stem(c, root + Vector2(i - 2, 0), head, C.LEAF, size, rng)
 	for head: Vector2 in heads:
-		_head(c, head, 8.0 * size, [C.RUST, C.DUSK, C.LAMPLIGHT, C.HEARTH], rng)
+		flower(c, head, 8.0 * size, [C.RUST, C.DUSK, C.LAMPLIGHT, C.HEARTH], rng)
 
 static func _stem(c: Canvas, from: Vector2, to: Vector2, tone: int, size: float, rng: RandomNumberGenerator) -> void:
 	var steps: int = int(from.distance_to(to)) + 1
@@ -48,7 +48,7 @@ static func _stem(c: Canvas, from: Vector2, to: Vector2, tone: int, size: float,
 						c.rect(int(p.x + side * leaf), int(p.y - leaf * 0.7 + leaf * leaf * 0.09) - 2, 1, 5, tone)
 
 ## rows of petals, the outer ones in the shade.
-static func _head(c: Canvas, at: Vector2, r: float, tones: PackedByteArray, rng: RandomNumberGenerator) -> void:
+static func flower(c: Canvas, at: Vector2, r: float, tones: PackedByteArray, rng: RandomNumberGenerator) -> void:
 	c.disc(at.x, at.y + r * 0.7, r * 0.5, r * 0.5, C.MOSS if tones[0] == C.RUST else C.BARK)
 	for row: int in range(4):
 		var out: float = r * (1.0 - row * 0.26)
@@ -79,7 +79,7 @@ static func dead(wide: int, tall: int) -> Canvas:
 			if step % 9 == 6:
 				for leaf: int in range(int(7 * size)):
 					c.put(int(p.x) + leaf * (1 if i % 2 else -1), int(p.y) + leaf * 3 / 4, C.PINE if leaf % 3 else C.SAWN)
-		_head(c, end, 6.4 * size, [C.INK, C.BARK, C.WALNUT, C.TIMBER], rng)
+		flower(c, end, 6.4 * size, [C.INK, C.BARK, C.WALNUT, C.TIMBER], rng)
 	for i: int in range(9):
 		c.line(int(root.x), int(root.y), int(root.x) + (i - 4) * int(3 * size), int(tall * rng.randf_range(0.88, 1.0)), C.PINE if i % 2 else C.SAWN)
 	return c

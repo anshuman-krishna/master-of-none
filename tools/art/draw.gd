@@ -7,6 +7,7 @@ const Bench = preload("bench.gd")
 const Box = preload("box.gd")
 const Cast = preload("cast.gd")
 const HouseProps = preload("house_props.gd")
+const Icon = preload("icon.gd")
 const Lookup = preload("lookup.gd")
 const Pages = preload("pages.gd")
 const Portraits = preload("portraits.gd")
@@ -22,6 +23,7 @@ func _init() -> void:
 		"box": Box.draw,
 		"cast": Cast.draw,
 		"house": HouseProps.draw,
+		"icon": Icon.draw,
 		"pages": Pages.draw,
 		"portraits": Portraits.draw,
 		"road": Road.draw,
