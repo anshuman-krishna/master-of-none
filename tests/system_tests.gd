@@ -42,6 +42,7 @@ func _ready() -> void:
 
 	DirAccess.remove_absolute(SETTINGS)
 	_clear_saves()
+	await Sound.fall_silent()
 
 	if _fail_count > 0:
 		printerr("system_tests: %d failed, %d passed" % [_fail_count, _pass_count])
