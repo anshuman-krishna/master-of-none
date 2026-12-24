@@ -530,11 +530,14 @@ func _test_volumes_are_heard() -> void:
 	Sound.silence(0.0)
 	Settings.load_file()
 
+## how loud the next second gets. the mixer goes by the real clock, so this does too: with --fixed-fps a
+## second of the game is over before anything has been mixed.
 func _loudest() -> float:
-	# the mixer is a little ahead, and what it had already mixed is not what is being asked about
-	await get_tree().create_timer(0.25).timeout
 	var top: float = -200.0
-	for i: int in range(20):
-		await get_tree().create_timer(0.05).timeout
-		top = maxf(top, AudioServer.get_bus_peak_volume_left_db(AudioServer.get_bus_index("Master"), 0))
+	var started: int = Time.get_ticks_msec()
+	while Time.get_ticks_msec() < started + 1250:
+		await get_tree().process_frame
+		# the first moments were mixed before the question was asked
+		if Time.get_ticks_msec() > started + 250:
+			top = maxf(top, AudioServer.get_bus_peak_volume_left_db(AudioServer.get_bus_index("Master"), 0))
 	return top
