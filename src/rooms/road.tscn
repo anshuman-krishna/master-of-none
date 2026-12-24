@@ -44,6 +44,7 @@ mouse_filter = 2
 position = Vector2(0, 112)
 texture = ExtResource("3")
 centered = false
+light_mask = 2
 
 [node name="Actors" type="Node2D" parent="."]
 y_sort_enabled = true
@@ -297,9 +298,16 @@ offset = Vector2(0, -66)
 
 [node name="Pool1" type="PointLight2D" parent="Lights"]
 position = Vector2(189, 162)
+blend_mode = 2
+range_item_cull_mask = 2
 texture = ExtResource("11")
-color = Color(1, 0.62, 0.3, 1)
-energy = 2.0
+color = Color(3, 1.75, 0.8, 1)
+
+[node name="OnThings1" type="PointLight2D" parent="Lights"]
+position = Vector2(189, 150)
+texture = ExtResource("11")
+color = Color(1, 0.66, 0.34, 1)
+energy = 0.9
 
 [node name="Bulb1" type="PointLight2D" parent="Lights"]
 position = Vector2(189, 51)
@@ -310,9 +318,16 @@ energy = 3.0
 
 [node name="Pool2" type="PointLight2D" parent="Lights"]
 position = Vector2(553, 162)
+blend_mode = 2
+range_item_cull_mask = 2
 texture = ExtResource("11")
-color = Color(1, 0.62, 0.3, 1)
-energy = 2.0
+color = Color(3, 1.75, 0.8, 1)
+
+[node name="OnThings2" type="PointLight2D" parent="Lights"]
+position = Vector2(553, 150)
+texture = ExtResource("11")
+color = Color(1, 0.66, 0.34, 1)
+energy = 0.9
 
 [node name="Bulb2" type="PointLight2D" parent="Lights"]
 position = Vector2(553, 51)

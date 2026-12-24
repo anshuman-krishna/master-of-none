@@ -70,6 +70,7 @@ mouse_filter = 2
 [node name="Set" type="Sprite2D" parent="."]
 texture = ExtResource("3")
 centered = false
+light_mask = 2
 
 [node name="Flood" type="ColorRect" parent="."]
 offset_top = 92.0
@@ -178,7 +179,13 @@ shape = SubResource("r24x9_walls")
 position = Vector2(128.0, 127.5)
 shape = SubResource("r48x15_walls")
 
-[node name="Daylight" type="PointLight2D" parent="."]
+[node name="OnTheFloor" type="PointLight2D" parent="."]
+position = Vector2(353, 177)
+blend_mode = 2
+range_item_cull_mask = 2
+texture = ExtResource("14")
+
+[node name="OnThings" type="PointLight2D" parent="."]
 position = Vector2(353, 177)
 texture = ExtResource("14")
 
