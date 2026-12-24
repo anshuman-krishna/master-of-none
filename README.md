@@ -50,7 +50,7 @@ All art below is early reference and construction work, not final in-game assets
 
 ### Current state, for players
 
-There is nothing playable yet. Early engine and systems work is underway (see below for developers), but there is no build, no demo, and no estimated release date. This section will be replaced with real instructions the moment there is something to run.
+Chapter 0 plays from the title screen to its end, as the boy or the girl. There is no download yet, so for now it has to be run from source with the steps at the bottom of this page. Its art and sound are still being worked over scene by scene. Chapters 1 and 2 are not built yet.
 
 ---
 
@@ -69,10 +69,7 @@ The game ships with no third-party runtime dependencies: no plugins, no C#, no e
 
 ### Engineering status
 
-![Engineering status: foundation and core systems built and verified against the real engine, content and art not started](docs/media/engineering-status.svg)
-
-Foundation and core systems have been run against the actual engine, not just written and
-assumed to work. Content and art are the honest bottleneck right now, not code.
+This part is behind the code and is being rewritten along with the chapter.
 
 **Engine and foundation**
 
@@ -119,14 +116,6 @@ A settings system (audio volume, a text-speed floor the player can only speed up
 rebinding) with a menu and a pause overlay to reach it, full keyboard-plus-controller input
 coverage, placeholder procedurally synthesised footstep audio (not licensed material), and a
 hard-cut room transition system.
-
-**Not built yet**
-
-No rendered rooms or interiors, no NPCs placed in a scene, no run, carry, work, or sleep
-animation, no facing but down. Most of the remaining engineering work depends on art that does
-not exist yet (interiors, tilesets, more animation) rather than on more systems code. That
-backlog is tracked outside the public history, since it changes daily and isn't useful to a
-reader here.
 
 ### Project structure
 
@@ -222,6 +211,11 @@ images.
 
 #### Either platform
 
-There is no playable content yet, so the steps above only confirm the engine boots and the
-autoloads initialise cleanly with no errors. Opening the project in the editor is the way to
-actually look around at what exists so far.
+To play it, without the editor:
+
+```
+godot --path .
+```
+
+The first start takes a little longer, because the engine imports the art. If it complains about missing
+files, run `godot --headless --path . --import` once and start it again.
