@@ -250,6 +250,8 @@ static func photograph() -> Canvas:
 	var mother: People.Build = People.mother()
 	mother.eyes = true
 	var small: People.Build = People.jack(9, false)
+	small.top = PackedByteArray([C.EMBER_DARK, C.EMBER, C.RUST, C.DUSK])
+	small.trim = PackedByteArray()
 	var hold: Callable = func(clay: RefCounted, chest: Vector3) -> void:
 		Toy.add(clay, Transform3D(Basis(Vector3.UP, 0.9), chest + Vector3(0, -5.2, 5.6)), 0.52)
 	c.blit(People.draw(father, People.idle(father, 0.0), 0.16, Callable(), 2.1), 34, 14)

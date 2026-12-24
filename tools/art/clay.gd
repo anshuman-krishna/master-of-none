@@ -46,7 +46,7 @@ func ball(at: Vector3, radius: float, ramp_id: int, part: int) -> void:
 	_part.append(part)
 
 func limb(a: Vector3, b: Vector3, ra: float, rb: float, ramp_id: int, part: int) -> void:
-	var steps: int = maxi(1, ceili(a.distance_to(b) / 0.6))
+	var steps: int = maxi(1, ceili(a.distance_to(b) * sqrt(zoom) / 0.6))
 	for i: int in range(steps + 1):
 		var t: float = float(i) / steps
 		ball(a.lerp(b, t), lerpf(ra, rb, t), ramp_id, part)
@@ -82,8 +82,8 @@ func shift(by: Vector3) -> void:
 		d["at"] += by * zoom
 
 ## a single pixel that shows only while nothing is in front of it. used for eyes.
-func dot(at: Vector3, colour: int, tall: int = 1) -> void:
-	_dots.append({"at": at * zoom, "colour": colour, "tall": roundi(tall * zoom), "wide": maxi(1, roundi(zoom * 0.8))})
+func dot(at: Vector3, colour: int, tall: float = 1.0) -> void:
+	_dots.append({"at": at * zoom, "colour": colour, "tall": maxi(1, roundi(tall * zoom)), "wide": maxi(1, roundi(zoom * 0.8))})
 
 ## the feet stand at (w / 2, h - 2) in the picture. yaw 0 faces the viewer, a quarter turn faces right.
 func shoot(w: int, h: int, yaw: float, tilt: float = PITCH) -> Canvas:

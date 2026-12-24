@@ -29,6 +29,8 @@ class Build:
 	var skin: PackedByteArray = [Canvas.WALNUT, Canvas.TIMBER, Canvas.PINE, Canvas.SAWN]
 	var hair_ramp: PackedByteArray = [Canvas.INK, Canvas.INK, Canvas.BARK, Canvas.WALNUT]
 	var top: PackedByteArray = [Canvas.FOREST_DEEP, Canvas.FOREST, Canvas.MOSS, Canvas.LEAF]
+	## stripes, collar and cuffs. none if empty.
+	var trim: PackedByteArray = []
 	var legs: PackedByteArray = [Canvas.SLATE_DARK, Canvas.SLATE, Canvas.STONE, Canvas.STONE]
 	var shoes: PackedByteArray = [Canvas.INK, Canvas.INK, Canvas.BARK, Canvas.WALNUT]
 
@@ -61,6 +63,8 @@ static func jack(age: int, girl: bool) -> Build:
 	b.hair = "long" if girl else "short"
 	if age < 16:
 		b.top = PackedByteArray([Canvas.BARK, Canvas.WALNUT, Canvas.TIMBER, Canvas.PINE])
+		# close to his skin in colour. the stripes are what makes it read as wool.
+		b.trim = PackedByteArray([Canvas.TIMBER, Canvas.SAWN, Canvas.PAPER_MID, Canvas.PAPER_LIGHT])
 		# the jumper is the same one every year until sixteen
 		b.sleeve = 1.0 if age < 11 else lerpf(0.94, 0.72, (age - 11) / 4.0)
 	else:
@@ -103,12 +107,12 @@ static func mother() -> Build:
 	b.eyes = false
 	b.skin = PackedByteArray([Canvas.TIMBER, Canvas.PINE, Canvas.SAWN, Canvas.PAPER_MID])
 	b.hair_ramp = PackedByteArray([Canvas.INK, Canvas.BARK, Canvas.WALNUT, Canvas.TIMBER])
-	b.top = PackedByteArray([Canvas.PINE, Canvas.SAWN, Canvas.PAPER_MID, Canvas.PAPER_LIGHT])
+	b.top = PackedByteArray([Canvas.CONCRETE, Canvas.PALE_STEEL, Canvas.FROST, Canvas.CLINIC_WHITE])
 	b.legs = PackedByteArray([Canvas.NIGHT, Canvas.SLATE_DARK, Canvas.SLATE, Canvas.STONE])
 	return b
 
 ## held is an optional callable(clay, chest) that adds whatever is being carried.
-static func draw(b: Build, p: Pose, yaw: float, held: Callable = Callable(), zoom: float = 1.0) -> Canvas:
+static func draw(b: Build, p: Pose, yaw: float, held: Callable = Callable(), zoom: float = 1.0, tilt: float = Clay.PITCH) -> Canvas:
 	var clay: Clay = Clay.new()
 	clay.zoom = zoom
 	var skin: int = clay.ramp(b.skin[0], b.skin[1], b.skin[2], b.skin[3])
@@ -116,6 +120,8 @@ static func draw(b: Build, p: Pose, yaw: float, held: Callable = Callable(), zoo
 	var top: int = clay.ramp(b.top[0], b.top[1], b.top[2], b.top[3])
 	var legs: int = clay.ramp(b.legs[0], b.legs[1], b.legs[2], b.legs[3])
 	var shoes: int = clay.ramp(b.shoes[0], b.shoes[1], b.shoes[2], b.shoes[3])
+	var striped: bool = not b.trim.is_empty()
+	var trim: int = clay.ramp(b.trim[0], b.trim[1], b.trim[2], b.trim[3]) if striped else top
 
 	var hip: Vector3 = Vector3(0, b.hip_y, 0) + p.hip
 	var spine: Basis = Basis(Vector3.RIGHT, p.lean)
@@ -126,7 +132,7 @@ static func draw(b: Build, p: Pose, yaw: float, held: Callable = Callable(), zoo
 		var centre: Vector3 = hip.lerp(chest, t) + Vector3(0, b.belly_r * 0.3 * (1.0 - t), 0)
 		var half: float = lerpf(b.hip_w * 0.9, b.shoulder_w * 0.86, t)
 		var r: float = lerpf(b.belly_r, b.chest_r, t)
-		clay.limb(centre - Vector3(half, 0, 0), centre + Vector3(half, 0, 0), r, r, top, Part.TORSO)
+		clay.limb(centre - Vector3(half, 0, 0), centre + Vector3(half, 0, 0), r, r, trim if i in [2, 5] else top, Part.TORSO)
 
 	for side: int in [-1, 1]:
 		var leg_part: int = Part.LEG_L if side > 0 else Part.LEG_R
@@ -146,12 +152,19 @@ static func draw(b: Build, p: Pose, yaw: float, held: Callable = Callable(), zoo
 		clay.limb(shoulder, elbow, b.arm_r, b.arm_r * 0.95, top, arm_part)
 		var cuff: Vector3 = elbow.lerp(hand, 0.82 * b.sleeve)
 		clay.limb(elbow, cuff, b.arm_r * 0.95, b.arm_r * 0.95, top, arm_part)
+		if striped:
+			clay.limb(shoulder.lerp(elbow, 0.62), shoulder.lerp(elbow, 0.82), b.arm_r + 0.05, b.arm_r + 0.05, trim, arm_part)
+			clay.limb(elbow.lerp(cuff, 0.86), cuff, b.arm_r, b.arm_r, trim, arm_part)
 		clay.limb(cuff, hand, b.arm_r * 0.72, b.arm_r * 0.86, skin, arm_part)
 
 	var neck: Vector3 = chest + spine * Vector3(0, b.chest_r, 0)
 	var head: Vector3 = neck + spine * Vector3(0, b.head_y - b.shoulder_y - b.chest_r * 0.3, 0.3)
 	var turn: Basis = Basis(Vector3.UP, p.look) * Basis(Vector3.RIGHT, p.lean * 0.6 + p.nod)
 	clay.limb(neck, head, b.arm_r * 1.15, b.arm_r * 1.15, skin, Part.HEAD)
+	if striped:
+		for i: int in range(12):
+			var round_it: Vector3 = Vector3(sin(i * TAU / 12.0), 0, cos(i * TAU / 12.0)) * b.arm_r * 1.25
+			clay.ball(neck + spine * (round_it + Vector3(0, 0.1, 0.2)), b.arm_r * 0.62, trim, Part.TORSO)
 	_head(clay, b, head, turn, skin, hair, p.blink)
 	if b.zip:
 		for i: int in range(12):
@@ -159,7 +172,7 @@ static func draw(b: Build, p: Pose, yaw: float, held: Callable = Callable(), zoo
 			clay.dot(hip.lerp(chest, t * 0.96 + 0.1) + spine * Vector3(0, 0, lerpf(b.belly_r, b.chest_r, t) + 0.1), b.top[0])
 	if held.is_valid():
 		held.call(clay, chest)
-	return clay.shoot(int(CELL.x * zoom), int(CELL.y * zoom), yaw)
+	return clay.shoot(int(CELL.x * zoom), int(CELL.y * zoom), yaw, tilt)
 
 static func _head(clay: Clay, b: Build, at: Vector3, turn: Basis, skin: int, hair: int, blink: bool) -> void:
 	var r: float = b.head_r

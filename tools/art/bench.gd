@@ -3,13 +3,11 @@ extends RefCounted
 
 const Canvas = preload("canvas.gd")
 const Brush = preload("brush.gd")
-const Clay = preload("clay.gd")
 const Box = preload("box.gd")
+const Hands = preload("hands.gd")
 const C = Canvas
 
 const OUT: String = "res://assets/sprites/closeups/"
-const SKIN: PackedByteArray = [C.WALNUT, C.TIMBER, C.PINE, C.SAWN]
-const JUMPER: PackedByteArray = [C.BARK, C.WALNUT, C.TIMBER, C.PINE]
 ## how much of the green is still there, from all of it to none.
 const ROT: int = 6
 
@@ -17,8 +15,10 @@ static func draw() -> void:
 	bench().save(OUT + "bench.png")
 	wheel().save(OUT + "bench_wheel.png")
 	clip().save(OUT + "bench_clip.png")
-	hand(true).save(OUT + "hand_coin.png")
-	hand(false).save(OUT + "hand_open.png")
+	Hands.reaching("coin").save(OUT + "hand_coin.png")
+	Hands.reaching().save(OUT + "hand_open.png")
+	Hands.reaching("fork").save(OUT + "hand_fork.png")
+	Hands.resting().save(OUT + "hand_resting.png")
 
 static func bench() -> Canvas:
 	var c: Canvas = Box.floor_boards(71)
@@ -134,34 +134,3 @@ static func clip() -> Canvas:
 				if left > 0.0 and v < left * 1.05:
 					c.put(x + px, y, C.FOREST if v < 0.3 else (C.MOSS if v < 0.45 else (C.LEAF if v < 0.62 else C.GRASS)))
 	return c
-
-## his right hand from above, coming in from the lower right.
-static func hand(with_coin: bool) -> Canvas:
-	var clay: Clay = Clay.new()
-	clay.zoom = 3.4
-	var skin: int = clay.ramp(SKIN[0], SKIN[1], SKIN[2], SKIN[3])
-	var wool: int = clay.ramp(JUMPER[0], JUMPER[1], JUMPER[2], JUMPER[3])
-	var brass: int = clay.ramp(C.INK, C.SAWDUST, C.BRASS, C.HEARTH)
-	# x is right and y is up the picture here, because it is photographed from straight above
-	var palm: Vector3 = Vector3(3, 11, 0)
-	clay.limb(Vector3(40, -30, -3), Vector3(8, 5, -0.5), 6.4, 4.2, wool, 1)
-	clay.limb(Vector3(8, 5, -0.4), Vector3(6, 7.5, 0), 2.9, 2.9, skin, 2)
-	clay.limb(palm + Vector3(-1.4, 0.6, 0), palm + Vector3(2.2, -1.8, 0), 3.3, 3.2, skin, 2)
-	if with_coin:
-		for i: int in range(3):
-			clay.ball(Vector3(-8.2, 20.4, -0.6 + i * 0.3), 3.3, brass, 9)
-	var fingers: Array = [
-		[Vector3(-0.8, 13.6, 1.4), Vector3(-4.6, 17.8, 3.0), Vector3(-7.4, 19.8, 2.0), 1.35, 3],
-		[Vector3(1.8, 14.2, 0.8), Vector3(-0.4, 18.2, 1.4), Vector3(-3.6, 17.0, 0.4), 1.35, 4],
-		[Vector3(4.2, 13.6, 0.2), Vector3(3.2, 17.2, 0.6), Vector3(0.6, 16.2, -0.4), 1.3, 5],
-		[Vector3(6.0, 12.2, -0.4), Vector3(6.0, 15.2, -0.2), Vector3(4.0, 15.0, -1.0), 1.15, 6],
-		[Vector3(-0.2, 9.6, 0.8), Vector3(-4.8, 13.4, 2.0), Vector3(-7.6, 17.6, 1.0), 1.45, 7],
-	]
-	if not with_coin:
-		fingers[0][2] = Vector3(-6.2, 20.8, 1.6)
-		fingers[4][2] = Vector3(-6.0, 17.4, 1.0)
-	for finger: Array in fingers:
-		clay.limb(finger[0], finger[1], finger[3] * 1.05, finger[3], skin, finger[4])
-		clay.limb(finger[1], finger[2], finger[3], finger[3] * 0.86, skin, finger[4])
-	clay.shift(Vector3(-16, 32, 0))
-	return clay.shoot(210, 196, 0.0, 0.0)

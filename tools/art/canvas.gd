@@ -100,6 +100,13 @@ func blit(src: RefCounted, x: int, y: int) -> void:
 			if c != NONE:
 				put(x + sx, y + sy, c)
 
+func mirrored() -> RefCounted:
+	var out: RefCounted = (get_script() as GDScript).new(w, h)
+	for y: int in range(h):
+		for x: int in range(w):
+			out.px[y * w + x] = px[y * w + w - 1 - x]
+	return out
+
 func swap(from: int, to: int) -> void:
 	for i: int in range(px.size()):
 		if px[i] == from:
