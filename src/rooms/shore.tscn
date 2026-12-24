@@ -1,4 +1,4 @@
-[gd_scene load_steps=23 format=3]
+[gd_scene load_steps=24 format=3]
 
 [ext_resource type="Script" path="res://src/rooms/shore.gd" id="1"]
 [ext_resource type="Script" path="res://src/world/lake.gd" id="2"]
@@ -6,17 +6,18 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/shore/house.png" id="4"]
 [ext_resource type="Texture2D" path="res://assets/sprites/shore/willow.png" id="5"]
 [ext_resource type="Texture2D" path="res://assets/sprites/shore/pole.png" id="6"]
-[ext_resource type="Texture2D" path="res://assets/sprites/shore/jetty.png" id="7"]
-[ext_resource type="Texture2D" path="res://assets/sprites/shore/boat.png" id="8"]
-[ext_resource type="Texture2D" path="res://assets/sprites/shore/warehouse.png" id="9"]
-[ext_resource type="Texture2D" path="res://assets/sprites/shore/reeds_1.png" id="10"]
-[ext_resource type="Texture2D" path="res://assets/sprites/shore/reeds_2.png" id="11"]
-[ext_resource type="Texture2D" path="res://assets/sprites/shore/reeds_3.png" id="12"]
-[ext_resource type="Texture2D" path="res://assets/sprites/shore/weeds_1.png" id="13"]
-[ext_resource type="Texture2D" path="res://assets/sprites/shore/weeds_3.png" id="14"]
-[ext_resource type="Texture2D" path="res://assets/sprites/shore/weeds_2.png" id="15"]
-[ext_resource type="Script" path="res://src/world/falling.gd" id="16"]
-[ext_resource type="Script" path="res://src/stage/spot.gd" id="17"]
+[ext_resource type="Script" path="res://src/world/wires.gd" id="7"]
+[ext_resource type="Texture2D" path="res://assets/sprites/shore/jetty.png" id="8"]
+[ext_resource type="Texture2D" path="res://assets/sprites/shore/boat.png" id="9"]
+[ext_resource type="Texture2D" path="res://assets/sprites/shore/warehouse.png" id="10"]
+[ext_resource type="Texture2D" path="res://assets/sprites/shore/reeds_1.png" id="11"]
+[ext_resource type="Texture2D" path="res://assets/sprites/shore/reeds_2.png" id="12"]
+[ext_resource type="Texture2D" path="res://assets/sprites/shore/reeds_3.png" id="13"]
+[ext_resource type="Texture2D" path="res://assets/sprites/shore/weeds_1.png" id="14"]
+[ext_resource type="Texture2D" path="res://assets/sprites/shore/weeds_3.png" id="15"]
+[ext_resource type="Texture2D" path="res://assets/sprites/shore/weeds_2.png" id="16"]
+[ext_resource type="Script" path="res://src/world/falling.gd" id="17"]
+[ext_resource type="Script" path="res://src/stage/spot.gd" id="18"]
 
 [sub_resource type="RectangleShape2D" id="r10x270_walls"]
 size = Vector2(10, 270)
@@ -86,71 +87,76 @@ texture = ExtResource("6")
 centered = false
 offset = Vector2(0, -128)
 
+[node name="Wires" type="Node2D" parent="Actors"]
+z_index = 2
+script = ExtResource("7")
+poles = PackedVector2Array(-168, 146, 196, 146, 560, 146, 924, 146, 1288, 146)
+
 [node name="Jetty" type="Sprite2D" parent="Actors"]
 position = Vector2(690, 150)
-texture = ExtResource("7")
+texture = ExtResource("8")
 centered = false
 offset = Vector2(0, -66)
 z_index = -1
 
 [node name="Boat" type="Sprite2D" parent="Actors"]
 position = Vector2(744, 128)
-texture = ExtResource("8")
+texture = ExtResource("9")
 centered = false
 offset = Vector2(0, -26)
 z_index = -1
 
 [node name="Warehouse" type="Sprite2D" parent="Actors"]
 position = Vector2(1170, 176)
-texture = ExtResource("9")
+texture = ExtResource("10")
 centered = false
 offset = Vector2(0, -168)
 
 [node name="Reeds1" type="Sprite2D" parent="Actors"]
 position = Vector2(130, 138)
-texture = ExtResource("10")
+texture = ExtResource("11")
 centered = false
 offset = Vector2(0, -44)
 
 [node name="Reeds2" type="Sprite2D" parent="Actors"]
 position = Vector2(250, 140)
-texture = ExtResource("11")
+texture = ExtResource("12")
 centered = false
 offset = Vector2(0, -44)
 
 [node name="Reeds3" type="Sprite2D" parent="Actors"]
 position = Vector2(440, 136)
-texture = ExtResource("12")
+texture = ExtResource("13")
 centered = false
 offset = Vector2(0, -44)
 
 [node name="Reeds4" type="Sprite2D" parent="Actors"]
 position = Vector2(600, 140)
-texture = ExtResource("10")
+texture = ExtResource("11")
 centered = false
 offset = Vector2(0, -44)
 
 [node name="Reeds5" type="Sprite2D" parent="Actors"]
 position = Vector2(790, 142)
-texture = ExtResource("11")
+texture = ExtResource("12")
 centered = false
 offset = Vector2(0, -44)
 
 [node name="Reeds6" type="Sprite2D" parent="Actors"]
 position = Vector2(880, 138)
-texture = ExtResource("12")
+texture = ExtResource("13")
 centered = false
 offset = Vector2(0, -44)
 
 [node name="Reeds7" type="Sprite2D" parent="Actors"]
 position = Vector2(1010, 140)
-texture = ExtResource("10")
+texture = ExtResource("11")
 centered = false
 offset = Vector2(0, -44)
 
 [node name="Reeds8" type="Sprite2D" parent="Actors"]
 position = Vector2(1090, 142)
-texture = ExtResource("12")
+texture = ExtResource("13")
 centered = false
 offset = Vector2(0, -44)
 
@@ -159,43 +165,43 @@ z_index = 5
 
 [node name="Weeds1" type="Sprite2D" parent="Above"]
 position = Vector2(-20, 274)
-texture = ExtResource("13")
+texture = ExtResource("14")
 centered = false
 offset = Vector2(0, -30)
 
 [node name="Weeds2" type="Sprite2D" parent="Above"]
 position = Vector2(170, 274)
-texture = ExtResource("14")
+texture = ExtResource("15")
 centered = false
 offset = Vector2(0, -30)
 
 [node name="Weeds3" type="Sprite2D" parent="Above"]
 position = Vector2(420, 274)
-texture = ExtResource("15")
+texture = ExtResource("16")
 centered = false
 offset = Vector2(0, -30)
 
 [node name="Weeds4" type="Sprite2D" parent="Above"]
 position = Vector2(660, 274)
-texture = ExtResource("13")
+texture = ExtResource("14")
 centered = false
 offset = Vector2(0, -30)
 
 [node name="Weeds5" type="Sprite2D" parent="Above"]
 position = Vector2(840, 274)
-texture = ExtResource("14")
+texture = ExtResource("15")
 centered = false
 offset = Vector2(0, -30)
 
 [node name="Weeds6" type="Sprite2D" parent="Above"]
 position = Vector2(1080, 274)
-texture = ExtResource("15")
+texture = ExtResource("16")
 centered = false
 offset = Vector2(0, -30)
 
 [node name="Weeds7" type="Sprite2D" parent="Above"]
 position = Vector2(1260, 274)
-texture = ExtResource("14")
+texture = ExtResource("15")
 centered = false
 offset = Vector2(0, -30)
 
@@ -203,7 +209,7 @@ offset = Vector2(0, -30)
 z_index = 6
 offset_right = 480.0
 offset_bottom = 270.0
-script = ExtResource("16")
+script = ExtResource("17")
 visible = false
 
 [node name="Walls" type="StaticBody2D" parent="."]
@@ -253,21 +259,21 @@ position = Vector2(600, 158)
 
 [node name="warehouse" type="Marker2D" parent="Spots"]
 position = Vector2(1280, 182)
-script = ExtResource("17")
+script = ExtResource("18")
 verb = "go in"
 reach = 18.0
 label = Vector2(0, -52)
 
 [node name="house" type="Marker2D" parent="Spots"]
 position = Vector2(92, 180)
-script = ExtResource("17")
+script = ExtResource("18")
 verb = "go in"
 reach = 22.0
 label = Vector2(0, -50)
 
 [node name="window" type="Marker2D" parent="Spots"]
 position = Vector2(56, 182)
-script = ExtResource("17")
+script = ExtResource("18")
 verb = "climb in"
 hold = 1.0
 reach = 24.0

@@ -1,3 +1,3 @@
 class_name Road
-extends Room
+extends Shore
 ## out of town. it only goes one way.

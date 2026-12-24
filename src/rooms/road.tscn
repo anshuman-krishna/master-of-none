@@ -1,9 +1,26 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://src/rooms/road.gd" id="1"]
+[ext_resource type="Script" path="res://src/world/lake.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/road/road.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/road/pine_2.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/sprites/road/pine_1.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/sprites/road/pine_3.png" id="6"]
+[ext_resource type="Texture2D" path="res://assets/sprites/road/lamp.png" id="7"]
+[ext_resource type="Texture2D" path="res://assets/sprites/shore/pole.png" id="8"]
+[ext_resource type="Script" path="res://src/world/wires.gd" id="9"]
+[ext_resource type="Texture2D" path="res://assets/sprites/road/sign.png" id="10"]
+[ext_resource type="Texture2D" path="res://assets/sprites/road/pool.png" id="11"]
+[ext_resource type="Texture2D" path="res://assets/sprites/shore/weeds_1.png" id="12"]
+[ext_resource type="Texture2D" path="res://assets/sprites/shore/weeds_2.png" id="13"]
+[ext_resource type="Texture2D" path="res://assets/sprites/shore/weeds_3.png" id="14"]
+[ext_resource type="Script" path="res://src/world/falling.gd" id="15"]
 
 [sub_resource type="RectangleShape2D" id="r10x270_walls"]
 size = Vector2(10, 270)
+
+[sub_resource type="RectangleShape2D" id="r1500x28_walls"]
+size = Vector2(1500, 28)
 
 [sub_resource type="RectangleShape2D" id="r1500x14_walls"]
 size = Vector2(1500, 14)
@@ -16,42 +33,345 @@ ground = "stone"
 [node name="Air" type="CanvasModulate" parent="."]
 color = Color(1, 1, 1, 1)
 
-[node name="Set" type="Node2D" parent="."]
-
-[node name="Sky" type="ColorRect" parent="Set"]
-offset_left = 0.0
-offset_top = 0.0
-offset_right = 1500.0
-offset_bottom = 60.0
-color = Color(0.1059, 0.2078, 0.3412, 1)
+[node name="Lake" type="ColorRect" parent="."]
+offset_right = 480.0
+offset_bottom = 150.0
+script = ExtResource("2")
+horizon = 36.0
 mouse_filter = 2
 
-[node name="Field" type="ColorRect" parent="Set"]
-offset_left = 0.0
-offset_top = 60.0
-offset_right = 1500.0
-offset_bottom = 270.0
-color = Color(0.1176, 0.2275, 0.1333, 1)
-mouse_filter = 2
-
-[node name="Road" type="ColorRect" parent="Set"]
-offset_left = 0.0
-offset_top = 130.0
-offset_right = 1500.0
-offset_bottom = 200.0
-color = Color(0.2745, 0.3373, 0.4, 1)
-mouse_filter = 2
-
-[node name="Sign" type="ColorRect" parent="Set"]
-offset_left = 1330.0
-offset_top = 70.0
-offset_right = 1370.0
-offset_bottom = 120.0
-color = Color(0.6902, 0.7373, 0.7804, 1)
-mouse_filter = 2
+[node name="Ground" type="Sprite2D" parent="."]
+position = Vector2(0, 112)
+texture = ExtResource("3")
+centered = false
 
 [node name="Actors" type="Node2D" parent="."]
 y_sort_enabled = true
+
+[node name="Pine1" type="Sprite2D" parent="Actors"]
+position = Vector2(250, 132)
+texture = ExtResource("4")
+centered = false
+offset = Vector2(0, -101)
+
+[node name="Pine2" type="Sprite2D" parent="Actors"]
+position = Vector2(362, 132)
+texture = ExtResource("4")
+centered = false
+offset = Vector2(0, -101)
+
+[node name="Pine3" type="Sprite2D" parent="Actors"]
+position = Vector2(431, 132)
+texture = ExtResource("5")
+centered = false
+offset = Vector2(0, -84)
+
+[node name="Pine4" type="Sprite2D" parent="Actors"]
+position = Vector2(489, 131)
+texture = ExtResource("5")
+centered = false
+offset = Vector2(0, -84)
+
+[node name="Pine5" type="Sprite2D" parent="Actors"]
+position = Vector2(538, 132)
+texture = ExtResource("5")
+centered = false
+offset = Vector2(0, -84)
+
+[node name="Pine6" type="Sprite2D" parent="Actors"]
+position = Vector2(584, 130)
+texture = ExtResource("6")
+centered = false
+offset = Vector2(0, -118)
+
+[node name="Pine7" type="Sprite2D" parent="Actors"]
+position = Vector2(631, 124)
+texture = ExtResource("6")
+centered = false
+offset = Vector2(0, -118)
+
+[node name="Pine8" type="Sprite2D" parent="Actors"]
+position = Vector2(703, 124)
+texture = ExtResource("5")
+centered = false
+offset = Vector2(0, -84)
+
+[node name="Pine9" type="Sprite2D" parent="Actors"]
+position = Vector2(738, 133)
+texture = ExtResource("5")
+centered = false
+offset = Vector2(0, -84)
+
+[node name="Pine10" type="Sprite2D" parent="Actors"]
+position = Vector2(781, 131)
+texture = ExtResource("4")
+centered = false
+offset = Vector2(0, -101)
+
+[node name="Pine11" type="Sprite2D" parent="Actors"]
+position = Vector2(820, 127)
+texture = ExtResource("6")
+centered = false
+offset = Vector2(0, -118)
+
+[node name="Pine12" type="Sprite2D" parent="Actors"]
+position = Vector2(860, 124)
+texture = ExtResource("4")
+centered = false
+offset = Vector2(0, -101)
+
+[node name="Pine13" type="Sprite2D" parent="Actors"]
+position = Vector2(893, 134)
+texture = ExtResource("4")
+centered = false
+offset = Vector2(0, -101)
+
+[node name="Pine14" type="Sprite2D" parent="Actors"]
+position = Vector2(922, 125)
+texture = ExtResource("6")
+centered = false
+offset = Vector2(0, -118)
+
+[node name="Pine15" type="Sprite2D" parent="Actors"]
+position = Vector2(955, 127)
+texture = ExtResource("4")
+centered = false
+offset = Vector2(0, -101)
+
+[node name="Pine16" type="Sprite2D" parent="Actors"]
+position = Vector2(983, 125)
+texture = ExtResource("5")
+centered = false
+offset = Vector2(0, -84)
+
+[node name="Pine17" type="Sprite2D" parent="Actors"]
+position = Vector2(1012, 125)
+texture = ExtResource("4")
+centered = false
+offset = Vector2(0, -101)
+
+[node name="Pine18" type="Sprite2D" parent="Actors"]
+position = Vector2(1045, 125)
+texture = ExtResource("4")
+centered = false
+offset = Vector2(0, -101)
+
+[node name="Pine19" type="Sprite2D" parent="Actors"]
+position = Vector2(1065, 127)
+texture = ExtResource("5")
+centered = false
+offset = Vector2(0, -84)
+
+[node name="Pine20" type="Sprite2D" parent="Actors"]
+position = Vector2(1099, 130)
+texture = ExtResource("4")
+centered = false
+offset = Vector2(0, -101)
+
+[node name="Pine21" type="Sprite2D" parent="Actors"]
+position = Vector2(1130, 125)
+texture = ExtResource("4")
+centered = false
+offset = Vector2(0, -101)
+
+[node name="Pine22" type="Sprite2D" parent="Actors"]
+position = Vector2(1159, 128)
+texture = ExtResource("6")
+centered = false
+offset = Vector2(0, -118)
+
+[node name="Pine23" type="Sprite2D" parent="Actors"]
+position = Vector2(1184, 129)
+texture = ExtResource("4")
+centered = false
+offset = Vector2(0, -101)
+
+[node name="Pine24" type="Sprite2D" parent="Actors"]
+position = Vector2(1204, 126)
+texture = ExtResource("5")
+centered = false
+offset = Vector2(0, -84)
+
+[node name="Pine25" type="Sprite2D" parent="Actors"]
+position = Vector2(1227, 124)
+texture = ExtResource("5")
+centered = false
+offset = Vector2(0, -84)
+
+[node name="Pine26" type="Sprite2D" parent="Actors"]
+position = Vector2(1254, 134)
+texture = ExtResource("5")
+centered = false
+offset = Vector2(0, -84)
+
+[node name="Pine27" type="Sprite2D" parent="Actors"]
+position = Vector2(1282, 132)
+texture = ExtResource("4")
+centered = false
+offset = Vector2(0, -101)
+
+[node name="Pine28" type="Sprite2D" parent="Actors"]
+position = Vector2(1305, 134)
+texture = ExtResource("4")
+centered = false
+offset = Vector2(0, -101)
+
+[node name="Pine29" type="Sprite2D" parent="Actors"]
+position = Vector2(1331, 130)
+texture = ExtResource("4")
+centered = false
+offset = Vector2(0, -101)
+
+[node name="Pine30" type="Sprite2D" parent="Actors"]
+position = Vector2(1354, 133)
+texture = ExtResource("4")
+centered = false
+offset = Vector2(0, -101)
+
+[node name="Pine31" type="Sprite2D" parent="Actors"]
+position = Vector2(1378, 126)
+texture = ExtResource("5")
+centered = false
+offset = Vector2(0, -84)
+
+[node name="Pine32" type="Sprite2D" parent="Actors"]
+position = Vector2(1404, 126)
+texture = ExtResource("5")
+centered = false
+offset = Vector2(0, -84)
+
+[node name="Pine33" type="Sprite2D" parent="Actors"]
+position = Vector2(1427, 124)
+texture = ExtResource("4")
+centered = false
+offset = Vector2(0, -101)
+
+[node name="Pine34" type="Sprite2D" parent="Actors"]
+position = Vector2(1459, 130)
+texture = ExtResource("4")
+centered = false
+offset = Vector2(0, -101)
+
+[node name="Pine35" type="Sprite2D" parent="Actors"]
+position = Vector2(1480, 127)
+texture = ExtResource("5")
+centered = false
+offset = Vector2(0, -84)
+
+[node name="Lamp1" type="Sprite2D" parent="Actors"]
+position = Vector2(150, 138)
+texture = ExtResource("7")
+centered = false
+offset = Vector2(0, -128)
+
+[node name="Lamp2" type="Sprite2D" parent="Actors"]
+position = Vector2(514, 138)
+texture = ExtResource("7")
+centered = false
+offset = Vector2(0, -128)
+
+[node name="Pole1" type="Sprite2D" parent="Actors"]
+position = Vector2(878, 138)
+texture = ExtResource("8")
+centered = false
+offset = Vector2(0, -128)
+
+[node name="Pole2" type="Sprite2D" parent="Actors"]
+position = Vector2(1242, 138)
+texture = ExtResource("8")
+centered = false
+offset = Vector2(0, -128)
+
+[node name="Wires" type="Node2D" parent="Actors"]
+z_index = 2
+script = ExtResource("9")
+poles = PackedVector2Array(-214, 138, 150, 138, 514, 138, 878, 138, 1242, 138, 1606, 138)
+
+[node name="Sign" type="Sprite2D" parent="Actors"]
+position = Vector2(1362, 136)
+texture = ExtResource("10")
+centered = false
+offset = Vector2(0, -66)
+
+[node name="Lights" type="Node2D" parent="."]
+
+[node name="Pool1" type="PointLight2D" parent="Lights"]
+position = Vector2(189, 162)
+texture = ExtResource("11")
+color = Color(1, 0.62, 0.3, 1)
+energy = 2.0
+
+[node name="Bulb1" type="PointLight2D" parent="Lights"]
+position = Vector2(189, 51)
+texture = ExtResource("11")
+texture_scale = 0.3
+color = Color(1, 0.7, 0.4, 1)
+energy = 3.0
+
+[node name="Pool2" type="PointLight2D" parent="Lights"]
+position = Vector2(553, 162)
+texture = ExtResource("11")
+color = Color(1, 0.62, 0.3, 1)
+energy = 2.0
+
+[node name="Bulb2" type="PointLight2D" parent="Lights"]
+position = Vector2(553, 51)
+texture = ExtResource("11")
+texture_scale = 0.3
+color = Color(1, 0.7, 0.4, 1)
+energy = 3.0
+
+[node name="Above" type="Node2D" parent="."]
+z_index = 5
+
+[node name="W1" type="Sprite2D" parent="Above"]
+position = Vector2(-10, 276)
+texture = ExtResource("12")
+centered = false
+offset = Vector2(0, -30)
+
+[node name="W2" type="Sprite2D" parent="Above"]
+position = Vector2(233, 276)
+texture = ExtResource("13")
+centered = false
+offset = Vector2(0, -30)
+
+[node name="W3" type="Sprite2D" parent="Above"]
+position = Vector2(418, 276)
+texture = ExtResource("14")
+centered = false
+offset = Vector2(0, -30)
+
+[node name="W4" type="Sprite2D" parent="Above"]
+position = Vector2(624, 276)
+texture = ExtResource("12")
+centered = false
+offset = Vector2(0, -30)
+
+[node name="W5" type="Sprite2D" parent="Above"]
+position = Vector2(864, 276)
+texture = ExtResource("13")
+centered = false
+offset = Vector2(0, -30)
+
+[node name="W6" type="Sprite2D" parent="Above"]
+position = Vector2(1101, 276)
+texture = ExtResource("12")
+centered = false
+offset = Vector2(0, -30)
+
+[node name="W7" type="Sprite2D" parent="Above"]
+position = Vector2(1289, 276)
+texture = ExtResource("12")
+centered = false
+offset = Vector2(0, -30)
+
+[node name="Rain" type="ColorRect" parent="."]
+z_index = 6
+offset_right = 480.0
+offset_bottom = 270.0
+script = ExtResource("15")
+visible = false
 
 [node name="Walls" type="StaticBody2D" parent="."]
 
@@ -60,20 +380,20 @@ position = Vector2(-5.0, 135.0)
 shape = SubResource("r10x270_walls")
 
 [node name="Wall2" type="CollisionShape2D" parent="Walls"]
-position = Vector2(750.0, 117.0)
-shape = SubResource("r1500x14_walls")
+position = Vector2(750.0, 124.0)
+shape = SubResource("r1500x28_walls")
 
 [node name="Wall3" type="CollisionShape2D" parent="Walls"]
-position = Vector2(750.0, 213.0)
+position = Vector2(750.0, 217.0)
 shape = SubResource("r1500x14_walls")
 
 [node name="Places" type="Node2D" parent="."]
 
 [node name="start" type="Marker2D" parent="Places"]
-position = Vector2(60, 166)
+position = Vector2(40, 174)
 
 [node name="line" type="Marker2D" parent="Places"]
-position = Vector2(1350, 166)
+position = Vector2(1352, 174)
 
 [node name="Spots" type="Node2D" parent="."]
 

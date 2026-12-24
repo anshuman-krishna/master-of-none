@@ -41,3 +41,12 @@ static func opening() -> Image:
 
 static func _step(light: float) -> Color:
 	return Color(1, 1, 1) * snappedf(light, 1.0 / STEPS)
+
+## what a street lamp leaves on the ground.
+static func pool(wide: int, tall: int) -> Image:
+	var image: Image = Image.create_empty(wide, tall, false, Image.FORMAT_L8)
+	for y: int in range(tall):
+		for x: int in range(wide):
+			var away: float = Vector2((x + 0.5) / wide - 0.5, (y + 0.5) / tall - 0.5).length() * 2.0
+			image.set_pixel(x, y, _step(clampf(1.0 - away, 0.0, 1.0)))
+	return image

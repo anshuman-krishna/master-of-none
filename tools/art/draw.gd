@@ -6,6 +6,7 @@ extends SceneTree
 const Cast = preload("cast.gd")
 const HouseProps = preload("house_props.gd")
 const Lookup = preload("lookup.gd")
+const Road = preload("road.gd")
 const Shore = preload("shore.gd")
 const Warehouse = preload("warehouse.gd")
 
@@ -14,6 +15,7 @@ func _init() -> void:
 		"palette": _palette,
 		"cast": Cast.draw,
 		"house": HouseProps.draw,
+		"road": Road.draw,
 		"shore": Shore.draw,
 		"warehouse": Warehouse.draw,
 	}

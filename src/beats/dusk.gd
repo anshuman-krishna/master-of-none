@@ -23,6 +23,7 @@ func play() -> void:
 	await wait(4.2)
 	stage.cover.cut()
 	var along: Bank = enter("bank", "start") as Bank
+	along.mood("dusk")
 	along.jack.free = false
 	along.jack.runs = true
 	along.jack.walk_to(along.place("end"))
