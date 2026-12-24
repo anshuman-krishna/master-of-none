@@ -4,6 +4,8 @@ extends Node
 ##
 ## saves and settings go to files of their own, so running this never touches a real player's.
 
+const Rules = preload("text_rules.gd")
+const EXAMPLE: String = "res://tests/fixtures/every_kind_of_node.json"
 const SAVES: String = "user://test_saves"
 const SETTINGS: String = "user://test_settings.json"
 
@@ -20,6 +22,8 @@ func _ready() -> void:
 	_test_input_map()
 	_test_token_resolver()
 	_test_player_tokens()
+	_test_text_rules()
+	_test_words_after_a_skipped_scene()
 	_test_save_round_trip()
 	_test_save_survives_a_crash()
 	_test_save_refuses_bad_files()
@@ -109,6 +113,54 @@ func _test_player_tokens() -> void:
 	GameState.set_player_token("kitten_1", "a" + char(0x01) + "b" + char(0x7f) + "c")
 	_check("game state: control characters are stripped",
 		GameState.get_player_token("kitten_1") == "abc")
+
+func _test_text_rules() -> void:
+	var speakers: Dictionary = {"father": ["father_neutral"], "mother": ["mother_neutral"], "jack": ["jack09_neutral"]}
+	var example: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(EXAMPLE))
+	_check("text rules: the example scene is clean", Rules.in_scene(example, speakers).is_empty())
+	var breaks: Dictionary = {
+		"a token belongs": {"text": "he said it."},
+		"'son' where": {"text": "my son."},
+		"which nothing fills in": {"text": "{thier} coat."},
+		"em dash": {"text": "wait \u2014 no."},
+		"capital letter": {"text": "Wait."},
+		"over 120": {"text": "a".repeat(121)},
+		"unknown speaker": {"speaker": "nobody"},
+		"unknown portrait": {"portrait": "father_smiling"},
+		"unknown type": {"type": "shout"},
+		"never reached": {"next": "n03"},
+		"does not exist": {"next": "n99"},
+	}
+	for expected: String in breaks:
+		var broken: Dictionary = example.duplicate(true)
+		(broken["nodes"][0] as Dictionary).merge(breaks[expected], true)
+		_check("text rules: catches %s" % breaks[expected],
+			" ".join(Rules.in_scene(broken, speakers)).contains(expected))
+	_check("text rules: a line may be about the father",
+		Rules.in_line("he put the paper down.", true).is_empty())
+	_check("text rules: catch a sentence in a script",
+		not Rules.in_script("\tsummary = \"he ran.\"").is_empty())
+	_check("text rules: leave comments and single words in a script alone",
+		Rules.in_script("## he runs.\n\tvar who: String = \"boy\"").is_empty())
+	_check("text rules: know every event", Rules.EVENTS == EventRegistry.REGISTERED_EVENTS)
+	_check("text rules: know every name the player gives", Rules.PLAYER_TOKENS == PackedStringArray(GameState.KITTEN_TOKEN_KEYS))
+
+func _test_words_after_a_skipped_scene() -> void:
+	var other_child: Array[RegEx] = [RegEx.create_from_string("\\b(she|her|hers|daughter|girl)\\b"), RegEx.create_from_string("\\b(he|him|his|son|boy)\\b")]
+	for pronoun: int in [GameState.Pronoun.BOY, GameState.Pronoun.GIRL]:
+		GameState.set_pronoun(pronoun)
+		for entry: Dictionary in Chapter.BEATS:
+			var beat: Beat = (entry["script"] as GDScript).new()
+			if beat.hard:
+				var cover: Cover = Cover.new()
+				add_child(cover)
+				cover.write(beat.summary)
+				var shown: String = (cover.get_child(0) as TextBlock).text
+				_check("skipping %s says something" % entry["id"], shown.length() > 20)
+				_check("skipping %s fills in every token: %s" % [entry["id"], shown], not shown.contains("{"))
+				_check("skipping %s is about the child who was picked: %s" % [entry["id"], shown], other_child[pronoun].search(shown) == null)
+				cover.free()
+			beat.free()
 
 func _write(file_name: String, text: String) -> void:
 	var file: FileAccess = FileAccess.open(SAVES.path_join(file_name), FileAccess.WRITE)

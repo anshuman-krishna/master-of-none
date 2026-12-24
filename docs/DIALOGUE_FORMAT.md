@@ -81,14 +81,14 @@ Chapter 0 only, before Jack speaks. Renders the empty dialogue box with Jack's p
 
 ### document
 
-Renders in the institutional font, mixed case, in the document frame rather than the dialogue box. Letters, forms, signs, the missing persons poster.
+Renders in the institutional font, mixed case, in the document frame rather than the dialogue box. Letters, forms, signs.
 
 ```json
 {
   "type": "document",
   "id": "n05",
-  "header": "Loden Constabulary",
-  "text": "MISSING. Aged 16. Last seen 14th. Any information to this office.",
+  "header": "Boat Hire",
+  "text": "One boat, one afternoon. Paid.",
   "next": "n06"
 }
 ```
@@ -98,14 +98,14 @@ Document text is **not** lowercased. This is the only place capitals are allowed
 ### set and branch
 
 ```json
-{ "type": "set", "id": "n06", "flag": "met_fen", "value": true, "next": "n07" }
+{ "type": "set", "id": "n06", "flag": "jeep_repaired", "value": true, "next": "n07" }
 ```
 
 ```json
 {
   "type": "branch",
   "id": "n07",
-  "flag": "met_fen",
+  "flag": "jeep_repaired",
   "if_true": "n08",
   "if_false": "n20"
 }
@@ -156,6 +156,8 @@ Tokens capitalise from context. A token at the start of a `document` node capita
 
 The linter fails any file where `{full_name}` appears outside a node carrying that note.
 
+A line that says he, him, his, son or boy about somebody other than Jack keeps the word as it is and says who it means in the same field: `"note": "about the father"`. Without the note the linter takes it for a forgotten token.
+
 ## Player-authored name tokens
 
 Two things the player types get stored and reused.
@@ -181,14 +183,16 @@ Sanitise both at input: strip control characters, cap at 16 characters, reject e
 
 ## Linter
 
-`tests/lint_dialogue.gd` runs over every file in `data/dialogue/` and fails on:
+`godot --headless --path . -s res://tests/lint_dialogue.gd`
 
-- any capital letter in a `say` or `think` text
-- any em dash in any text field
-- a dangling `next` target
-- an unreachable node
-- an unregistered event name
-- an unknown speaker or portrait id
-- a hardcoded gendered pronoun outside a token, checked against a word list
+It reads every scene in `data/dialogue/`, every other text in `data/`, and every sentence in the scripts, since prompts, menus and the lines after a skipped scene are written there. It fails on:
 
-Run it before every commit. A dialogue commit that fails the linter does not get committed.
+- a word that fits only the boy or only the girl, outside a token
+- a token nothing fills in
+- a capital letter outside a `document`
+- an em dash
+- a line over 120 characters
+- a `next` that leads nowhere, or a node nothing leads to
+- an unregistered event, an unknown speaker or portrait
+
+The rules are in `tests/text_rules.gd`, and the system tests hand each of them a line that breaks it.

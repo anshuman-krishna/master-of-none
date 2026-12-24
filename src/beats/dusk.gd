@@ -6,7 +6,7 @@ const RUN: float = 46.0
 
 func _init() -> void:
 	hard = true
-	summary = "he saw his father on the far side of the lake, with the box. he ran the whole way round. he was too late for all of them but one."
+	summary = "{they} saw {their} father on the far side of the lake, with the box. {they} ran the whole way round. {they} was too late for all of them but one."
 
 func play() -> void:
 	var house: House = enter("house", "corner") as House

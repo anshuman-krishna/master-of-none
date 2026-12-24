@@ -109,7 +109,7 @@ func find_fault(data: Dictionary) -> String:
 	if not (data["beat"] is String and _is_id(data["beat"], true)):
 		return "beat is not an id"
 	if not data["pronoun"] in ["boy", "girl"]:
-		return "pronoun is neither boy nor girl"
+		return "pronoun is not one of the two"
 	for field: Array in [["current_chapter", 9], ["current_day", MAX_DAYS], ["map_stage", 99], ["hunger", 100], ["hydration", 100], ["seconds_played", 1.0e9]]:
 		if not _is_number(data[field[0]], 0.0, field[1]):
 			return "%s is out of range" % field[0]

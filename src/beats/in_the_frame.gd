@@ -3,7 +3,7 @@ extends Beat
 
 func _init() -> void:
 	hard = true
-	summary = "they were found. he was told no again. his father carried the box out of the house."
+	summary = "they were found. {they} was told no again. {their} father carried the box out of the house."
 
 func play() -> void:
 	var house: House = enter("house", "by_the_table") as House

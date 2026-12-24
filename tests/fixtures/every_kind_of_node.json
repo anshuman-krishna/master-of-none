@@ -1,0 +1,25 @@
+{
+  "id": "every_kind_of_node",
+  "chapter": 0,
+  "location": "example",
+  "nodes": [
+    { "type": "say", "id": "n01", "speaker": "father", "portrait": "father_neutral", "text": "a line somebody says.", "next": "n02" },
+    { "type": "think", "id": "n02", "text": "a line jack thinks. {they} could say {theirs}.", "next": "n03" },
+    { "type": "say", "id": "n03", "speaker": "mother", "portrait": "mother_neutral", "text": "ask him yourself.", "note": "about the father", "next": "n04" },
+    { "type": "mute", "id": "n04", "speaker": "jack", "portrait": "jack09_neutral", "hold_ms": 1400, "next": "n05" },
+    {
+      "type": "choice",
+      "id": "n05",
+      "prompt": null,
+      "options": [
+        { "text": "one answer", "next": "n06" },
+        { "text": "another", "next": "n10" }
+      ]
+    },
+    { "type": "document", "id": "n06", "header": "Boat Hire", "text": "One boat, one afternoon. Paid.", "next": "n07" },
+    { "type": "set", "id": "n07", "flag": "example", "value": true, "next": "n08" },
+    { "type": "branch", "id": "n08", "flag": "example", "if_true": "n09", "if_false": "n10" },
+    { "type": "event", "id": "n09", "event": "give_item", "args": { "item": "example" }, "next": "n10" },
+    { "type": "end", "id": "n10" }
+  ]
+}

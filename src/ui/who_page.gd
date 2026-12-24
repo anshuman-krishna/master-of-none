@@ -56,7 +56,7 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Palette.NIGHT)
 	draw_rect(Rect2(168 + _picked * 80, 166, 64, 8), Palette.SLATE_DARK)
 	_write("who is it?", 40, Palette.FROST)
-	_write(["a boy", "a girl"][_picked], 184, Palette.HEARTH)
+	_write(["a boy", "a girl"][_picked], 184, Palette.HEARTH)  # about: the choice itself
 	_write("either way, everybody says jack.", 226, Palette.CONCRETE)
 
 func _write(text: String, y: float, color: Color) -> void:

@@ -26,7 +26,7 @@ func open(seconds: float) -> void:
 func write(text: String, seconds: float = 0.0) -> void:
 	var words: TextBlock = TextBlock.new()
 	words.align = HORIZONTAL_ALIGNMENT_CENTER
-	words.text = text
+	words.text = TokenResolver.resolve(text, GameState.pronoun, GameState.player_tokens)
 	words.modulate.a = 0.0
 	add_child(words)
 	words.size = Vector2(360, words.height_for(360))
