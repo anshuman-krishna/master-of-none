@@ -233,6 +233,7 @@ func _test_save_checks_every_field() -> void:
 		"scheduled_letters": ["soon", [{"id": "tax"}]],
 		"map_stage": [-1, "two"],
 		"seconds_played": [-5, "long"],
+		"road": [{}, [1, 2], [[0.5]], [[0.5, 1.5]], [["x", 0]], range(99).map(func(_i: int) -> Array: return [0, 0])],
 	}
 	for field: String in wrong:
 		for value: Variant in wrong[field]:

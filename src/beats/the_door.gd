@@ -1,0 +1,19 @@
+extends Beat
+## past the two of them, who do not look up. there is one door in this house he can close.
+
+func play() -> void:
+	var house: House = enter("house", "in_the_room") as House
+	house.mood("night")
+	house.bring_parents("head_of_table", "read", "down", "sink", "busy", "up")
+	house.jack.dress(16, true)
+	await stage.cover.open(1.6)
+	await use(["front_door"])
+	house.front_door(true)
+	await reach("doorstep", 8.0)
+	await use(["shut_it"])
+	house.front_door(false)
+	house.mood("dark")
+	Sound.step("wood")
+	await wait(3.0)
+	await reach("yard", 20.0)
+	await stage.cover.shut(0.8)

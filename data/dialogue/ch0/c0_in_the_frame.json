@@ -1,0 +1,12 @@
+{
+  "id": "c0_in_the_frame",
+  "chapter": 0,
+  "location": "home_bedroom",
+  "nodes": [
+    { "type": "say", "id": "n01", "speaker": "father", "portrait": "father_neutral", "text": "how long.", "next": "n02" },
+    { "type": "say", "id": "n02", "speaker": "mother", "portrait": "mother_neutral", "text": "under our roof. after the year we've had.", "next": "n03" },
+    { "type": "say", "id": "n03", "speaker": "father", "portrait": "father_neutral", "text": "cats are bad luck.", "next": "n04" },
+    { "type": "say", "id": "n04", "speaker": "mother", "portrait": "mother_neutral", "text": "and who pays. who do you think pays for all of it.", "next": "n05" },
+    { "type": "end", "id": "n05" }
+  ]
+}

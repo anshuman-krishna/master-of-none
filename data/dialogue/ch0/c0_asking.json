@@ -1,0 +1,11 @@
+{
+  "id": "c0_asking",
+  "chapter": 0,
+  "location": "home_kitchen",
+  "nodes": [
+    { "type": "mute", "id": "n01", "speaker": "jack", "portrait": "jack09_neutral", "hold_ms": 1800, "next": "n02" },
+    { "type": "say", "id": "n02", "speaker": "father", "portrait": "father_neutral", "text": "no.", "next": "n03" },
+    { "type": "mute", "id": "n03", "speaker": "jack", "portrait": "jack09_neutral", "hold_ms": 1600, "next": "n04" },
+    { "type": "end", "id": "n04" }
+  ]
+}

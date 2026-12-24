@@ -1,0 +1,32 @@
+class_name Spot
+extends Marker2D
+## a place in a room where something can be done. closed until a beat opens it.
+
+signal used
+
+@export var verb: String = "look"
+## 0 is a press, anything else is how many seconds it takes.
+@export var hold: float = 0.0
+@export var reach: float = 16.0
+## what jack does with his hands meanwhile.
+@export var pose: String = "tend"
+## where the prompt goes, seen from here.
+@export var label: Vector2 = Vector2(0, -22)
+
+var open: bool = false
+var act: Act
+
+func offer(where: Vector2) -> void:
+	act = Act.new(Act.How.HOLD if hold > 0.0 else Act.How.TAP, verb, hold, where)
+	act.done.connect(_on_done)
+	add_child(act)
+
+func withdraw() -> void:
+	if act != null:
+		act.queue_free()
+		act = null
+
+func _on_done() -> void:
+	open = false
+	withdraw()
+	used.emit()

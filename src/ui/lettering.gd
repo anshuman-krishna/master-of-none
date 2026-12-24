@@ -1,0 +1,113 @@
+class_name Lettering
+extends RefCounted
+## measures, wraps and draws text. everything written on screen goes through here, which is what lets
+## the text size and the plain reading font reach all of it.
+
+enum Face { SPOKEN, PRINTED }
+
+const FONTS: String = "res://assets/fonts/fonts.json"
+const NAMES: Dictionary = {Face.SPOKEN: "dialogue", Face.PRINTED: "institutional"}
+const PLAIN_SIZE: int = 9
+
+static var _faces: Dictionary = {}
+static var _plain: FontVariation
+
+static func scale() -> int:
+	return 2 if Settings.on("large_text") else 1
+
+static func line_height(face: Face, scaled: int = 0) -> int:
+	var by: int = scaled if scaled > 0 else scale()
+	return 14 * by if Settings.on("reading_font") else int(_face(face)["line"]) * by
+
+static func measure(text: String, face: Face, scaled: int = 0) -> float:
+	var by: int = scaled if scaled > 0 else scale()
+	if Settings.on("reading_font"):
+		return _plain_font().get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, PLAIN_SIZE * by).x
+	var width: float = 0.0
+	for character: String in text:
+		width += _advance(character, face, by)
+	return width
+
+static func wrap(text: String, face: Face, width: float, scaled: int = 0) -> PackedStringArray:
+	var lines: PackedStringArray = []
+	for paragraph: String in text.split("\n"):
+		var line: String = ""
+		for word: String in paragraph.split(" "):
+			var longer: String = word if line.is_empty() else line + " " + word
+			if line.is_empty() or measure(longer, face, scaled) <= width:
+				line = longer
+			else:
+				lines.append(line)
+				line = word
+		lines.append(line)
+	return lines
+
+## wobble is how unsteady the hand is, 0 for print. the same seed always gives the same line.
+static func draw(on: CanvasItem, at: Vector2, line: String, face: Face, color: Color, scaled: int = 0,
+		italic: bool = false, wobble: int = 0, wobble_seed: int = 7) -> void:
+	var by: int = scaled if scaled > 0 else scale()
+	if Settings.on("reading_font"):
+		on.draw_string(_plain_font(), at + Vector2(0, 10 * by), line, HORIZONTAL_ALIGNMENT_LEFT, -1, PLAIN_SIZE * by, color)
+		return
+	var data: Dictionary = _face(face)
+	var pen: float = at.x
+	for i: int in range(line.length()):
+		var glyph: Variant = data["glyphs"].get(_as_drawn(line[i], face))
+		var y: float = at.y
+		if wobble != 0:
+			y += int(sin(float(i + wobble_seed) * 2.399) * wobble + 0.5) * by
+		if glyph == null:
+			on.draw_char(ThemeDB.fallback_font, Vector2(pen, y + 7 * by), line[i], 8 * by, color)
+		elif italic:
+			for third: int in range(3):
+				var slice: Rect2 = Rect2(glyph.position + Vector2(0, third * 3), Vector2(glyph.size.x, minf(3, glyph.size.y - third * 3)))
+				on.draw_texture_rect_region(data["sheet"], Rect2(Vector2(pen + (2 - third) * by, y + third * 3 * by), slice.size * by), slice, color)
+		else:
+			on.draw_texture_rect_region(data["sheet"], Rect2(Vector2(pen, y), glyph.size * by), glyph, color)
+		pen += _advance(line[i], face, by)
+
+static func _as_drawn(character: String, face: Face) -> String:
+	return character.to_lower() if _face(face)["lowercase"] else character
+
+static func _advance(character: String, face: Face, by: int) -> float:
+	var data: Dictionary = _face(face)
+	if data["glyphs"].has(_as_drawn(character, face)):
+		return data["advance"] * by
+	# a name can hold any letter there is. the ones the pixel font lacks come from the plain one.
+	return ceilf(ThemeDB.fallback_font.get_string_size(character, HORIZONTAL_ALIGNMENT_LEFT, -1, 8 * by).x) + by
+
+static func _plain_font() -> FontVariation:
+	if _plain == null:
+		_plain = FontVariation.new()
+		_plain.base_font = ThemeDB.fallback_font
+		_plain.spacing_glyph = 1
+		_plain.spacing_space = 2
+	return _plain
+
+static func _face(face: Face) -> Dictionary:
+	if _faces.is_empty():
+		var stored: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FONTS))
+		for id: Face in NAMES:
+			_faces[id] = _cut(stored[NAMES[id]])
+	return _faces[face]
+
+## the font file is rows of "#" and ".". this puts every letter side by side in one texture.
+static func _cut(stored: Dictionary) -> Dictionary:
+	var cell: Vector2i = Vector2i(8, 9)
+	var letters: Array = stored["glyphs"].keys()
+	var sheet: Image = Image.create_empty(cell.x * letters.size(), cell.y, false, Image.FORMAT_LA8)
+	var glyphs: Dictionary = {}
+	for i: int in range(letters.size()):
+		var rows: Array = stored["glyphs"][letters[i]]
+		for y: int in range(rows.size()):
+			for x: int in range(rows[y].length()):
+				if rows[y][x] == "#":
+					sheet.set_pixel(i * cell.x + x, y, Color.WHITE)
+		glyphs[letters[i]] = Rect2(Vector2(i * cell.x, 0), cell)
+	return {
+		"sheet": ImageTexture.create_from_image(sheet),
+		"glyphs": glyphs,
+		"advance": int(stored["advance"]),
+		"line": int(stored["lineHeight"]),
+		"lowercase": stored["case"] == "lowercase only by design",
+	}

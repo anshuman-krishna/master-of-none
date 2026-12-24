@@ -1,0 +1,9 @@
+{
+  "id": "c0_in_the_frame_cut",
+  "chapter": 0,
+  "location": "home_bedroom",
+  "nodes": [
+    { "type": "say", "id": "n01", "speaker": "jack", "portrait": "jack09_neutral", "text": "they're only small.", "next": "n02" },
+    { "type": "end", "id": "n02" }
+  ]
+}

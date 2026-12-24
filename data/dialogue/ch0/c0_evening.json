@@ -1,0 +1,11 @@
+{
+  "id": "c0_evening",
+  "chapter": 0,
+  "location": "home_kitchen",
+  "nodes": [
+    { "type": "say", "id": "n01", "speaker": "mother", "portrait": "mother_neutral", "text": "{full_name}.", "note": "only full name line", "next": "n02" },
+    { "type": "say", "id": "n02", "speaker": "father", "portrait": "father_neutral", "text": "took long enough.", "next": "n03" },
+    { "type": "say", "id": "n03", "speaker": "mother", "portrait": "mother_neutral", "text": "nine years. do you know what people said about me.", "next": "n04" },
+    { "type": "end", "id": "n04" }
+  ]
+}

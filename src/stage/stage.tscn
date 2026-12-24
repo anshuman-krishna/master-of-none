@@ -1,0 +1,57 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://src/stage/stage.gd" id="1"]
+[ext_resource type="Script" path="res://src/stage/cover.gd" id="2"]
+[ext_resource type="Script" path="res://src/stage/hud.gd" id="3"]
+[ext_resource type="Script" path="res://src/ui/menus.gd" id="4"]
+[ext_resource type="Shader" path="res://src/world/palette_pass.gdshader" id="5"]
+[ext_resource type="Texture2D" path="res://assets/palette_lookup.png" id="6"]
+
+[sub_resource type="ShaderMaterial" id="palette"]
+shader = ExtResource("5")
+shader_parameter/lookup = ExtResource("6")
+shader_parameter/view_size = Vector2(480, 270)
+shader_parameter/pattern_offset = Vector2(0, 0)
+
+[node name="Stage" type="Node"]
+script = ExtResource("1")
+
+[node name="World" type="SubViewportContainer" parent="."]
+material = SubResource("palette")
+offset_right = 480.0
+offset_bottom = 270.0
+mouse_filter = 2
+stretch = true
+
+[node name="View" type="SubViewport" parent="World"]
+disable_3d = true
+handle_input_locally = false
+canvas_item_default_texture_filter = 0
+snap_2d_transforms_to_pixel = true
+size = Vector2i(480, 270)
+render_target_update_mode = 4
+
+[node name="Cover" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="Black" type="ColorRect" parent="Cover"]
+offset_right = 480.0
+offset_bottom = 270.0
+mouse_filter = 2
+script = ExtResource("2")
+
+[node name="Hud" type="CanvasLayer" parent="."]
+layer = 20
+
+[node name="Hud" type="Control" parent="Hud"]
+offset_right = 480.0
+offset_bottom = 270.0
+mouse_filter = 2
+script = ExtResource("3")
+
+[node name="Speech" type="CanvasLayer" parent="."]
+layer = 15
+
+[node name="Menus" type="CanvasLayer" parent="."]
+layer = 50
+script = ExtResource("4")

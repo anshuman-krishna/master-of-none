@@ -9,6 +9,7 @@ const KITTEN_TOKEN_KEYS: Array[String] = ["kitten_1", "kitten_2", "kitten_3"]
 const MAX_FLAGS: int = 256
 const MAX_LETTERS: int = 64
 const MAX_DAYS: int = 100000
+const MAX_ROAD: int = 48
 
 var beat: String = ""
 var pronoun: Pronoun = Pronoun.BOY
@@ -23,6 +24,8 @@ var letters: Array = []
 var scheduled_letters: Array = []
 var map_stage: int = 0
 var seconds_played: float = 0.0
+## the line the player drew on the map, as [x, y] pairs from 0 to 1.
+var road: Array = []
 
 func reset() -> void:
 	beat = ""
@@ -38,6 +41,7 @@ func reset() -> void:
 	scheduled_letters = []
 	map_stage = 0
 	seconds_played = 0.0
+	road = []
 
 func set_pronoun(value: Pronoun) -> void:
 	pronoun = value
@@ -72,6 +76,13 @@ func clean_name(raw_value: String) -> String:
 			result += character
 	return result.strip_edges().left(MAX_TOKEN_LENGTH).strip_edges()
 
+## keeps the shape of a drawn line without keeping every point of it.
+func keep_road(line: PackedVector2Array) -> void:
+	road = []
+	for i: int in range(MAX_ROAD):
+		var point: Vector2 = line[roundi(float(i) / (MAX_ROAD - 1) * (line.size() - 1))]
+		road.append([snappedf(point.x, 0.001), snappedf(point.y, 0.001)])
+
 func to_save_dict() -> Dictionary:
 	return {
 		"beat": beat,
@@ -87,6 +98,7 @@ func to_save_dict() -> Dictionary:
 		"scheduled_letters": scheduled_letters,
 		"map_stage": map_stage,
 		"seconds_played": seconds_played,
+		"road": road,
 	}
 
 ## what is wrong with a saved run, or an empty string if it can be used.
@@ -127,6 +139,11 @@ func find_fault(data: Dictionary) -> String:
 				return "a letter is malformed"
 			if LetterSystem.get_definition(letter["id"]).is_empty() or not letter.get("opened", false) is bool:
 				return "a letter is unknown"
+	if not (data["road"] is Array and data["road"].size() <= MAX_ROAD):
+		return "the road is not a short line"
+	for point: Variant in data["road"]:
+		if not (point is Array and point.size() == 2 and _is_number(point[0], 0.0, 1.0) and _is_number(point[1], 0.0, 1.0)):
+			return "the road leaves the map"
 	return ""
 
 func restore(data: Dictionary) -> bool:
@@ -147,6 +164,7 @@ func restore(data: Dictionary) -> bool:
 	scheduled_letters = data["scheduled_letters"].duplicate(true)
 	map_stage = int(data["map_stage"])
 	seconds_played = data["seconds_played"]
+	road = data["road"].duplicate(true)
 	return true
 
 func _is_number(value: Variant, lowest: float, highest: float) -> bool:

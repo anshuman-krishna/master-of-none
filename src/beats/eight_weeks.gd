@@ -1,0 +1,112 @@
+extends Beat
+## the best two months of his life so far.
+
+const CATS: Array[String] = ["kit_ginger", "kit_grey", "kit_patch", "kit_calico"]
+const SITTING: float = 9.0
+
+var _warehouse: Warehouse
+var _cat: Actor
+var _kittens: Array[Kitten] = []
+
+func play() -> void:
+	await _two()
+	await _four()
+	await _six()
+	await _eight()
+
+func _set_up(at: String, weeks: String) -> void:
+	_warehouse = enter("warehouse", at) as Warehouse
+	_warehouse.mood("gold")
+	_warehouse.water(0.28)
+	_warehouse.shelter(4)
+	_cat = _warehouse.add_actor("res://assets/sprites/cats/cat.tres", _warehouse.place("beside") + Vector2(24, 4), "down", "loaf")
+	_kittens.clear()
+	for i: int in range(CATS.size()):
+		var kitten: Kitten = Kitten.born(CATS[i], _cat.position + Vector2(-26 + i * 9, 10 + (i % 2) * 5))
+		_warehouse.actors.add_child(kitten)
+		_kittens.append(kitten)
+	await card(weeks, 1.4)
+
+## their eyes open.
+func _two() -> void:
+	await _set_up("entrance", "two weeks")
+	for kitten: Kitten in _kittens:
+		kitten.sleep()
+	await stage.cover.open(1.2)
+	await use(["beside"])
+	await _sit()
+	for i: int in range(_kittens.size()):
+		await wait(1.1)
+		_kittens[i].halt("look")
+		_kittens[i].facing = "left"
+	await wait(2.2)
+	await stage.cover.shut(0.9)
+
+## three of them get a name. the fourth will not hold still for it.
+func _four() -> void:
+	await _set_up("beside", "four weeks")
+	await _sit()
+	await stage.cover.open(1.0)
+	var at: Vector2 = _warehouse.jack.position + Vector2(2, 16)
+	for i: int in range(3):
+		var kitten: Kitten = _kittens[i]
+		kitten.mind = Kitten.Mind.HELD
+		kitten.go(at, 30.0, "walk", "sit")
+		await kitten.arrived
+		kitten.facing = "up"
+		var form: Naming = Naming.new()
+		stage.speech.add_child(form)
+		GameState.set_player_token(GameState.KITTEN_TOKEN_KEYS[i], await form.named)
+		form.queue_free()
+		kitten.pose = "look"
+		await wait(0.6)
+		kitten.home = _cat.position + Vector2(-30 + i * 16, 14)
+		kitten.mind = Kitten.Mind.IDLE
+	var last: Kitten = _kittens[3]
+	last.mind = Kitten.Mind.HELD
+	last.go(at, 40.0, "walk", "sit")
+	await last.arrived
+	await wait(0.5)
+	last.go(_warehouse.place("on_top") + Vector2(0, 34), 110.0, "run", "look")
+	await wait(2.0)
+	await stage.cover.shut(0.9)
+
+## up onto what he built, one level at a time.
+func _six() -> void:
+	await _set_up("entrance", "six weeks")
+	for kitten: Kitten in _kittens:
+		kitten.mind = Kitten.Mind.FOLLOW
+		kitten.after = _warehouse.jack
+	await stage.cover.open(1.0)
+	for i: int in range(CATS.size()):
+		await use(["top"])
+		var climber: Kitten = _kittens[i]
+		climber.mind = Kitten.Mind.HELD
+		climber.go_along([_warehouse.place("in_the_shelter") + Vector2(0, 4), _warehouse.place("on_top") + Vector2(-18 + i * 12, 2)], 52.0, "run", "sit")
+		climber.z_index = 2
+		await climber.arrived
+		await wait(0.4)
+	await wait(1.6)
+	await stage.cover.shut(0.9)
+
+## nothing to do but be chased, for as long as the player likes.
+func _eight() -> void:
+	await _set_up("middle", "eight weeks")
+	for kitten: Kitten in _kittens:
+		kitten.mind = Kitten.Mind.CHASE
+		kitten.after = _warehouse.jack
+	await stage.cover.open(1.0)
+	await wait(6.0)
+	await use(["beside"])
+	await _sit()
+	for i: int in range(_kittens.size()):
+		_kittens[i].mind = Kitten.Mind.HELD
+		_kittens[i].go(_warehouse.jack.position + Vector2(-9 + i * 7, 5 - (i % 2) * 3), 40.0, "walk", "sleep")
+	_cat.go(_warehouse.jack.position + Vector2(17, 1), 30.0, "walk", "loaf")
+	await wait(SITTING)
+	await stage.cover.shut(2.6)
+
+func _sit() -> void:
+	await _warehouse.jack.walk_to(_warehouse.place("beside"))
+	_warehouse.jack.body.facing = "down"
+	_warehouse.jack.act("sit")

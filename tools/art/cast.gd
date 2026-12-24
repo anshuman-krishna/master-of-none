@@ -163,7 +163,7 @@ static func _cat(id: String) -> Sheets:
 			for i: int in range(move[1]):
 				frames.append(Cats.draw(id, move[0], float(i) / move[1], yaw))
 			sheet.add("%s_%s" % [move[0], facing], frames, move[2])
-		sheet.add("stand_" + facing, [Cats.draw(id, "stand", 0.0, yaw)] as Array[Canvas], 1.0)
+		sheet.add("idle_" + facing, [Cats.draw(id, "stand", 0.0, yaw)] as Array[Canvas], 1.0)
 		for still: String in ["sit", "look", "loaf"]:
 			sheet.add("%s_%s" % [still, facing], [Cats.draw(id, still, 0.0, yaw), Cats.draw(id, still, 0.25, yaw)] as Array[Canvas], 1.0)
 		sheet.add("bat_" + facing, [Cats.draw(id, "bat", 0.0, yaw), Cats.draw(id, "bat", 0.25, yaw), Cats.draw(id, "bat", 0.75, yaw)] as Array[Canvas], 7.0)

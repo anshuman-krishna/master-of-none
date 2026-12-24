@@ -1,0 +1,10 @@
+{
+  "id": "c0_asking_door",
+  "chapter": 0,
+  "location": "home_kitchen",
+  "nodes": [
+    { "type": "say", "id": "n01", "speaker": "father", "portrait": "father_neutral", "text": "you left the door open again.", "next": "n02" },
+    { "type": "think", "id": "n02", "text": "i did not.", "next": "n03" },
+    { "type": "end", "id": "n03" }
+  ]
+}

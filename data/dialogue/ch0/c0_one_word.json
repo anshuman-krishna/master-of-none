@@ -1,0 +1,9 @@
+{
+  "id": "c0_one_word",
+  "chapter": 0,
+  "location": "warehouse",
+  "nodes": [
+    { "type": "say", "id": "n01", "speaker": "jack", "portrait": "jack09_neutral", "text": "marigold.", "next": "n02" },
+    { "type": "end", "id": "n02" }
+  ]
+}

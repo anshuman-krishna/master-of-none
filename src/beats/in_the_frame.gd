@@ -1,0 +1,36 @@
+extends Beat
+## he is losing an argument in a room he cannot close.
+
+func _init() -> void:
+	hard = true
+	summary = "they were found. he was told no again. his father carried the box out of the house."
+
+func play() -> void:
+	var house: House = enter("house", "by_the_table") as House
+	house.mood("day")
+	house.bring_parents("stove", "idle", "right", "hall", "idle", "left")
+	house.father.position = house.place("kitchen") + Vector2(24, -24)
+	house.father.pose = "idle"
+	house.jack.free = false
+	house.jack.face(house.father.position)
+	await stage.cover.open(0.8)
+	await say("c0_in_the_frame")
+	stage.free_hands(true)
+	await reach("light", 22.0)
+	house.father.go_along([house.place("kitchen"), house.place("in_the_frame") + Vector2(-6, -14)], 40.0)
+	house.mother.go_along([house.place("kitchen") + Vector2(30, 0), house.place("kitchen") + Vector2(16, 6)], 36.0)
+	await use(["frame"])
+	stage.free_hands(false)
+	var box: Speech = stage.open_box()
+	await box.cut_off("c0_in_the_frame_cut", 12, 3.2)
+	box.queue_free()
+	await say("c0_in_the_frame_end")
+	stage.free_hands(false)
+	house.father.go_along([house.place("in_the_frame") + Vector2(0, 26), house.place("by_the_bed")], 46.0)
+	await house.father.arrived
+	house.carton(false)
+	house.father.go_along([house.place("light") + Vector2(20, 0), house.place("in_the_frame"), house.place("kitchen"), house.place("hall")], 44.0, "carry", "carry")
+	house.mother.facing = "up"
+	await house.father.arrived
+	stage.cover.cut()
+	await wait(1.6)

@@ -1,0 +1,28 @@
+extends Beat
+## the year nothing comes up.
+
+func play() -> void:
+	var page: Page = Page.new(12)
+	stage.look_closely(page)
+	await stage.cover.open(0.6)
+	await page.reveal(0)
+	await page.reveal(1)
+	page.set_state("tin", "brown")
+	await page.reveal(Page.WORK)
+	await Act.hold(self, "water", 1.8, page.below(), func(progress: float, _busy: bool) -> void: page.set_state("wet", progress))
+	await wait(1.6)
+	page.set_state("wet", 0.0)
+	await Act.hold(self, "pull it out", 1.4, page.below(), func(progress: float, _busy: bool) -> void: page.set_state("pulled", progress))
+	page.set_state("tin", "soil")
+	await wait(0.8)
+	await Act.tap(self, "push a seed in", page.below())
+	page.set_state("seed", 1.0)
+	await wait(0.6)
+	await Act.hold(self, "water", 1.8, page.below(), func(progress: float, _busy: bool) -> void: page.set_state("wet", progress))
+	await wait(1.4)
+	page.set_state("wet", 0.0)
+	page.set_state("tin", "sprout")
+	await wait(1.4)
+	await page.reveal(Page.SHORE, 1.4)
+	await wait(1.8)
+	await stage.cover.shut(0.8)

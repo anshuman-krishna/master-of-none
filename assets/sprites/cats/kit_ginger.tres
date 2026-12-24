@@ -550,7 +550,7 @@ animations = [{
 "texture": SubResource("c18")
 }],
 "loop": 1,
-"name": &"stand_down",
+"name": &"idle_down",
 "speed": 1.0
 }, {
 "frames": [{
@@ -674,7 +674,7 @@ animations = [{
 "texture": SubResource("c46")
 }],
 "loop": 1,
-"name": &"stand_right",
+"name": &"idle_right",
 "speed": 1.0
 }, {
 "frames": [{
@@ -798,7 +798,7 @@ animations = [{
 "texture": SubResource("c74")
 }],
 "loop": 1,
-"name": &"stand_up",
+"name": &"idle_up",
 "speed": 1.0
 }, {
 "frames": [{
@@ -922,7 +922,7 @@ animations = [{
 "texture": SubResource("c102")
 }],
 "loop": 1,
-"name": &"stand_left",
+"name": &"idle_left",
 "speed": 1.0
 }, {
 "frames": [{

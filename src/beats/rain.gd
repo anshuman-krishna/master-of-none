@@ -1,0 +1,71 @@
+extends Beat
+## three days of it. the lake has come up through the floor.
+
+const CATS: Array[String] = ["kit_ginger", "kit_grey", "kit_patch", "kit_calico"]
+const SPOTS: Array[String] = ["one", "two", "three", "four"]
+const WADING: float = 0.62
+
+var _warehouse: Warehouse
+var _level: float = 0.5
+var _dry_pace: float = 0.0
+
+func play() -> void:
+	await _out_of_the_water()
+	await _home()
+	await _under_the_bed()
+
+func _process(delta: float) -> void:
+	if _warehouse == null:
+		return
+	_level = minf(_level + delta * 0.004, 0.86)
+	_warehouse.water(_level)
+	var wading: bool = _warehouse.surface_at(_warehouse.jack.position) == "water"
+	_warehouse.jack.pace = _dry_pace * (WADING if wading else 1.0)
+
+func _out_of_the_water() -> void:
+	var warehouse: Warehouse = enter("warehouse", "entrance") as Warehouse
+	_dry_pace = warehouse.jack.pace
+	_warehouse = warehouse
+	warehouse.mood("rain")
+	warehouse.shelter(4)
+	var kittens: Array[Kitten] = []
+	for i: int in range(CATS.size()):
+		var kitten: Kitten = Kitten.born(CATS[i], warehouse.spot(SPOTS[i]).position + Vector2(0, -10))
+		kitten.mind = Kitten.Mind.HELD
+		kitten.pose = "look"
+		warehouse.actors.add_child(kitten)
+		kittens.append(kitten)
+	var cat: Actor = warehouse.add_actor("res://assets/sprites/cats/cat.tres", warehouse.place("in_the_shelter"), "down", "look")
+	await stage.cover.open(1.2)
+	await use(["carton"])
+	warehouse.jack.carrying = "box"
+	await use(SPOTS, func(spot: String) -> void: kittens[SPOTS.find(spot)].queue_free())
+	cat.go(warehouse.place("entrance") + Vector2(20, -6), 60.0, "walk", "look")
+	await use(["door"])
+	_warehouse = null
+	await stage.cover.shut(0.5)
+
+func _home() -> void:
+	var shore: Shore = enter("shore", "from_warehouse") as Shore
+	shore.mood("rain")
+	shore.jack.carrying = "box"
+	var cat: Kitten = Kitten.born("cat", shore.place("from_warehouse") + Vector2(18, 4))
+	cat.mind = Kitten.Mind.FOLLOW
+	cat.after = shore.jack
+	cat.pace = 40.0
+	shore.actors.add_child(cat)
+	await stage.cover.open(0.6)
+	await use(["window"])
+	await stage.cover.shut(0.5)
+
+func _under_the_bed() -> void:
+	var house: House = enter("house", "window") as House
+	house.mood("night")
+	house.bring_parents("head_of_table", "read", "down", "sink", "busy", "up")
+	house.jack.carrying = "box"
+	await stage.cover.open(0.8)
+	await use(["under_bed"])
+	house.jack.carrying = ""
+	house.carton(true)
+	await wait(1.8)
+	await stage.cover.shut(1.4)
