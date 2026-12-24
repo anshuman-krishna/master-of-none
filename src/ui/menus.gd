@@ -4,6 +4,8 @@ extends CanvasLayer
 
 signal answered(yes: bool)
 
+const CREDITS: String = "master of none\nchapter zero, still water\n\nmade with godot engine, which is free and open source. its licence and those of the parts it is built from are at godotengine.org/license."
+
 var stage: Stage
 
 var _open: Array[Control] = []
@@ -44,16 +46,20 @@ func open_pause() -> void:
 	if is_open():
 		return
 	get_tree().paused = true
-	var rows: Array[Dictionary] = [
-		Menu.press_row("go on", close),
-		Menu.press_row("settings", open_settings),
-	]
+	var rows: Array[Dictionary] = [Menu.press_row("go on", close)]
+	if GameState.get_flag("has_map"):
+		rows.append(Menu.press_row("look at the map", open_map))
+	rows.append(Menu.press_row("settings", open_settings))
 	if stage.telling.beat != null and stage.telling.beat.hard:
 		rows.append(Menu.press_row("skip this scene", func() -> void:
 			close()
 			stage.telling.skip()))
 	rows.append(Menu.press_row("back to the title", stage.to_title))
 	_show(MenuPage.new("paused", "", rows, close))
+
+func open_map() -> void:
+	get_tree().paused = true
+	_show(MapSheet.new(close))
 
 func open_settings() -> void:
 	var shut: Callable = func() -> void:
@@ -184,5 +190,3 @@ func _on_who_chosen(pronoun: GameState.Pronoun) -> void:
 		rows.append(Menu.press_row(describe(slot), stage.begin.bind(pronoun, slot)))
 	rows.append(Menu.press_row("back", close))
 	_show(MenuPage.new("", "all three saves are used. which one should make room?", rows, close))
-
-const CREDITS: String = "master of none\nchapter zero, still water\n\nmade with godot engine, which is free and open source. its licence and those of the parts it is built from are at godotengine.org/license."

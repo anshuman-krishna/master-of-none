@@ -37,6 +37,7 @@ var _down: Dictionary = {}
 var _grid: AStarGrid2D
 var _charted_for: Array = []
 var _names_given: int = 0
+var _saw_the_map: bool = false
 var _left_once: Dictionary = {}
 var _leaves_at: float = 0.0
 var _dice: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -121,6 +122,10 @@ func _wants_a_break() -> bool:
 func _play() -> void:
 	if _stage.menus.is_open():
 		_use_menu()
+		return
+	if GameState.get_flag("has_map") and not _saw_the_map:
+		_saw_the_map = true
+		_tap("open_map")
 		return
 	for box: Node in _stage.speech.get_children():
 		if box is Naming:
@@ -219,6 +224,9 @@ func _use_menu() -> void:
 		else:
 			_tap("interact")
 		return
+	if page is MapSheet:
+		_tap("open_map")
+		return
 	var menu: Menu = page.get("menu")
 	var words: Array = menu.rows.map(func(row: Dictionary) -> String: return row["text"])
 	if words.has("who made this") and words.has("back to the title"):
@@ -308,6 +316,8 @@ func _finish() -> void:
 		problems.append("the save is for the wrong child")
 	if GameState.get_player_token("kitten_2") != NAMES[1] or GameState.road.is_empty():
 		problems.append("a name or the drawn road was lost")
+	if not _saw_the_map:
+		problems.append("the map was never there to look at")
 	if _options.has("resume") and _left_once.size() < Chapter.BEATS.size() - 2:
 		problems.append("only left and came back %d times" % _left_once.size())
 	if not _listener.heard.is_empty():

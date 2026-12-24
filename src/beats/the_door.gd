@@ -18,3 +18,6 @@ func play() -> void:
 	await wait(3.0)
 	await reach("yard", 20.0)
 	await stage.cover.shut(0.8)
+
+func settle() -> void:
+	GameState.set_flag("corner_folded", true)

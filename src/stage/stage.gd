@@ -28,9 +28,14 @@ func _process(_delta: float) -> void:
 		(world.material as ShaderMaterial).set_shader_parameter("pattern_offset", room.top_left())
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("pause") and telling != null:
+	if telling == null:
+		return
+	if event.is_action_pressed("pause"):
 		get_viewport().set_input_as_handled()
 		menus.open_pause()
+	elif event.is_action_pressed("open_map") and GameState.get_flag("has_map"):
+		get_viewport().set_input_as_handled()
+		menus.open_map()
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
