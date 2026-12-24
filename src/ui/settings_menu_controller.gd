@@ -1,8 +1,6 @@
 class_name SettingsMenuController
 extends Control
-# owns: the settings menu (S-001): master/music/sfx volume, text speed, key rebinding, all
-#   read from and written to SettingsSystem, which persists them to user://settings.json
-# does not own: how settings are applied to the running game (see SettingsSystem.apply_all())
+## volumes, text speed and keys.
 
 signal closed
 
@@ -26,12 +24,12 @@ var _capturing_action: String = ""
 
 func _ready() -> void:
 	_rows = [
-		{"type": RowType.VOLUME, "name": "master volume", "getter": SettingsSystem.get_master_volume, "setter": SettingsSystem.set_master_volume},
-		{"type": RowType.VOLUME, "name": "music volume", "getter": SettingsSystem.get_music_volume, "setter": SettingsSystem.set_music_volume},
-		{"type": RowType.VOLUME, "name": "sfx volume", "getter": SettingsSystem.get_sfx_volume, "setter": SettingsSystem.set_sfx_volume},
+		{"type": RowType.VOLUME, "name": "master volume", "option": "master_volume"},
+		{"type": RowType.VOLUME, "name": "music volume", "option": "music_volume"},
+		{"type": RowType.VOLUME, "name": "sfx volume", "option": "sfx_volume"},
 		{"type": RowType.TEXT_SPEED, "name": "text speed"},
 	]
-	for action_name: String in SettingsSystem.REBINDABLE_ACTIONS:
+	for action_name: String in Settings.REBINDABLE:
 		_rows.append({"type": RowType.KEY_BIND, "name": action_name})
 	_build_rows()
 	_refresh_display()
@@ -75,12 +73,12 @@ func _refresh_display() -> void:
 		_row_labels[i].color = Palette.EMBER if is_selected else Palette.INK
 		match row["type"]:
 			RowType.VOLUME:
-				var value: float = row["getter"].call()
+				var value: float = Settings.amount(row["option"])
 				_row_value_labels[i].text = "%d%%" % roundi(value * 100.0)
 				_row_value_labels[i].color = Palette.INK
 				_row_bars[i].size = Vector2(BAR_WIDTH * value, BAR_HEIGHT)
 			RowType.TEXT_SPEED:
-				_row_value_labels[i].text = "%.2fx" % SettingsSystem.get_text_speed_multiplier()
+				_row_value_labels[i].text = "%.2fx" % Settings.amount("text_speed")
 				_row_value_labels[i].color = Palette.INK
 			RowType.KEY_BIND:
 				var action_name: String = row["name"]
@@ -92,13 +90,7 @@ func _refresh_display() -> void:
 					_row_value_labels[i].color = Palette.INK
 
 func _current_key_label(action_name: String) -> String:
-	var bound_keycode: int = SettingsSystem.get_key_binding(action_name)
-	if bound_keycode != -1:
-		return OS.get_keycode_string(bound_keycode)
-	for event: InputEvent in InputMap.action_get_events(action_name):
-		if event is InputEventKey:
-			return OS.get_keycode_string((event as InputEventKey).physical_keycode)
-	return "-"
+	return OS.get_keycode_string(Settings.first_key(action_name))
 
 func _move_selection(step: int) -> void:
 	_selected_index = wrapi(_selected_index + step, 0, _rows.size())
@@ -108,11 +100,9 @@ func _adjust_selected(step: int) -> void:
 	var row: Dictionary = _rows[_selected_index]
 	match row["type"]:
 		RowType.VOLUME:
-			row["setter"].call(row["getter"].call() + step * VOLUME_STEP)
+			Settings.put(row["option"], clampf(Settings.amount(row["option"]) + step * VOLUME_STEP, 0.0, 1.0))
 		RowType.TEXT_SPEED:
-			SettingsSystem.set_text_speed_multiplier(
-				SettingsSystem.get_text_speed_multiplier() + step * TEXT_SPEED_STEP
-			)
+			Settings.put("text_speed", clampf(Settings.amount("text_speed") + step * TEXT_SPEED_STEP, 1.0, 3.0))
 	_refresh_display()
 
 func _confirm_selected() -> void:
@@ -124,7 +114,7 @@ func _confirm_selected() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not _capturing_action.is_empty():
 		if event is InputEventKey and event.pressed and not event.echo:
-			SettingsSystem.rebind_key(_capturing_action, (event as InputEventKey).physical_keycode)
+			Settings.bind_key(_capturing_action, (event as InputEventKey).physical_keycode)
 			_capturing_action = ""
 			_refresh_display()
 			get_viewport().set_input_as_handled()
@@ -140,7 +130,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("advance_dialogue"):
 		_confirm_selected()
 	elif event.is_action_pressed("pause"):
-		SettingsSystem.save()
+		Settings.save_file()
 		closed.emit()
 	else:
 		return

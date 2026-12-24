@@ -2,9 +2,10 @@ extends Node
 ## checks for the systems behind the game and for the files it writes.
 ## godot --headless --path . res://tests/system_tests.tscn
 ##
-## saves go to a folder of their own. settings still use the real file, so that one is put back afterwards.
+## saves and settings go to files of their own, so running this never touches a real player's.
 
 const SAVES: String = "user://test_saves"
+const SETTINGS: String = "user://test_settings.json"
 
 var _pass_count: int = 0
 var _fail_count: int = 0
@@ -13,8 +14,9 @@ func _ready() -> void:
 	SaveManager.folder = SAVES
 	_clear_saves()
 	GameState.reset()
-	var backups: Dictionary = _backup_user_files()
+	Settings.path = SETTINGS
 
+	_test_everything_loads("res://src")
 	_test_input_map()
 	_test_token_resolver()
 	_test_player_tokens()
@@ -27,10 +29,11 @@ func _ready() -> void:
 	_test_letter_system()
 	_test_calendar_system()
 	_test_map_system()
-	_test_settings_system()
+	_test_settings()
+	_test_rebinding()
 	_test_event_registry()
 
-	_restore_user_files(backups)
+	DirAccess.remove_absolute(SETTINGS)
 	_clear_saves()
 
 	if _fail_count > 0:
@@ -52,23 +55,17 @@ func _clear_saves() -> void:
 	for file_name: String in DirAccess.get_files_at(SAVES):
 		DirAccess.remove_absolute(SAVES.path_join(file_name))
 
-func _backup_user_files() -> Dictionary:
-	var backups: Dictionary = {}
-	for path: String in [SettingsSystem.SETTINGS_PATH]:
-		if FileAccess.file_exists(path):
-			var file: FileAccess = FileAccess.open(path, FileAccess.READ)
-			backups[path] = file.get_as_text()
-			file.close()
-	return backups
-
-func _restore_user_files(backups: Dictionary) -> void:
-	for path: String in [SettingsSystem.SETTINGS_PATH]:
-		if backups.has(path):
-			var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
-			file.store_string(backups[path])
-			file.close()
-		elif FileAccess.file_exists(path):
-			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+## a script that no longer compiles only shows up when somebody reaches the scene that uses it.
+func _test_everything_loads(folder: String) -> void:
+	for file_name: String in ResourceLoader.list_directory(folder):
+		var path: String = folder.path_join(file_name)
+		if file_name.ends_with("/"):
+			_test_everything_loads(path.trim_suffix("/"))
+		elif file_name.get_extension() in ["gd", "tscn", "tres", "gdshader"]:
+			var resource: Resource = load(path)
+			_check("loads: %s" % path, resource != null
+				and (not resource is GDScript or (resource as GDScript).can_instantiate())
+				and (not resource is PackedScene or (resource as PackedScene).can_instantiate()))
 
 func _test_input_map() -> void:
 	for action: StringName in InputMap.get_actions():
@@ -331,37 +328,55 @@ func _test_map_system() -> void:
 		MapSystem.advance_stage()
 	_check("map: stage clamps at MAX_STAGE", GameState.map_stage == MapSystem.MAX_STAGE)
 
-func _test_settings_system() -> void:
-	SettingsSystem.set_master_volume(0.5)
-	_check("settings: master volume stores the requested value",
-		is_equal_approx(SettingsSystem.get_master_volume(), 0.5))
-	SettingsSystem.set_master_volume(-1.0)
-	_check("settings: volume clamps at zero", is_equal_approx(SettingsSystem.get_master_volume(), 0.0))
-	var master_bus: int = AudioServer.get_bus_index("Master")
-	_check("settings: zero volume mutes the bus", master_bus != -1 and AudioServer.is_bus_mute(master_bus))
-	SettingsSystem.set_master_volume(2.0)
-	_check("settings: volume clamps at one", is_equal_approx(SettingsSystem.get_master_volume(), 1.0))
+func _test_settings() -> void:
+	DirAccess.remove_absolute(SETTINGS)
+	Settings.load_file()
+	_check("settings: start from the defaults", Settings.on("captions") and not Settings.on("reading_font"))
+	Settings.put("master_volume", 0.5)
+	_check("settings: volume reaches the sound bus",
+		is_equal_approx(db_to_linear(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Master"))), 0.5))
+	Settings.put("master_volume", 0.0)
+	_check("settings: volume zero mutes", AudioServer.is_bus_mute(AudioServer.get_bus_index("Master")))
+	Settings.put("large_text", true)
+	Settings.save_file()
+	Settings.put("large_text", false)
+	Settings.load_file()
+	_check("settings: come back from the file", Settings.on("large_text") and Settings.amount("master_volume") == 0.0)
 
-	SettingsSystem.set_text_speed_multiplier(0.1)
-	_check("settings: text speed never drops below the design floor",
-		is_equal_approx(SettingsSystem.get_text_speed_multiplier(), SettingsSystem.MIN_TEXT_SPEED_MULTIPLIER))
-	SettingsSystem.set_text_speed_multiplier(10.0)
-	_check("settings: text speed clamps at the ceiling",
-		is_equal_approx(SettingsSystem.get_text_speed_multiplier(), SettingsSystem.MAX_TEXT_SPEED_MULTIPLIER))
+	for junk: String in ["", "{", "[]", "17", "{\"master_volume\": \"loud\", \"captions\": 1, \"text_speed\": -4, \"keys\": [1]}"]:
+		var file: FileAccess = FileAccess.open(SETTINGS, FileAccess.WRITE)
+		file.store_string(junk)
+		file.close()
+		Settings.load_file()
+		_check("settings: junk falls back to the defaults (%s)" % junk.left(12), Settings.amount("master_volume") == 1.0
+			and Settings.on("captions") and Settings.amount("text_speed") == 1.0)
+	var half: FileAccess = FileAccess.open(SETTINGS, FileAccess.WRITE)
+	half.store_string("{\"captions\": \"no\", \"reduced_motion\": true, \"never_heard_of\": 3}")
+	half.close()
+	Settings.load_file()
+	_check("settings: one bad value does not take the good ones with it", Settings.on("captions") and Settings.on("reduced_motion"))
+	DirAccess.remove_absolute(SETTINGS)
+	Settings.load_file()
 
-	SettingsSystem.rebind_key("interact", KEY_F)
-	_check("settings: rebind_key stores the new binding", SettingsSystem.get_key_binding("interact") == KEY_F)
-	var found_binding: bool = false
-	for event: InputEvent in InputMap.action_get_events("interact"):
-		if event is InputEventKey and (event as InputEventKey).physical_keycode == KEY_F:
-			found_binding = true
-	_check("settings: rebind_key updates the live InputMap", found_binding)
-	SettingsSystem.rebind_key("not_a_real_action", KEY_G)
-	_check("settings: rebinding an unlisted action is refused",
-		SettingsSystem.get_key_binding("not_a_real_action") == -1)
-
-	SettingsSystem.save()
-	_check("settings: save writes the settings file", FileAccess.file_exists(SettingsSystem.SETTINGS_PATH))
+func _test_rebinding() -> void:
+	Settings.reset_bindings()
+	_check("keys: a new key is used", Settings.bind_key("interact", KEY_F) == "" and Settings.first_key("interact") == KEY_F)
+	var before: Key = Settings.first_key("pause")
+	_check("keys: taking another action's key swaps the two", Settings.bind_key("interact", before) == "pause"
+		and Settings.first_key("interact") == before and Settings.first_key("pause") == KEY_F)
+	_check("keys: rebinding a key leaves the pad alone", Settings.first_button("interact") == JOY_BUTTON_A)
+	Settings.bind_button("interact", JOY_BUTTON_X)
+	Settings.save_file()
+	Settings.reset_bindings()
+	_check("keys: reset puts the old ones back", Settings.first_key("pause") == before and Settings.first_button("interact") == JOY_BUTTON_A)
+	Settings.load_file()
+	_check("keys: come back from the file", Settings.first_key("pause") == KEY_F and Settings.first_button("interact") == JOY_BUTTON_X)
+	var twice: FileAccess = FileAccess.open(SETTINGS, FileAccess.WRITE)
+	twice.store_string("{\"keys\": {\"move_up\": %d, \"move_down\": %d, \"interact\": \"x\", \"quit\": 5}}" % [KEY_T, KEY_T])
+	twice.close()
+	Settings.load_file()
+	_check("keys: one key cannot be stored for two actions", Settings.first_key("move_up") == KEY_T and Settings.first_key("move_down") != KEY_T)
+	Settings.reset_bindings()
 
 func _test_event_registry() -> void:
 	GameState.flags = {}

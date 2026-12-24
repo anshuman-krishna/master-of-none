@@ -68,10 +68,10 @@ everything routes through one day-advance call so the two stay in sync.
 
 ## Settings
 
-Not gameplay-facing, but locked here since a player who wants to reset the game expects them to
-survive it: `SettingsSystem` writes to `user://settings.json`, separate from `SaveManager`'s
-`user://save.json`. Text-speed floor of 1.0x (the design floor, ~30 chars/sec) is locked; the
-2.5x ceiling is a placeholder.
+`Settings` writes `user://settings.json`, apart from the saves, so starting over never loses a
+player's keys or comfort options. A value that is missing, of the wrong type or out of range falls
+back to its default on its own. Text speed starts at the written pace of about 30 characters a
+second and can only go up from there. That floor is locked.
 
 ## Footstep audio
 

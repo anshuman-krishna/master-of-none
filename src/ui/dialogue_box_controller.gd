@@ -184,10 +184,8 @@ func _pause_after(revealed_count: int) -> float:
 		return _char_interval() + PERIOD_PAUSE
 	return _char_interval()
 
-## the design floor is CHAR_INTERVAL (~30 chars/sec); settings can only speed this up, per
-## SettingsSystem.get_text_speed_multiplier()'s own floor, never slow it below the authored pace
 func _char_interval() -> float:
-	return CHAR_INTERVAL / SettingsSystem.get_text_speed_multiplier()
+	return CHAR_INTERVAL / Settings.amount("text_speed")
 
 ## called on the advance_dialogue input. a choice confirms the highlighted option. the empty
 ## (mute) box holds itself and does not respond to input; the runner's own timer closes it.

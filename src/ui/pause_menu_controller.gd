@@ -3,7 +3,7 @@ extends CanvasLayer
 # owns: the pause overlay reachable from gameplay via the "pause" action: resume, open the
 #   stat screen, open settings, or quit. this is what makes StatScreenController and
 #   SettingsMenuController reachable in game; nothing else in the project opens either yet.
-# does not own: the settings themselves (see SettingsSystem), or a main-menu/title flow, which
+# does not own: the settings themselves (see Settings), or a main-menu/title flow, which
 #   does not exist yet, so "quit" exits the application rather than returning to one
 
 signal resumed
