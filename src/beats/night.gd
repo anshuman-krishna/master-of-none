@@ -14,6 +14,7 @@ func play() -> void:
 	for i: int in range(House.TINS):
 		_house.tin(i + 1, "thirsty")
 	await card("still water", 2.2)
+	await card(Chapter.AGES[age], 1.1)
 	Sound.bed("voices", 2.0)
 	_argue()
 	await stage.cover.open(2.5)

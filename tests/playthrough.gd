@@ -5,12 +5,13 @@ extends Node
 ##
 ## godot --headless --fixed-fps 60 --path . res://tests/playthrough.tscn -- girl
 ##   girl     plays as the girl, otherwise as the boy
-##   resume   goes back to the title in the middle of every scene and continues from the save
+##   resume   goes back to the title at some point in every scene and continues from the save
 ##   mash     presses everything at random for a while before every scene
 ##   skip     skips every scene that can be skipped
 ##   from=rain    starts at that scene
 ##   until=rain   stops after it
 ##   shots=C:/somewhere   saves what is on screen every two seconds. needs a window, so no --headless
+##   every=0.5    more or fewer of those
 
 ## an error anywhere during the run is a failure too, even when the chapter carries on.
 class Listener extends Logger:
@@ -36,6 +37,7 @@ var _grid: AStarGrid2D
 var _charted_for: Array = []
 var _names_given: int = 0
 var _left_once: Dictionary = {}
+var _leaves_at: float = 0.0
 var _dice: RandomNumberGenerator = RandomNumberGenerator.new()
 var _shake: float = 0.0
 var _way: Vector2 = Vector2.ZERO
@@ -72,9 +74,9 @@ func _jump_to(beat: String) -> void:
 	_stage.go_on()
 
 func _take_shot() -> void:
+	var called: String = "%s_%05.1f.png" % [_beats[-1] if not _beats.is_empty() else "title", _in_beat]
 	await RenderingServer.frame_post_draw
-	var picture: Image = get_viewport().get_texture().get_image()
-	picture.save_png(_option("shots").path_join("%s_%03d.png" % [_beats[-1] if not _beats.is_empty() else "title", int(_in_beat)]))
+	get_viewport().get_texture().get_image().save_png(_option("shots").path_join(called))
 
 func _physics_process(delta: float) -> void:
 	_tick += 1
@@ -87,9 +89,11 @@ func _physics_process(delta: float) -> void:
 				print("  %-14s %5.1f s" % [_beats[-1], _in_beat])
 			_beats.append(now)
 			_in_beat = 0.0
-	if not _option("shots").is_empty() and _tick % 120 == 60:
+			_leaves_at = _dice.randf_range(0.1, 12.0)
+	if not _option("shots").is_empty() and _tick % int(60.0 * (float(_option("every")) if not _option("every").is_empty() else 2.0)) == 0:
 		_take_shot()
 	if not _option("until").is_empty() and _beats.has(_option("until")) and _beats[-1] != _option("until"):
+		_stage.to_title()
 		_quit(0)
 		return
 	if _in_beat > PATIENCE:
@@ -106,7 +110,7 @@ func _physics_process(delta: float) -> void:
 	_play()
 
 func _wants_a_break() -> bool:
-	return _stage.telling != null and _stage.telling.beat != null and _in_beat > 6.0 and not _left_once.has(GameState.beat)
+	return _stage.telling != null and _stage.telling.beat != null and _in_beat > _leaves_at and not _left_once.has(GameState.beat)
 
 func _play() -> void:
 	if _stage.menus.is_open():

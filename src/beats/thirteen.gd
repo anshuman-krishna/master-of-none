@@ -1,40 +1,33 @@
-extends Beat
+extends Year
 ## a map of everywhere he has been, in blue pen. the road is still missing, and the player draws it.
 
 const INK_NEEDED: float = 150.0
 const PEN_SPEED: float = 42.0
 
 func play() -> void:
-	var page: Page = Page.new(13)
-	stage.look_closely(page)
-	await stage.cover.open(0.6)
-	await page.reveal(0)
-	await page.reveal(1)
-	await page.reveal(Page.WORK)
+	var page: MapPage = MapPage.new()
+	await turn_to(page)
 	var line: PackedVector2Array = [Vector2(0.44, 0.52)]
 	var drawn: Array[float] = [0.0]
-	var sheet: Rect2 = Page.PANELS[Page.WORK].grow(-14)
 	await Act.steer(self, "draw the road", ["move_left", "move_right", "move_up", "move_down"], func(act: Act) -> void:
 		var way: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down")
 		var from: Vector2 = line[-1]
-		var to: Vector2 = (from + way * PEN_SPEED * get_process_delta_time() / sheet.size).clamp(Vector2.ZERO, Vector2.ONE)
-		var step: float = ((to - from) * sheet.size).length()
+		var to: Vector2 = (from + way * PEN_SPEED * get_process_delta_time() / MapPage.SHEET.size).clamp(Vector2.ZERO, Vector2.ONE)
+		var step: float = ((to - from) * MapPage.SHEET.size).length()
 		if step > 0.0:
 			line.append(to)
 			drawn[0] += step
-			page.set_state("road", line)
+			page.road = line
 		act.progress = minf(drawn[0] / INK_NEEDED, 1.0), page.below())
 	GameState.keep_road(line)
 	await wait(0.6)
 	for fold: int in range(3):
 		await Act.tap(self, "fold it" if fold % 2 == 0 else "unfold it", page.below())
-		page.set_state("folded", fold % 2 == 0)
-		page.set_state("creases", fold + 1)
+		page.folded = fold % 2 == 0
+		page.creases = fold + 1
 		Sound.step("grass")
 		await wait(0.5)
-	await page.reveal(Page.SHORE, 1.4)
-	await wait(1.8)
-	await stage.cover.shut(0.8)
+	await turn_over(page)
 
 func settle() -> void:
 	GameState.set_flag("has_map", true)

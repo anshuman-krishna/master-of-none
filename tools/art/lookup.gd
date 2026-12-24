@@ -44,6 +44,19 @@ static func build() -> Image:
 				out.set_pixel(x, green + LEVELS * 2, Color(pick.z, pick.z, pick.z))
 	return out
 
+## the one palette colour closest to it, counted from 0 as in Palette.all_colors().
+static func nearest(colour: Color) -> int:
+	var colours: PackedColorArray = Palette.all_colors()
+	var target: Vector3 = _oklab(colour)
+	var best: int = 0
+	var best_apart: float = INF
+	for i: int in range(colours.size()):
+		var apart: float = _apart(target, _oklab(colours[i]))
+		if apart < best_apart and not RESERVED.has(colours[i]):
+			best_apart = apart
+			best = i
+	return best
+
 static func _cell(colour: Color) -> Vector3i:
 	return Vector3i(roundi(colour.r * (LEVELS - 1)), roundi(colour.g * (LEVELS - 1)), roundi(colour.b * (LEVELS - 1)))
 

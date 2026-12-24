@@ -31,8 +31,7 @@ var _patience: float = 0.0
 var _walked: float = 0.0
 
 func dress(age: int, coat: bool = false) -> void:
-	var who: String = "girl" if GameState.pronoun == GameState.Pronoun.GIRL else "boy"
-	body.use(SHEET % ["%02d%s" % [age, "_coat" if coat else ""], who])
+	body.use(SHEET % ["%02d%s" % [age, "_coat" if coat else ""], GameState.who()])
 	pace = PACE.get(age, 60.0) * UpkeepSystem.get_action_speed_modifier()
 
 func is_moving() -> bool:

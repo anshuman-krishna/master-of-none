@@ -1,31 +1,25 @@
-extends Beat
+extends Year
 ## a line, a hook, and half of whatever comes up is hers.
 
 func play() -> void:
-	var page: Page = Page.new(11)
-	stage.look_closely(page)
-	await stage.cover.open(0.6)
-	await page.reveal(0)
-	await page.reveal(1)
-	await page.reveal(Page.WORK)
+	var page: FloatPage = FloatPage.new()
+	await turn_to(page)
 	await _catch_one(page)
 	await wait(1.0)
-	await page.reveal(Page.SHORE, 1.4)
-	await wait(1.8)
-	await stage.cover.shut(0.8)
+	await turn_over(page)
 
 func settle() -> void:
 	GameState.skills["fishing"] = maxi(2, SkillSystem.get_level("fishing"))
 	UpkeepSystem.restore_hunger(20.0)
 
 ## too late is not lost. the float comes up again and stays under a little longer.
-func _catch_one(page: Page) -> void:
+func _catch_one(page: FloatPage) -> void:
 	var patience: float = 1.1
-	await Act.hold(self, "cast", 0.9, page.below(), func(progress: float, _busy: bool) -> void: page.set_state("cast", progress))
+	await Act.hold(self, "cast", 0.9, page.below(), func(progress: float, _busy: bool) -> void: page.cast(progress))
 	while true:
-		page.set_state("dip", 0.0)
+		page.pull_under(false)
 		await wait(randf_range(1.8, 4.2))
-		page.set_state("dip", 1.0)
+		page.pull_under(true)
 		Sound.step("water")
 		var act: Act = Act.new(Act.How.TAP, "pull", 0.0, page.below())
 		var caught: Array[bool] = [false]
@@ -36,7 +30,7 @@ func _catch_one(page: Page) -> void:
 			left -= get_process_delta_time()
 			await get_tree().process_frame
 		if caught[0]:
-			page.set_state("fish", 1.0)
+			page.land_it()
 			return
 		act.queue_free()
 		patience += 0.5

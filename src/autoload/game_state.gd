@@ -46,6 +46,10 @@ func reset() -> void:
 func set_pronoun(value: Pronoun) -> void:
 	pronoun = value
 
+## the two of them have their own pictures, and this is how the files are told apart.
+func who() -> String:
+	return "girl" if pronoun == Pronoun.GIRL else "boy"
+
 func set_flag(flag_name: String, value: Variant) -> void:
 	flags[flag_name] = value
 	EventBus.flag_changed.emit(flag_name, value)
@@ -86,7 +90,7 @@ func keep_road(line: PackedVector2Array) -> void:
 func to_save_dict() -> Dictionary:
 	return {
 		"beat": beat,
-		"pronoun": "girl" if pronoun == Pronoun.GIRL else "boy",
+		"pronoun": who(),
 		"flags": flags,
 		"player_tokens": player_tokens,
 		"current_chapter": current_chapter,
