@@ -1,4 +1,4 @@
-[gd_scene load_steps=24 format=3]
+[gd_scene load_steps=26 format=3]
 
 [ext_resource type="Script" path="res://src/rooms/shore.gd" id="1"]
 [ext_resource type="Script" path="res://src/world/lake.gd" id="2"]
@@ -18,6 +18,11 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/shore/weeds_2.png" id="16"]
 [ext_resource type="Script" path="res://src/world/falling.gd" id="17"]
 [ext_resource type="Script" path="res://src/stage/spot.gd" id="18"]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/shore/lit_window.png" id="19"]
+
+[sub_resource type="CanvasItemMaterial" id="unshaded"]
+light_mode = 1
 
 [sub_resource type="RectangleShape2D" id="r10x270_walls"]
 size = Vector2(10, 270)
@@ -62,6 +67,13 @@ position = Vector2(-14, 170)
 texture = ExtResource("4")
 centered = false
 offset = Vector2(0, -150)
+
+[node name="LitWindow" type="Sprite2D" parent="Actors/House"]
+visible = false
+material = SubResource("unshaded")
+position = Vector2(47, -77)
+texture = ExtResource("19")
+centered = false
 
 [node name="Willow" type="Sprite2D" parent="Actors"]
 position = Vector2(300, 152)

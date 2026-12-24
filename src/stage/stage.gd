@@ -40,6 +40,12 @@ func _notification(what: int) -> void:
 
 func to_title() -> void:
 	_leave_chapter()
+	var shore: Shore = enter("shore", "by_the_window", 9) as Shore
+	shore.jack.free = false
+	shore.jack.hide()
+	shore.mood("night")
+	# dark once somebody has seen the chapter to its end
+	shore.light_his_window(not SaveManager.any_finished())
 	cover.lift()
 	menus.open_title()
 

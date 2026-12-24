@@ -28,9 +28,9 @@ func _lay_out() -> void:
 	rows.append(Menu.press_row("who made this", _menus.open_credits))
 	if not OS.has_feature("web"):
 		rows.append(Menu.press_row("leave", _menus.stage.leave))
-	menu.position = Vector2(28, 262 - rows.size() * menu.row_height())
-	menu.size = Vector2(170 * Lettering.scale(), rows.size() * menu.row_height())
+	menu.size = Vector2(110 * Lettering.scale(), rows.size() * menu.row_height())
+	menu.position = Vector2(470, 262) - menu.size
 	menu.fill(rows, menu.picked)
 
 func _draw() -> void:
-	Lettering.draw(self, Vector2(36, 34), "master of none", Lettering.Face.SPOKEN, Palette.FROST, 3)
+	Lettering.draw(self, Vector2(18, 226), "master of none", Lettering.Face.SPOKEN, Palette.FROST, 3)

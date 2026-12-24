@@ -15,6 +15,7 @@ static func draw() -> void:
 	bank(1400, 41, false).save(OUT + "bank.png")
 	bank(1300, 57, true).save(OUT + "bank_long.png")
 	house().save(OUT + "house.png")
+	lit_window().save(OUT + "lit_window.png")
 	warehouse().save(OUT + "warehouse.png")
 	willow().save(OUT + "willow.png")
 	jetty().save(OUT + "jetty.png")
@@ -144,8 +145,38 @@ static func house() -> Canvas:
 	c.rect(65, 73, 2, 27, C.TIMBER)
 	c.rect(47, 85, 38, 1, C.TIMBER)
 	c.dither(48, 74, 16, 10, C.SLATE, 0.5)
+	_tins(c, 48, 103, true)
 	c.box(41, 103, 50, 5, C.INK, C.PINE, C.SAWN, C.WALNUT)
 	return c
+
+## the same four panes with somebody still awake behind them.
+static func lit_window() -> Canvas:
+	var c: Canvas = Canvas.new(38, 27)
+	c.rect(0, 0, 38, 27, C.HEARTH)
+	c.rect(0, 0, 38, 12, C.LAMPLIGHT)
+	c.dither(0, 12, 38, 4, C.LAMPLIGHT, 0.5)
+	c.rect(0, 0, 5, 27, C.EMBER)
+	c.rect(33, 0, 5, 27, C.EMBER)
+	c.dither(5, 0, 2, 27, C.EMBER, 0.5)
+	c.dither(31, 0, 2, 27, C.EMBER, 0.5)
+	_tins(c, 1, 30, false)
+	c.rect(18, 0, 2, 27, C.WALNUT)
+	c.rect(0, 12, 38, 1, C.WALNUT)
+	return c
+
+## what grows on his sill, by daylight or against the lamp.
+static func _tins(c: Canvas, x: int, sill: int, by_day: bool) -> void:
+	for tin: Array in [[0, 0], [9, 1], [25, 2]]:
+		var left: int = x + tin[0]
+		c.rect(left, sill - 8, 7, 8, C.CONCRETE if by_day else C.INK)
+		if by_day:
+			c.rect(left, sill - 6, 7, 3, C.EMBER_DARK)
+			c.rect(left, sill - 8, 1, 8, C.PALE_STEEL)
+		for bloom: Vector2i in [Vector2i(-1, -12), Vector2i(3, -14), Vector2i(5, -11)]:
+			c.rect(left + bloom.x + 1, sill + bloom.y + 1, 1, 4, C.FOREST if by_day else C.INK)
+			c.rect(left + bloom.x, sill + bloom.y + tin[1] % 2, 3, 2, C.RUST if by_day else C.BARK)
+			if by_day:
+				c.put(left + bloom.x + 1, sill + bloom.y + tin[1] % 2, C.LAMPLIGHT)
 
 static func warehouse() -> Canvas:
 	var c: Canvas = Canvas.new(230, 168)

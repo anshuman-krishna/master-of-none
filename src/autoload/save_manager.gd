@@ -66,6 +66,12 @@ func latest() -> int:
 					best = i
 	return best
 
+## whether any of the saves has come to the end of the chapter.
+func any_finished() -> bool:
+	return range(1, SLOTS + 1).any(func(at_slot: int) -> bool:
+		var found: Dictionary = look(at_slot)
+		return found["health"] in [Health.GOOD, Health.RESTORED] and found["run"]["beat"].is_empty())
+
 func erase(at_slot: int) -> void:
 	for kind: String in ["json", "new", "bak"]:
 		if FileAccess.file_exists(_path(kind, at_slot)):

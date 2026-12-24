@@ -144,17 +144,19 @@ func resume(slot: int) -> void:
 		stage.go_on()
 
 func _open_slot(slot: int) -> void:
-	var health: SaveManager.Health = SaveManager.look(slot)["health"]
+	var found: Dictionary = SaveManager.look(slot)
 	var body: String = ""
 	var rows: Array[Dictionary] = []
-	match health:
+	match found["health"]:
 		SaveManager.Health.EMPTY:
 			return
-		SaveManager.Health.GOOD:
-			rows.append(Menu.press_row("go on from here", resume.bind(slot)))
-		SaveManager.Health.RESTORED:
-			body = "the newest file of this save was damaged. the one from just before it is whole."
-			rows.append(Menu.press_row("go on from there", resume.bind(slot)))
+		SaveManager.Health.GOOD, SaveManager.Health.RESTORED:
+			if found["health"] == SaveManager.Health.RESTORED:
+				body = "the newest file of this save was damaged. the one from just before it is whole.\n"
+			if found["run"]["beat"].is_empty():
+				body += "this one has reached the end of chapter zero."
+			else:
+				rows.append(Menu.press_row("go on from here", resume.bind(slot)))
 		SaveManager.Health.DAMAGED:
 			body = "this file was damaged or changed by hand, so it cannot be trusted. it is left where it is, in the saves folder."
 		SaveManager.Health.NEWER:

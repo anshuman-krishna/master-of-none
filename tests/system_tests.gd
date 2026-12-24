@@ -217,6 +217,11 @@ func _test_save_round_trip() -> void:
 	SaveManager.erase(2)
 	_check("saves: erasing one leaves the other", SaveManager.look(2)["health"] == SaveManager.Health.EMPTY
 		and SaveManager.look(1)["health"] == SaveManager.Health.GOOD and SaveManager.latest() == 1)
+	_check("saves: nothing is finished yet", not SaveManager.any_finished())
+	GameState.beat = ""
+	SaveManager.slot = 3
+	SaveManager.save_game()
+	_check("saves: a finished chapter is noticed", SaveManager.any_finished())
 	SaveManager.slot = 0
 	_check("saves: no slot, no write", not SaveManager.save_game())
 

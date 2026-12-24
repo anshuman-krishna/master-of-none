@@ -17,6 +17,10 @@ func mood(called: String) -> void:
 	lake.mood(called)
 	($Rain as Falling).visible = called == "rain"
 
+## his window, and whether anybody is behind it.
+func light_his_window(lit: bool) -> void:
+	($Actors/House/LitWindow as CanvasItem).visible = lit
+
 func _process(delta: float) -> void:
 	super(delta)
 	lake.follow(top_left().x)
