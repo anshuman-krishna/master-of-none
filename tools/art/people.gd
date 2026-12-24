@@ -108,8 +108,9 @@ static func mother() -> Build:
 	return b
 
 ## held is an optional callable(clay, chest) that adds whatever is being carried.
-static func draw(b: Build, p: Pose, yaw: float, held: Callable = Callable()) -> Canvas:
+static func draw(b: Build, p: Pose, yaw: float, held: Callable = Callable(), zoom: float = 1.0) -> Canvas:
 	var clay: Clay = Clay.new()
+	clay.zoom = zoom
 	var skin: int = clay.ramp(b.skin[0], b.skin[1], b.skin[2], b.skin[3])
 	var hair: int = clay.ramp(b.hair_ramp[0], b.hair_ramp[1], b.hair_ramp[2], b.hair_ramp[3])
 	var top: int = clay.ramp(b.top[0], b.top[1], b.top[2], b.top[3])
@@ -158,7 +159,7 @@ static func draw(b: Build, p: Pose, yaw: float, held: Callable = Callable()) -> 
 			clay.dot(hip.lerp(chest, t * 0.96 + 0.1) + spine * Vector3(0, 0, lerpf(b.belly_r, b.chest_r, t) + 0.1), b.top[0])
 	if held.is_valid():
 		held.call(clay, chest)
-	return clay.shoot(CELL.x, CELL.y, yaw)
+	return clay.shoot(int(CELL.x * zoom), int(CELL.y * zoom), yaw)
 
 static func _head(clay: Clay, b: Build, at: Vector3, turn: Basis, skin: int, hair: int, blink: bool) -> void:
 	var r: float = b.head_r

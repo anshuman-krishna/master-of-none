@@ -66,11 +66,12 @@ static func coat(id: String) -> Coat:
 		c.head = 1.28
 	return c
 
-static func draw(id: String, pose: String, phase: float, yaw: float) -> Canvas:
+static func draw(id: String, pose: String, phase: float, yaw: float, zoom: float = 1.0) -> Canvas:
 	var c: Coat = coat(id)
 	var clay: Clay = Clay.new()
+	clay.zoom = zoom
 	add(clay, c, pose, phase, Transform3D.IDENTITY)
-	return clay.shoot(CELL.x, CELL.y, yaw)
+	return clay.shoot(int(CELL.x * zoom), int(CELL.y * zoom), yaw)
 
 ## puts a cat into an existing piece of clay, so jack can carry one.
 static func add(clay: Clay, c: Coat, pose: String, phase: float, place: Transform3D) -> void:

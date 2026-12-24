@@ -3,6 +3,8 @@ extends SceneTree
 ## godot --headless --path . -s res://tools/art/draw.gd             everything
 ## godot --headless --path . -s res://tools/art/draw.gd -- house    one part
 
+const Bench = preload("bench.gd")
+const Box = preload("box.gd")
 const Cast = preload("cast.gd")
 const HouseProps = preload("house_props.gd")
 const Lookup = preload("lookup.gd")
@@ -13,6 +15,8 @@ const Warehouse = preload("warehouse.gd")
 func _init() -> void:
 	var parts: Dictionary = {
 		"palette": _palette,
+		"bench": Bench.draw,
+		"box": Box.draw,
 		"cast": Cast.draw,
 		"house": HouseProps.draw,
 		"road": Road.draw,

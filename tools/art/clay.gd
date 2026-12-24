@@ -10,6 +10,8 @@ const LIGHT: Vector3 = Vector3(-0.52, 0.62, 0.59)
 const EMPTY: float = -1.0e6
 
 var ramps: Array[PackedByteArray] = []
+## for close-ups. the figure is built as always and photographed larger, not a small picture blown up.
+var zoom: float = 1.0
 
 var _at: PackedVector3Array = []
 var _radius: PackedFloat32Array = []
@@ -38,8 +40,8 @@ func clear() -> void:
 	_flat_part.clear()
 
 func ball(at: Vector3, radius: float, ramp_id: int, part: int) -> void:
-	_at.append(at)
-	_radius.append(radius)
+	_at.append(at * zoom)
+	_radius.append(radius * zoom)
 	_ramp.append(ramp_id)
 	_part.append(part)
 
@@ -54,8 +56,8 @@ func slab(place: Transform3D, half: Vector3, ramp_id: int, part: int) -> void:
 	for axis: int in range(3):
 		var u: int = (axis + 1) % 3
 		var v: int = (axis + 2) % 3
-		var along_u: int = maxi(1, ceili(half[u] * 2.0 / 0.45))
-		var along_v: int = maxi(1, ceili(half[v] * 2.0 / 0.45))
+		var along_u: int = maxi(1, ceili(half[u] * zoom * 2.0 / 0.45))
+		var along_v: int = maxi(1, ceili(half[v] * zoom * 2.0 / 0.45))
 		for side: int in [-1, 1]:
 			var normal: Vector3 = Vector3.ZERO
 			normal[axis] = side
@@ -65,15 +67,23 @@ func slab(place: Transform3D, half: Vector3, ramp_id: int, part: int) -> void:
 					p[axis] = half[axis] * side
 					p[u] = lerpf(-half[u], half[u], float(i) / along_u)
 					p[v] = lerpf(-half[v], half[v], float(j) / along_v)
-					_flat_at.append(place * p)
+					_flat_at.append(place * p * zoom)
 					_flat_normal.append((place.basis * normal).normalized())
 					_flat_ramp.append(ramp_id)
 					# each face counts as its own part, so its shading stays flat
 					_flat_part.append(part * 10 + 1000 + axis * 2 + (side + 1) / 2)
 
+func shift(by: Vector3) -> void:
+	for i: int in range(_at.size()):
+		_at[i] += by * zoom
+	for i: int in range(_flat_at.size()):
+		_flat_at[i] += by * zoom
+	for d: Dictionary in _dots:
+		d["at"] += by * zoom
+
 ## a single pixel that shows only while nothing is in front of it. used for eyes.
 func dot(at: Vector3, colour: int, tall: int = 1) -> void:
-	_dots.append({"at": at, "colour": colour, "tall": tall})
+	_dots.append({"at": at * zoom, "colour": colour, "tall": roundi(tall * zoom), "wide": maxi(1, roundi(zoom * 0.8))})
 
 ## the feet stand at (w / 2, h - 2) in the picture. yaw 0 faces the viewer, a quarter turn faces right.
 func shoot(w: int, h: int, yaw: float, tilt: float = PITCH) -> Canvas:
@@ -143,9 +153,8 @@ func shoot(w: int, h: int, yaw: float, tilt: float = PITCH) -> Canvas:
 		var c: Vector3 = turn * (d["at"] as Vector3)
 		var x: int = floori(origin.x + c.x)
 		var y: int = floori(origin.y - c.y)
-		if x >= 0 and y >= 0 and x < w and y < h and c.z > depth[y * w + x] - 1.2:
-			for down: int in range(d["tall"]):
-				out.put(x, y + down, d["colour"])
+		if x >= 0 and y >= 0 and x < w and y < h and c.z > depth[y * w + x] - 1.2 * zoom:
+			out.rect(x, y, d["wide"], d["tall"], d["colour"])
 	return out
 
 ## the balls leave dimples, so the surface is averaged over its own part before it is lit.
@@ -170,7 +179,7 @@ func _is_edge(depth: PackedFloat32Array, part_at: PackedInt32Array, ramp_at: Pac
 		var next: int = ny * w + nx
 		if part_at[next] == part_at[at] or part_at[next] < 0:
 			continue
-		if depth[next] > depth[at] + (0.35 if ramp_at[next] == ramp_at[at] else 1.6):
+		if depth[next] > depth[at] + zoom * (0.35 if ramp_at[next] == ramp_at[at] else 1.6):
 			return true
 	return false
 
