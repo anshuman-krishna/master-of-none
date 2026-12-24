@@ -18,6 +18,7 @@ func _ready() -> void:
 	_reset_game_state()
 	var backups: Dictionary = _backup_user_files()
 
+	_test_input_map()
 	_test_token_resolver()
 	_test_player_tokens()
 	_test_save_manager()
@@ -78,6 +79,20 @@ func _restore_user_files(backups: Dictionary) -> void:
 			file.close()
 		elif FileAccess.file_exists(path):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+func _test_input_map() -> void:
+	for action: StringName in InputMap.get_actions():
+		if action.begins_with("ui_") or action.begins_with("spatial_editor"):
+			continue
+		var events: Array[InputEvent] = InputMap.action_get_events(action)
+		_check("input: %s has a key" % action,
+			events.any(func(e: InputEvent) -> bool: return e is InputEventKey))
+		_check("input: %s works on a pad" % action,
+			events.any(func(e: InputEvent) -> bool: return e is InputEventJoypadButton))
+	var enter: InputEventKey = InputEventKey.new()
+	enter.physical_keycode = KEY_ENTER
+	enter.pressed = true
+	_check("input: enter moves a line of dialogue on", enter.is_action_pressed("advance_dialogue"))
 
 func _test_token_resolver() -> void:
 	_check("token resolver: boy pronoun set",
