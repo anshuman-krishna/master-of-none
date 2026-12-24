@@ -1,74 +1,47 @@
 # Systems
 
-Mechanical specs as they get locked. Where `docs/STORY.md` states a rule directly, that rule is
-locked and this file just points at it. Where a system needed a specific number and
-`docs/STORY.md` only gives a qualitative description, the current value is a **placeholder**,
-implemented and functional but not balance-tested; those are marked explicitly below and should
-not be read as final.
+What the parts behind the scenes do, and which of their numbers are settled. **Locked** means it has been decided. **Open** means it works and is tested, but nobody has balanced it by playing.
 
----
+Chapter zero uses very little of this on purpose: one trade gets better by one, and two days pass. The rest is small and waits for the chapters that need it.
 
 ## Upkeep
 
-Source: `docs/STORY.md`, "Upkeep." Hunger and hydration are modifiers, not a health bar; zero
-state triggers collapse, never death.
+Food and water go down by the day. Running low makes somebody slow. It is never a health bar: at zero they collapse, wake up in a clinic, and the bill comes in the post.
 
-Locked: collapse resets both stats and schedules a `clinic_bill` letter arriving eleven days
-later ("you collapse, you wake in a clinic, and eleven days later a letter arrives").
+| `src/systems/upkeep/upkeep_system.gd` | value | |
+|---|---|---|
+| food, water lost in a day | 18, 24 | open |
+| running low starts at | 30 | open |
+| slowest somebody gets, at zero | half speed | open |
+| food and water after a collapse | 45 | open |
+| days until the bill comes | 11 | locked |
 
-Placeholder (`src/systems/upkeep/upkeep_system.gd`):
+## Trades
 
-| constant | value |
-|---|---|
-| `HUNGER_DECAY_PER_DAY` | 18.0 |
-| `HYDRATION_DECAY_PER_DAY` | 24.0 |
-| `LOW_THRESHOLD` | 30.0 (below this, action speed and skill-check odds scale down) |
-| `COLLAPSE_RECOVERY_VALUE` | 45.0 (both stats reset to this on collapse) |
-| `COLLAPSE_LETTER_DELAY_DAYS` | 11 (locked, from STORY.md) |
-
-The below-threshold modifier is `lerpf(0.5, 1.0, lowest_stat / LOW_THRESHOLD)`: at zero it is a
-50% penalty, scaling linearly back to no penalty at the threshold. The 50% floor itself is a
-placeholder.
-
-## Trades / skills
-
-Source: `docs/STORY.md`: every trade sits at a soft cap of 70 to 85; the capped bar reads
-"mastery: requires certification."
-
-Locked: the ten trades (`data/trades/trades.json`) are exactly the list in STORY.md section 8:
-carpentry, joinery, wiring, plumbing, cooking, bookkeeping, negotiation, cycling, fishing,
-repair. The cap band (70-85) is locked.
-
-Placeholder: the specific cap assigned to each trade within that band (currently 70-85,
-distributed by hand, no two trades sharing a rationale beyond "somewhere in the locked range").
-Which trades feel more or less capped is a balance question, not a narrative one.
+Ten of them, in `data/trades/trades.json`: carpentry, joinery, wiring, plumbing, cooking, bookkeeping, negotiation, cycling, fishing, repair. That list is locked. So is the rule that every one of them stops somewhere between 70 and 85 and says "mastery: requires certification" from the first day. Which one stops where inside that band is open.
 
 ## Letters
 
-Source: `docs/STORY.md` / `data/letters/letters.json`. Eight envelope designs exist; each is
-locked to a category and a `good_news` flag. The mapping from envelope art to category is fixed
-by filename (`clinic-bill.png` is the clinic bill, etc.) except `good-news.png`, whose
-assignment as the literal good-news envelope is a judgment call documented in
-`testing/open-questions.md` item 5, trivially reassignable if the project owner picks
-differently.
+Eight envelopes, in `data/letters/letters.json`, each for one kind of sender. Exactly one is good news. A letter can arrive now or on a later day, and stays sealed until somebody opens it. Nobody gets one in chapter zero.
 
-## Map
+## Days
 
-Source: `docs/STORY.md`. Locked: the map's home-corner refuses to open before Chapter 5 and
-unlocks exactly at it (`MapSystem.HOME_CORNER_CHAPTER = 5`). The refusal line itself is
-narrative content and is not written here; `MapSystem.try_open_home_corner()` only returns
-whether the corner is allowed to open.
+`CalendarSystem.advance_day()` is the only thing that moves a day on. Upkeep and the post both go by days, and going through one place keeps them in step.
 
-## Calendar
+## The map
 
-`CalendarSystem.advance_day()` is the single entry point that ticks upkeep and letter delivery
-together, then dispatches any events scheduled for that day through the same
-`EventRegistry` dialogue events already use. No system should tick upkeep on its own;
-everything routes through one day-advance call so the two stay in sync.
+A sheet of paper that is drawn on. In chapter zero the player draws the road, `GameState.road` keeps the line, and from then on it can be looked at from the pause menu or with its own key.
+
+Locked: one corner of it stays folded until chapter five.
+
+## Saves
+
+Three slots of readable JSON in `user://saves`, written before every scene.
+
+A save is written beside the old one, read back, and only then swapped in, so a crash or a power cut at any step leaves one whole file, and the one before it stays as a second chance. A checksum catches damage and hand edits. What gets past it still has to describe a run that could have happened: known fields, known trades and letters, numbers in range, names that could have been typed. A file that fails is set aside, never overwritten, and the title screen says that the slot is damaged. One from a newer version is left alone.
 
 ## Settings
 
-`Settings` writes `user://settings.json`, apart from the saves, so starting over never loses a
-player's keys or comfort options. A value that is missing, of the wrong type or out of range falls
-back to its default on its own. Text speed starts at the written pace of about 30 characters a
-second and can only go up from there. That floor is locked.
+`user://settings.json`, apart from the saves, so starting over never loses a player's keys or comfort options. A value that is missing, of the wrong type or out of range falls back to its default by itself.
+
+Text speed starts at the written pace of about 30 characters a second and can only go up from there. That floor is locked.

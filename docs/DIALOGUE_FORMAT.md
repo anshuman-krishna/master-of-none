@@ -113,7 +113,7 @@ Document text is **not** lowercased. This is the only place capitals are allowed
 
 ### event
 
-Hands control to a system: start a cutscene, give an item, advance a day, trigger a letter.
+Hands control to a system: give an item, advance a day, trigger a letter, get better at a trade. `start_cutscene` is reserved and nothing answers it yet, because in chapter zero the scripts in `src/beats/` do that job.
 
 ```json
 {
@@ -125,7 +125,7 @@ Hands control to a system: start a cutscene, give an item, advance a day, trigge
 }
 ```
 
-Event names are registered in `src/systems/dialogue/event_registry.gd`. Adding a new event name requires adding it there in the same commit.
+Event names are registered in `src/systems/dialogue/event_registry.gd`. Adding a new event name requires adding it there and in `tests/text_rules.gd` in the same commit.
 
 ### end
 
@@ -162,7 +162,7 @@ A line that says he, him, his, son or boy about somebody other than Jack keeps t
 
 Two things the player types get stored and reused.
 
-**The kitten names**, typed at the grave in Chapter 1. Tokens `{kitten_1}`, `{kitten_2}`, `{kitten_3}`. They appear on the grave marker and once more in Chapter 5. Do not use them anywhere else and do not let any character comment on them.
+**The kitten names**, typed in Chapter 0. Tokens `{kitten_1}`, `{kitten_2}`, `{kitten_3}`. No scene in Chapter 0 reads them back. Ask before using them anywhere, and do not let any character comment on them.
 
 **The invented surname**, typed on the form in Chapter 3. Token `{surname}`. Out of scope for the first release, but reserve the token now so the save format does not need a migration later.
 
