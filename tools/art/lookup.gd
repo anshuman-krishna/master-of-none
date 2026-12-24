@@ -8,6 +8,8 @@ const LEVELS: int = 32
 const NEAREST: int = 7
 ## pairs that differ a lot shimmer when dithered, so a close pair wins over a slightly better far one.
 const CONTRAST_COST: float = 0.55
+## the palette has no warm grey, and lamplight on slate comes out as one. without this it turned green.
+const GREENER_COST: float = 3.0
 ## colours with one job in the story. they pass through, but light never mixes them in.
 const RESERVED: Array[Color] = [Palette.MEMORY_PURPLE, Palette.DEEP_RED, Palette.CALICO_RED, Palette.SHAVING, Palette.NEW_GROWTH]
 
@@ -48,7 +50,7 @@ static func _cell(colour: Color) -> Vector3i:
 static func _best_pair(target: Vector3, lab: PackedVector3Array, mixable: PackedInt32Array) -> Vector3:
 	var near: Array[Vector2] = []
 	for i: int in mixable:
-		near.append(Vector2(target.distance_squared_to(lab[i]), i))
+		near.append(Vector2(_apart(target, lab[i]), i))
 	near.sort()
 	var best: Vector3 = Vector3(near[0].y, near[0].y, 0)
 	var best_cost: float = near[0].x
@@ -61,11 +63,17 @@ static func _best_pair(target: Vector3, lab: PackedVector3Array, mixable: Packed
 			var share: float = (target - a).dot(span) / span.length_squared()
 			if share <= 0.03 or share > 0.5:
 				continue
-			var cost: float = (a + span * share).distance_squared_to(target) + CONTRAST_COST * share * (1.0 - share) * span.length_squared()
+			var cost: float = _apart(target, a + span * share) + CONTRAST_COST * share * (1.0 - share) * span.length_squared()
 			if cost < best_cost:
 				best_cost = cost
 				best = Vector3(near[m].y, near[n].y, share)
 	return best
+
+static func _apart(asked: Vector3, got: Vector3) -> float:
+	var off: Vector3 = got - asked
+	if off.y < 0.0:
+		off.y *= GREENER_COST
+	return off.length_squared()
 
 static func _oklab(colour: Color) -> Vector3:
 	var c: Color = colour.srgb_to_linear()
