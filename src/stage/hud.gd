@@ -57,8 +57,9 @@ static func pad_name(action: String) -> String:
 
 static func key_name(action: String) -> String:
 	var key: Key = Settings.first_key(action)
-	# keys are stored by where they sit. what is printed on them depends on the keyboard.
-	if DisplayServer.get_name() != "headless":
+	# keys are stored by where they sit. what is printed on them depends on the keyboard, and a browser
+	# does not say.
+	if not DisplayServer.get_name() in ["headless", "web"]:
 		var printed: Key = DisplayServer.keyboard_get_keycode_from_physical(key)
 		if printed != KEY_NONE:
 			key = printed
