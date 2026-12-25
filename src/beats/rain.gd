@@ -76,7 +76,7 @@ func _home() -> void:
 
 func _under_the_bed() -> void:
 	var house: House = enter("house", "window") as House
-	house.mood("night")
+	house.mood("rain")
 	house.bring_parents("head_of_table", "read", "down", "sink", "busy", "up")
 	Sound.also("rain_on_a_roof", 1.5, -7.0)
 	house.jack.carrying = "box"

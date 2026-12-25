@@ -1,4 +1,4 @@
-[gd_scene load_steps=47 format=3]
+[gd_scene load_steps=48 format=3]
 
 [ext_resource type="Script" path="res://src/rooms/house.gd" id="1"]
 [ext_resource type="Script" path="res://src/world/lake.gd" id="2"]
@@ -16,6 +16,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/house/lamp.png" id="14"]
 [ext_resource type="Script" path="res://src/stage/spot.gd" id="15"]
 [ext_resource type="Texture2D" path="res://assets/sprites/house/window_light.png" id="16"]
+[ext_resource type="Script" path="res://src/world/falling.gd" id="17"]
 
 [sub_resource type="RectangleShape2D" id="r320x20_walls"]
 size = Vector2(320, 20)
@@ -157,6 +158,12 @@ offset_bottom = 40.0
 script = ExtResource("2")
 horizon = 12.0
 mouse_filter = 2
+
+[node name="Rain" type="ColorRect" parent="."]
+visible = false
+offset_right = 480.0
+offset_bottom = 270.0
+script = ExtResource("17")
 
 [node name="Set" type="Sprite2D" parent="."]
 texture = ExtResource("4")

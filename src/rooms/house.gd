@@ -9,6 +9,7 @@ const MOODS: Dictionary = {
 	"day": {"air": Color(0.88, 0.92, 1.0), "lamp": 0.0, "window": 0.5, "from_outside": Color(1.0, 0.94, 0.8), "lake": "day", "sounds": ["clock", "lake_outside"]},
 	"evening": {"air": Color(0.66, 0.54, 0.56), "lamp": 0.45, "window": 0.9, "from_outside": Color(1.0, 0.6, 0.3), "lake": "evening", "sounds": ["clock", "lake_outside"]},
 	"night": {"air": Color(0.36, 0.43, 0.7), "lamp": 1.5, "window": 0.35, "from_outside": Color(0.55, 0.72, 1.0), "lake": "night", "sounds": ["clock", "night_outside"]},
+	"rain": {"air": Color(0.46, 0.53, 0.68), "lamp": 1.2, "window": 0.2, "from_outside": Color(0.72, 0.82, 0.95), "lake": "rain", "sounds": ["clock"]},
 	"dark": {"air": Color(0.24, 0.3, 0.54), "lamp": 0.0, "window": 0.6, "from_outside": Color(0.6, 0.76, 1.0), "lake": "night", "sounds": ["clock", "night_outside"]},
 }
 
@@ -33,6 +34,7 @@ func mood(called: String, seconds: float = 0.0) -> void:
 	var to: Dictionary = MOODS[called]
 	for lake: Lake in _lakes:
 		lake.mood(to["lake"], seconds)
+	($Rain as Falling).visible = called == "rain"
 	if not hushed:
 		Sound.around(to["sounds"])
 	if seconds <= 0.0:
