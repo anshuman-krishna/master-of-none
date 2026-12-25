@@ -698,11 +698,15 @@ func _test_volumes_are_heard() -> void:
 	Settings.put("music_volume", 0.0)
 	_check("volume: music at zero is silent", await _loudest() < -100.0)
 	Sound.bed("rain", 0.0)
+	_check("volume: and leaves the sounds alone", await _loudest() > -50.0)
+	Sound.silence(0.0)
+	var tone: AudioStreamPlayer = _steady_tone()
 	var full: float = await _loudest()
-	_check("volume: and leaves the sounds alone", full > -50.0)
 	Settings.put("master_volume", 0.25)
 	var quarter: float = await _loudest()
-	_check("volume: a quarter is about 12 db less (%.1f)" % (full - quarter), absf(full - quarter - 12.0) < 4.0)
+	_check("volume: a quarter is 12 db less (%.1f)" % (full - quarter), absf(full - quarter - 12.0) < 0.5)
+	tone.free()
+	Sound.bed("rain", 0.0)
 	Settings.put("master_volume", 0.0)
 	_check("volume: everything at zero is silent", await _loudest() < -100.0)
 	Settings.put("master_volume", 1.0)
@@ -712,6 +716,22 @@ func _test_volumes_are_heard() -> void:
 	_check("volume: and leave the music alone", await _loudest() > -50.0)
 	Sound.silence(0.0)
 	Settings.load_file()
+
+## equally loud in every buffer. rain is not, and a busy machine misses some of them.
+func _steady_tone() -> AudioStreamPlayer:
+	var wave: PackedByteArray = []
+	for i: int in range(64):
+		wave.append(64 if i < 32 else 192)
+	var stream: AudioStreamWAV = AudioStreamWAV.new()
+	stream.data = wave
+	stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	stream.loop_end = wave.size()
+	var player: AudioStreamPlayer = AudioStreamPlayer.new()
+	player.stream = stream
+	player.bus = "SFX"
+	add_child(player)
+	player.play()
+	return player
 
 ## how loud the next second gets. the mixer goes by the real clock, so this does too: with --fixed-fps a
 ## second of the game is over before anything has been mixed.
