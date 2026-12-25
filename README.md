@@ -130,6 +130,12 @@ godot --headless --path . --export-release web
 
 The builds for Windows and the browser have been started and played to the end, by the player from the tests. The one for Linux has only been made, not started.
 
+### Putting it on a page
+
+The workflow *browser version* makes the web build on GitHub. It is started by hand under Actions, or by a tag that begins with `v`, runs all the tests first, and leaves the result at the bottom of the run's page as a zip. It publishes nothing.
+
+Unpacked, that is a folder of plain files which any web server can hand out as they are, without special headers. Opening `index.html` from the disk does not work, `python -m http.server` in that folder does. For GitHub Pages, put the files on a branch of their own, for example `gh-pages`, and pick that branch in the settings of the repository, under Pages, as the one to deploy from.
+
 ### Setup
 
 Two things are needed: Godot 4.7.2, stable channel (the exact version this project is pinned to), and Git LFS. The art and audio in this repository are stored through Git LFS, so a plain clone without it leaves you with small placeholder text files instead of the real pictures and sounds.

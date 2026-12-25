@@ -1,0 +1,40 @@
+name: pictures, sounds and godot
+description: what has to be there before anything can run. leaves the path to the engine in GODOT.
+
+runs:
+  using: composite
+  steps:
+    # pictures and sounds are kept between runs, so that a push does not fetch all of them again
+    - name: list the pictures and sounds
+      shell: bash
+      run: git lfs ls-files --long | cut -d ' ' -f 1 | sort > .lfs-ids
+    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: .git/lfs
+        key: lfs-${{ hashFiles('.lfs-ids') }}
+        restore-keys: lfs-
+    - name: fetch the ones that are missing
+      shell: bash
+      run: git lfs pull
+
+    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      id: engine
+      with:
+        path: godot.zip
+        key: godot-4.7.2-stable
+    - name: fetch the engine
+      if: steps.engine.outputs.cache-hit != 'true'
+      shell: bash
+      run: >
+        curl --fail --silent --show-error --location --retry 3 --output godot.zip
+        https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip
+    # also when it came from the cache
+    - name: check the engine and unpack it
+      shell: bash
+      env:
+        # from SHA512-SUMS.txt of that release
+        SHA512: 9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65
+      run: |
+        echo "$SHA512  godot.zip" | sha512sum --check --strict
+        unzip -q godot.zip -d "$RUNNER_TEMP"
+        echo "GODOT=$RUNNER_TEMP/Godot_v4.7.2-stable_linux.x86_64" >> "$GITHUB_ENV"
