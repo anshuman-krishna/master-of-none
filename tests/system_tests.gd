@@ -37,6 +37,7 @@ func _ready() -> void:
 	_test_rebinding()
 	_test_event_registry()
 	_test_sounds()
+	await _test_what_is_unfolded_stays()
 	await _test_volumes_are_heard()
 
 	DirAccess.remove_absolute(SETTINGS)
@@ -453,6 +454,18 @@ func _test_event_registry() -> void:
 	_check("events: a day really passes", GameState.current_day == 1 and GameState.hunger < 100.0)
 	EventRegistry.dispatch("increase_skill", {"trade": "repair", "amount": 2})
 	_check("events: a trade gets better", SkillSystem.get_level("repair") == 2)
+
+## a picture that is only loaded while it is being drawn is gone before it reaches the screen, and a white
+## sheet comes up in its place.
+func _test_what_is_unfolded_stays() -> void:
+	for thing: String in ["photograph", "paper"]:
+		var box: Keepsakes = Keepsakes.new([thing] as Array[String])
+		add_child(box)
+		box.look_at_picked()
+		for frame: int in range(3):
+			await get_tree().process_frame
+		_check("box: the %s is still there once it is drawn" % thing, ResourceLoader.has_cached(Keepsakes.ART + thing + "_big.png"))
+		box.free()
 
 func _test_sounds() -> void:
 	var list: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Sound.LIST))

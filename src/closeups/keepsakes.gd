@@ -21,7 +21,7 @@ var things: Array[String] = []
 var picked: int = 0
 var taken: Array[String] = []
 var spin: float = 0.0
-var unfolded: String = ""
+var unfolded: Texture2D
 
 var _art: Dictionary = {}
 
@@ -60,11 +60,11 @@ func look_at_picked() -> void:
 			Sound.during("breath", false)
 			await _run_down()
 		"photograph", "paper":
-			unfolded = thing
+			unfolded = load(ART + thing + "_big.png")
 			queue_redraw()
 			Sound.play("paper")
 			await Act.tap(self, "put it back")
-			unfolded = ""
+			unfolded = null
 			Sound.play("paper")
 		"coin":
 			take(thing)
@@ -95,7 +95,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		step = 1
 	elif event.is_action_pressed("move_left") or event.is_action_pressed("move_up"):
 		step = -1
-	if step != 0 and unfolded.is_empty() and Act.newest() != null and Act.newest().how == Act.How.TAP:
+	if step != 0 and unfolded == null and Act.newest() != null and Act.newest().how == Act.How.TAP:
 		picked = _along(step)
 		Sound.tick()
 		queue_redraw()
@@ -109,10 +109,9 @@ func _draw() -> void:
 		_strip(_art[thing], 3, look, THINGS[thing]["at"])
 		if thing == "pen" and look != Look.GONE:
 			_strip(preload(ART + "fan.png"), FAN_FRAMES, posmod(int(spin), FAN_FRAMES), THINGS[thing]["at"] + FAN)
-	if not unfolded.is_empty():
+	if unfolded != null:
 		draw_rect(Rect2(0, 0, 480, 270), Color(Palette.INK, 0.66))
-		var sheet: Texture2D = load(ART + unfolded + "_big.png")
-		draw_texture(sheet, ((Vector2(480, 262) - sheet.get_size()) * 0.5).floor())
+		draw_texture(unfolded, ((Vector2(480, 262) - unfolded.get_size()) * 0.5).floor())
 
 func _strip(sheet: Texture2D, frames: int, frame: int, at: Vector2) -> void:
 	var cell: Vector2 = Vector2(sheet.get_width() / float(frames), sheet.get_height())
