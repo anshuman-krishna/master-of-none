@@ -2,7 +2,7 @@ name: tests
 
 on:
   push:
-    branches: [main]
+    branches: [main, next]
   pull_request:
   workflow_dispatch:
 
@@ -15,20 +15,17 @@ concurrency:
 
 jobs:
   chapter:
-    name: import, checks and five playthroughs
+    name: ${{ matrix.part }}
+    strategy:
+      # the others still say something when one of them fails
+      fail-fast: false
+      matrix:
+        part: [lint systems, boy, girl, mash, skip, touch]
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
-
-      - run: bash tests/run.sh import
-      - run: bash tests/run.sh lint
-      - run: bash tests/run.sh systems
-      - run: bash tests/run.sh boy
-      - run: bash tests/run.sh girl
-      - run: bash tests/run.sh mash
-      - run: bash tests/run.sh skip
-      - run: bash tests/run.sh touch
+      - run: bash tests/run.sh import ${{ matrix.part }}
