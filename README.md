@@ -1,12 +1,16 @@
 # Master of None
 
-A 3/4 top-down pixel art narrative life sim, built in Godot 4, about a mute teenager who runs away from home with one kitten and spends years learning trades he will never be allowed to master.
+A 3/4 top-down pixel art narrative game, built in Godot 4, about a child who does not speak, the house by a lake he grows up in, and the years he spends learning trades he will never be allowed to master.
 
-![Pond at sunset, from the reference art](docs/media/pond-sunset.png)
+![The shore at night, with one window lit, and the title of the game](docs/media/title.png)
+
+Chapter zero, *Still Water*, plays from the title screen to its end, as a boy or a girl. Chapters one and two come next and are not built yet.
 
 ## Content warning
 
-This game deals with sustained emotional abuse of a child by his parents, the death of animals, and a subplot involving drug delivery that puts a minor in danger. All of it is handled off screen or at a distance: there is no on-screen violence, no depicted animal death, and no depiction of drug use. Scenes that touch these subjects use silhouette, sound at a distance, and hard cuts rather than showing the event itself. If any of this would be difficult for you, please take care. If it sounds like the kind of thing you'd want handled with care rather than avoided, that's the intent.
+This game deals with sustained emotional abuse of a child by his parents, the death of animals, and, in a later chapter, a subplot involving drug delivery that puts a minor in danger. All of it is handled off screen or at a distance: there is no on-screen violence, no depicted animal death, and no depiction of drug use. Scenes that touch these subjects use silhouette, sound at a distance, and hard cuts rather than showing the event itself. If any of this would be difficult for you, please take care. If it sounds like the kind of thing you'd want handled with care rather than avoided, that's the intent.
+
+Chapter zero holds the first two. It says so before it starts and asks again before its two hardest scenes. Either can be skipped, there or from the pause menu, and whoever skips one reads in a line or two what happened.
 
 ---
 
@@ -14,43 +18,45 @@ This game deals with sustained emotional abuse of a child by his parents, the de
 
 ### What it is
 
-Master of None follows a teenager, called Jack (nickname) regardless of whether the player picks the boy or the girl, who grows up in a small, quiet, unhappy household by a lake. He does not speak for the first nine years of his life, not because he cannot, but because his house never gave him a reason that felt safe (selective mutism). At sixteen, after a night that costs him almost everything he cares about, he leaves, taking one surviving kitten with him, and walks into a town he has never seen.
+Master of None follows a teenager, called Jack regardless of whether the player picks the boy or the girl, who grows up in a small, quiet, unhappy household by a lake. He does not speak for the first nine years of his life, not because he cannot, but because his house never gave him a reason that felt safe (selective mutism). At sixteen he leaves, and walks into a town he has never seen.
 
 What follows is not a rescue story. Jack finds someone willing to teach him a trade, and the game becomes about the specific, unglamorous work of learning to be useful: carpentry, a paper route, keeping a cat fed, reading a ledger. There is no combat, no game over, and no boss fight standing between Jack and anything he wants. The obstacles are structural: money, time, and the fact that a sixteen-year-old with no paperwork is, in the eyes of every institution he meets, functionally invisible. Debt and hardship close doors in this game. They never end it.
 
 The tone sits somewhere between Stardew Valley's readability and Night in the Woods' willingness to sit with something sad without resolving it.
 
+### Chapter zero
+
+Twenty-five short scenes, from nine to sixteen. Most of them ask for one small thing and say so on the screen: water the tins on the sill, mend a toy, keep still until somebody comes closer, draw the road on a map. Very little is said out loud, because Jack does not. Nobody can lose, run out of time, or get stuck.
+
+| | |
+|---|---|
+| ![A house drawn in cross-section at night, lit by one lamp](docs/media/house.png) | ![Sunlight falling through the boards of an old warehouse](docs/media/warehouse.png) |
+| ![A workbench with a toy in pieces](docs/media/bench.png) | ![A page with four small pictures of one year](docs/media/thirteen.png) |
+
+### Controls
+
+| | keyboard | controller |
+|---|---|---|
+| walk | arrows, or W A S D | left stick or d-pad |
+| do, say, go on | space, E or enter | A |
+| look at the map, once there is one | M | back |
+| pause | escape | start |
+
+Every one of them can be changed in the settings. The rest of what is in there:
+
+- larger text, faster text, and a plain font in place of the pixel one
+- captions for the sounds that matter, on from the start
+- less movement on the screen, and one press in place of holding a key
+- volume for everything, for music and for sounds
+- whether to ask before the hard scenes
+
+There are three saves. The game writes one before every scene, so leaving costs a scene at most.
+
 ### Scope
 
-Chapters 0, 1 and 2 are being built as a complete, standalone game with a real beginning and end. Chapters 3 through 5 are outlined in the story bible and are not being built, stubbed, or scaffolded until the first three chapters ship.
+Chapters 0, 1 and 2 are being built as a complete, standalone game with a real beginning and end. Chapters 3 through 5 are outlined and are not being built, stubbed, or scaffolded until the first three chapters ship.
 
-### Screenshots and art
-
-All art below is early reference and construction work, not final in-game assets. It locks silhouette, height, palette and posture; a finishing pass replaces the pixels without changing the shapes.
-
-**Characters and cast**
-
-| | |
-|---|---|
-| ![Jack across four ages, alongside the father](docs/media/lineup-ch0.png) **Jack, across the ages the story covers, next to the father.** Same silhouette weight and clothing for the boy and girl versions, on purpose. | ![Portrait sheet](docs/media/portrait-sheet.png) **Dialogue portraits.** 48x48, one shared frame geometry for every character who speaks. |
-
-**Environments**
-
-| | |
-|---|---|
-| ![Fen's carpentry shop](docs/media/fen-shop.png) **Fen's carpentry shop.** The tool wall is deliberately half-empty: the missing tools are the ones currently in someone's hands. | ![The room under the stairs, bare state](docs/media/under-stair-0.png) **The room under the stairs**, in its bare first state. It gets furnished, one small piece at a time, without ever getting bigger. |
-
-**Objects and UI**
-
-| | |
-|---|---|
-| ![The hand-drawn paper map](docs/media/map-stage-3.png) **The paper map**, drawn in Jack's own handwriting and expanded as he travels. The bottom-left corner stays folded for most of the game. | ![Fen's toolbox](docs/media/toolbox-open.png) **Fen's toolbox.** Old and well kept, not broken. It carries the crafting system for the rest of the game. |
-| ![The dialogue box](docs/media/dialogue-box.png) **The dialogue box**, paper-toned, bottom third of the screen only. All spoken dialogue in the game is lowercase. | ![The thought box](docs/media/thought-box.png) **The thought box.** Purple, no portrait, Jack's interior voice. This carries most of Chapter 0, since he cannot speak for the first stretch of it. |
-| ![The memory frame](docs/media/memory-frame.png) **The memory frame**, used for flashbacks. A soft cloud-edge vignette rather than a hard cut. | |
-
-### Current state, for players
-
-Chapter 0 plays from the title screen to its end, as the boy or the girl. There is no download yet, so for now it has to be run from source with the steps at the bottom of this page. Its art and sound are still being worked over scene by scene. Chapters 1 and 2 are not built yet.
+There is no download yet. For now it runs from source, with the steps at the bottom of this page.
 
 ---
 
@@ -67,155 +73,90 @@ Chapter 0 plays from the title screen to its end, as the boy or the girl. There 
 
 The game ships with no third-party runtime dependencies: no plugins, no C#, no external dialogue engine. This is a deliberate choice. A public repository is something a reader has to evaluate, and a project with zero third-party runtime code is one fewer thing to trust blindly.
 
-### Engineering status
+### How the chapter is put together
 
-This part is behind the code and is being rewritten along with the chapter.
+`src/stage/chapter.gd` lists the scenes in order. Each is one short script in `src/beats/` that reads from top to bottom: enter a room, ask for something, wait until it is done, say a line. The game is saved before each of them, and each sets its room up from the save alone, so any of them can be the first thing somebody sees after a break.
 
-**Engine and foundation**
+Rooms are ordinary Godot scenes in `src/rooms/`, with marked spots where something can be done. Lines are JSON in `data/dialogue/`, in the format described in [docs/DIALOGUE_FORMAT.md](docs/DIALOGUE_FORMAT.md). Which numbers are settled and which are still open is in [docs/SYSTEMS.md](docs/SYSTEMS.md).
 
-- Boots cleanly under `godot --headless`, autoloads included, with no errors or warnings.
-- A closed 44-colour palette, defined once in `assets/palette.gpl`, `assets/palette.json`, and
-  as engine constants, plus a bitmap font renderer with no engine font, anti-aliasing, or
-  scaling involved.
-- Three autoloads: `GameState` (chapter, flags, pronoun choice, player-authored tokens, and a
-  run's mutable state: hunger, hydration, debt, cash, skills, letters, current day, map
-  progress), `SaveManager` (JSON save and load with a versioned schema), `EventBus`
-  (cross-system signals).
-
-**Dialogue**
-
-- A dialogue JSON runner that walks all nine node types the format defines (`say`, `think`,
-  `mute`, `choice`, `document`, `set`, `branch`, `event`, `end`), verified end to end against a
-  sample scene, with dialogue, thought, empty and choice box UI wired to it.
-- A token resolver that handles pronoun substitution and player-authored text (kitten names, an
-  invented surname) in one pass, with correct lowercase-in-dialogue behaviour.
-- A standalone linter (`tests/lint_dialogue.gd`) that checks every dialogue file for lowercase
-  violations, hardcoded pronouns outside tokens, dangling links, unreachable nodes, and
-  unregistered events, proven to actually catch each of those, not just pass a clean file.
-
-**Gameplay systems**
-
-Upkeep (hunger and hydration as modifiers, never death, collapse-to-clinic timing), a
-compounding debt and economy system, ten trades with a soft skill cap, a calendar and day tick,
-and a letters system. All built as static-dispatch classes with no new autoloads, all
-round-tripped through the save file.
-
-**Player, camera, and animation**
-
-- A player controller (4-direction movement, pixel snapping), a height component (the
-  fake-depth system the art style depends on), a contact shadow, a smoothed camera follow, and
-  a generic tall-prop occlusion fade.
-- Idle and walk animation, generated from the same code that draws the reference art rather
-  than hand-drawn, wired to one age of the player character and switching live off movement
-  state. It only faces the camera: no up, left, or right facing exists yet, since that needs a
-  real profile silhouette, not a mirrored guess.
-
-**Settings and audio**
-
-A settings system (audio volume, a text-speed floor the player can only speed up from, key
-rebinding) with a menu and a pause overlay to reach it, full keyboard-plus-controller input
-coverage, placeholder procedurally synthesised footstep audio (not licensed material), and a
-hard-cut room transition system.
-
-### Project structure
+The world is drawn at 480x270 into a viewport of its own, and a last shader turns every pixel into one of 44 colours. Lamps, weather and dusk can mix whatever they like and still come out in the palette.
 
 ```
-/
-  project.godot          the Godot project
-  docs/
-    STORY.md               the story and systems bible
-    DIALOGUE_FORMAT.md      the dialogue JSON schema and pronoun token reference
-    media/                  images used by this README, tracked in git
-  assets/                 production art, fonts, and the closed palette, loaded at runtime
-  data/                   authored content as JSON: dialogue, NPCs, jobs, letters, items
-  src/
-    autoload/               the three global singletons: GameState, SaveManager, EventBus
-    core/                   engine-level helpers with no game rules (palette, height component)
-    entities/               player, NPC and cat scenes and scripts
-    systems/                one folder per system: dialogue, upkeep, economy, and so on
-    scenes/                 per-chapter scenes
-    ui/                     interface code
-  tests/                  the dialogue linter and any future automated checks
-  ideation/               raw design and story drafts, not tracked in git
-  design-export/          reference art from the design pipeline, not tracked in git
+src/
+  stage/      what tells the chapter: beats, rooms, walking, prompts, animals
+  beats/      the scenes, one script each
+  rooms/      the house, the shore, the warehouse, the road
+  closeups/   what fills the screen: a workbench, a plate, a page for a year
+  ui/         title, menus, lettering, dialogue
+  systems/    trades, days, upkeep, letters
+  world/      water, rain, wires, and the palette shader
+  autoload/   the run, the saves, the settings, the sound
+data/         dialogue, the cast, trades, letters, the list of sounds
+tools/        the scripts that make the pictures and the sounds
+tests/        everything below
 ```
 
-`ideation/` and `design-export/` are gitignored on purpose. Nothing in either is loaded at runtime; production assets get drawn or rebuilt into `assets/` deliberately, matching the silhouette, height and palette the reference art locks in.
+### Pictures and sounds
+
+All pictures and sounds of chapter zero come out of scripts in `tools/`, so a change to a room is a change in code. Nothing is recorded or licensed from elsewhere.
+
+```
+godot --headless --path . -s res://tools/art/draw.gd -- house warehouse
+godot --headless --path . -s res://tools/audio/make.gd -- rain
+```
+
+Without a name at the end they make everything.
+
+### Tests
+
+```
+GODOT=/path/to/godot tests/run.sh
+```
+
+The same script runs on every push: a linter for every line a player can read, checks for saves, settings, sounds and text, and four playthroughs of the whole chapter, from the title screen to the end.
+
+Whoever plays in those knows nothing about any scene. It reads the prompts on the screen, walks to where they are and presses what they ask for, so a scene that forgets to say what it wants fails. One run plays as the boy. One plays as the girl, and in every scene goes back to the title and continues from the save. One presses everything at random for a while before each scene. One skips whatever can be skipped.
+
+### Exporting
+
+There are presets for Windows, Linux and the browser. With the export templates of 4.7.2 installed:
+
+```
+mkdir -p builds/windows builds/linux builds/web
+godot --headless --path . --export-release windows
+godot --headless --path . --export-release linux
+godot --headless --path . --export-release web
+```
+
+The builds for Windows and the browser have been started and played to the end, by the player from the tests. The one for Linux has only been made, not started. In the browser the game needs a keyboard or a controller, it has no touch controls.
 
 ### Setup
 
-Two things are needed either way: Godot 4.7.2, stable channel (the exact version this project
-is pinned to), and Git LFS. The art and audio in this repository are stored through Git LFS, so
-a plain clone without it leaves you with small placeholder text files instead of the real
-images.
+Two things are needed: Godot 4.7.2, stable channel (the exact version this project is pinned to), and Git LFS. The art and audio in this repository are stored through Git LFS, so a plain clone without it leaves you with small placeholder text files instead of the real pictures and sounds.
 
-#### macOS
-
-1. Install Godot.
-   ```
-   brew install --cask godot
-   ```
-   Or download the app directly from [godotengine.org/download](https://godotengine.org/download)
-   and drop it into Applications.
-
-2. Install Git LFS and turn it on.
-   ```
-   brew install git-lfs
-   git lfs install
-   ```
-
-3. Clone the repository and confirm it boots.
-   ```
-   git clone <repository-url>
-   cd master-of-none
-   godot --headless --path . --quit-after 10
-   ```
-
-4. Open it in the editor to actually look around.
-   ```
-   godot --editor --path .
-   ```
-
-#### Windows
-
-1. Install Godot.
-
-   Download the standalone `.exe` from
-   [godotengine.org/download](https://godotengine.org/download). There is no installer, it is
-   one portable file. Put it somewhere permanent, for example `C:\Godot\Godot.exe`, and add
-   that folder to your PATH so the `godot` command works from any terminal. If you use winget
-   instead, `winget install GodotEngine.GodotEngine` does the same thing.
-
-2. Install Git and Git LFS.
-
-   Install [Git for Windows](https://git-scm.com/download/win) if it isn't already on your
-   machine (it includes Git Bash). Then install Git LFS from
-   [git-lfs.com](https://git-lfs.com) and turn it on.
-   ```
-   git lfs install
-   ```
-
-3. Clone the repository and confirm it boots. This works from Git Bash, PowerShell, or Command
-   Prompt.
-   ```
-   git clone <repository-url>
-   cd master-of-none
-   godot --headless --path . --quit-after 10
-   ```
-   If `godot` isn't recognised as a command, use the full path to `Godot.exe` instead.
-
-4. Open it in the editor to actually look around.
-   ```
-   godot --editor --path .
-   ```
-
-#### Either platform
-
-To play it, without the editor:
+**macOS**
 
 ```
+brew install --cask godot
+brew install git-lfs
+git lfs install
+```
+
+Or download the app from [godotengine.org/download](https://godotengine.org/download) and drop it into Applications.
+
+**Windows**
+
+Download the standalone `.exe` from [godotengine.org/download](https://godotengine.org/download). There is no installer, it is one portable file. Put it somewhere permanent, for example `C:\Godot\Godot.exe`, and add that folder to your PATH so the `godot` command works from any terminal. If you use winget instead, `winget install GodotEngine.GodotEngine` does the same thing.
+
+Install [Git for Windows](https://git-scm.com/download/win) if it isn't already on your machine, then Git LFS from [git-lfs.com](https://git-lfs.com), and turn it on with `git lfs install`.
+
+**Then, on either**
+
+```
+git clone <repository-url>
+cd master-of-none
+godot --headless --path . --import
 godot --path .
 ```
 
-The first start takes a little longer, because the engine imports the art. If it complains about missing
-files, run `godot --headless --path . --import` once and start it again.
+The third line is needed once, so that the engine reads all pictures and sounds. The last one plays the game. `godot --editor --path .` opens it in the editor instead.

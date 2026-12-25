@@ -45,3 +45,14 @@ A save is written beside the old one, read back, and only then swapped in, so a 
 `user://settings.json`, apart from the saves, so starting over never loses a player's keys or comfort options. A value that is missing, of the wrong type or out of range falls back to its default by itself.
 
 Text speed starts at the written pace of about 30 characters a second and can only go up from there. That floor is locked.
+
+## Drawn ahead
+
+Four drawings for the chapters that come next. **Locked** in them: shapes, heights, colours and posture. The pixels are not.
+
+| | |
+|---|---|
+| ![A carpentry shop with a stove and a wall of tools](reference/fen-shop.png) | The carpentry shop. The tool wall is half empty on purpose: the missing tools are the ones in somebody's hands. |
+| ![A small room under a staircase with a crate and a mat](reference/under-stair-0.png) | The room under the stairs, before anything is in it. It gets furnished one small piece at a time and never gets any bigger. |
+| ![A wooden toolbox, open and closed](reference/toolbox-open.png) | The toolbox. Old and well kept, not broken. It carries the crafting system for the rest of the game. |
+| ![A soft purple edge around a dark picture](reference/memory-frame.png) | The frame around a memory. A soft, cloudy edge rather than a hard cut. |
