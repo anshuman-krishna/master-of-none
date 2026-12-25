@@ -27,7 +27,7 @@ var _picked: int = 0
 var _word_left: float = -1.0
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP if not flows else Control.MOUSE_FILTER_IGNORE
 	add_child(_text)
 	Settings.changed.connect(_lay_out)
@@ -62,6 +62,8 @@ func _start_saying(id: String, seconds: float) -> Act:
 	_text.shown = 0
 	_lay_out()
 	await _pause(1.2)
+	# from here on a finger is for saying it, not for going on
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var act: Act = Act.new(Act.How.HOLD, "", seconds, _box().end - Vector2(40, 13))
 	act.going.connect(func(progress: float, _busy: bool) -> void: _text.shown = int(progress * _text.text.length() + 0.001))
 	add_child(act)
@@ -150,8 +152,13 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.is_pressed() and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
-		_asked_on = true
 		accept_event()
+		if not _options.is_empty():
+			var under: int = floori(((event as InputEventMouseButton).position.y - _text.position.y) / Lettering.line_height(Lettering.Face.SPOKEN))
+			if under < 0 or under >= _options.size():
+				return
+			_picked = under
+		_asked_on = true
 
 func _process(delta: float) -> void:
 	_blink = fmod(_blink + delta, 1.0)

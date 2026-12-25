@@ -37,6 +37,7 @@ func _ready() -> void:
 	_test_rebinding()
 	_test_event_registry()
 	_test_sounds()
+	_test_speech_is_under_the_mouse()
 	await _test_what_is_unfolded_stays()
 	await _test_volumes_are_heard()
 
@@ -461,6 +462,13 @@ func _test_event_registry() -> void:
 	_check("events: a day really passes", GameState.current_day == 1 and GameState.hunger < 100.0)
 	EventRegistry.dispatch("increase_skill", {"trade": "repair", "amount": 2})
 	_check("events: a trade gets better", SkillSystem.get_level("repair") == 2)
+
+## a click anywhere goes on, so the box has to lie over the whole screen and not only look like it.
+func _test_speech_is_under_the_mouse() -> void:
+	var box: Speech = Speech.new()
+	add_child(box)
+	_check("speech: a click anywhere reaches it", box.get_rect() == Rect2(0, 0, 480, 270))
+	box.free()
 
 ## a picture that is only loaded while it is being drawn is gone before it reaches the screen, and a white
 ## sheet comes up in its place.
