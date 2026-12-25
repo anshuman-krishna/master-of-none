@@ -12,6 +12,9 @@ func cut() -> void:
 	_stop()
 	color.a = 1.0
 
+func is_shut() -> bool:
+	return color.a >= 1.0
+
 func lift() -> void:
 	_stop()
 	color.a = 0.0

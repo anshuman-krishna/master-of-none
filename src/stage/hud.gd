@@ -85,7 +85,9 @@ func _draw() -> void:
 		_draw_label(Vector2(240, 252 - Lettering.line_height(Lettering.Face.SPOKEN)), "(%s)" % _caption, Palette.PALE_STEEL)
 
 func _draw_glints() -> void:
-	if stage.room == null or stage.room.jack == null or not stage.room.jack.free or (_idle < IDLE_BEFORE_GLINT and _glint == Vector2.INF):
+	if stage.cover.is_shut() or stage.room == null or stage.room.jack == null or not stage.room.jack.free:
+		return
+	if _idle < IDLE_BEFORE_GLINT and _glint == Vector2.INF:
 		return
 	for goal: Vector2 in goals():
 		var at: Vector2 = stage.room.on_screen(goal).clamp(Vector2(8, 8), Vector2(472, 262))
