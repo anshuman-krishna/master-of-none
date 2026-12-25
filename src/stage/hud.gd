@@ -3,6 +3,8 @@ extends Control
 ## which button does what, how far along a held button is, captions, and the small shine on the place
 ## to go next.
 
+enum Hands { KEYS, PAD, MOUSE, FINGER }
+
 const CAPTION_SECONDS: float = 3.0
 const IDLE_BEFORE_GLINT: float = 4.0
 const PAD_NAMES: Dictionary = {
@@ -11,7 +13,8 @@ const PAD_NAMES: Dictionary = {
 	JOY_BUTTON_DPAD_LEFT: "left", JOY_BUTTON_DPAD_RIGHT: "right",
 }
 
-static var on_pad: bool = false
+## what was used last. a phone has nothing else.
+static var hands: Hands = Hands.FINGER if OS.has_feature("web_android") or OS.has_feature("web_ios") else Hands.KEYS
 
 var stage: Stage
 
@@ -47,9 +50,16 @@ func goals() -> Array[Vector2]:
 			found.append(spot.position)
 	return found
 
+## where a goal shines. one that is out of sight does so at the edge it lies behind.
+func shown_at(goal: Vector2) -> Vector2:
+	return stage.room.on_screen(goal).clamp(Vector2(8, 8), Vector2(472, 262))
+
+static func is_pointing() -> bool:
+	return hands == Hands.MOUSE or hands == Hands.FINGER
+
 ## what the player has to press, in the words of whatever they are holding.
 static func button_name(action: String) -> String:
-	return pad_name(action) if on_pad else key_name(action)
+	return pad_name(action) if hands == Hands.PAD else key_name(action)
 
 static func pad_name(action: String) -> String:
 	var button: JoyButton = Settings.first_button(action)
@@ -66,69 +76,88 @@ static func key_name(action: String) -> String:
 	return OS.get_keycode_string(key).to_lower()
 
 func _input(event: InputEvent) -> void:
-	if event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf((event as InputEventJoypadMotion).axis_value) > 0.5):
-		on_pad = true
+	if event is InputEventMouseButton:
+		# the engine makes a mouse press out of every touch
+		hands = Hands.FINGER if event.device == InputEvent.DEVICE_ID_EMULATION else Hands.MOUSE
+	elif event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf((event as InputEventJoypadMotion).axis_value) > 0.5):
+		hands = Hands.PAD
 	elif event is InputEventKey:
-		on_pad = false
+		hands = Hands.KEYS
 
 func _process(delta: float) -> void:
 	_time += delta
 	_caption_left = maxf(0.0, _caption_left - delta)
-	_idle = 0.0 if Input.is_anything_pressed() else _idle + delta
+	_idle = 0.0 if Input.is_anything_pressed() or Pointer.way() != Vector2.ZERO else _idle + delta
 	queue_redraw()
 
 func _draw() -> void:
 	_draw_glints()
 	var act: Act = Act.newest()
 	if act != null and act.lasted >= act.hint_after:
-		_draw_act(act)
+		if not act.other.is_empty():
+			_draw_prompt(act.other_at, _names(act.other_by), act.other, 0.0, Palette.CONCRETE)
+		_draw_prompt(act.at, _how_to(act), act.verb, act.progress)
 	if _caption_left > 0.0:
 		_draw_label(Vector2(240, 252 - Lettering.line_height(Lettering.Face.SPOKEN)), "(%s)" % _caption, Palette.PALE_STEEL)
 
 func _draw_glints() -> void:
-	if stage.cover.is_shut() or stage.room == null or stage.room.jack == null or not stage.room.jack.free:
-		return
-	if _idle < IDLE_BEFORE_GLINT and _glint == Vector2.INF:
+	if not stage.on_foot() or (_idle < IDLE_BEFORE_GLINT and _glint == Vector2.INF):
 		return
 	for goal: Vector2 in goals():
-		var at: Vector2 = stage.room.on_screen(goal).clamp(Vector2(8, 8), Vector2(472, 262))
+		var at: Vector2 = shown_at(goal)
 		var wide: float = 2.0 + (0.0 if Settings.on("reduced_motion") else 1.5 * absf(sin(_time * 2.6)))
 		draw_rect(Rect2(at - Vector2(wide, 0.5), Vector2(wide * 2, 1)), Palette.HEARTH)
 		draw_rect(Rect2(at - Vector2(0.5, wide), Vector2(1, wide * 2)), Palette.HEARTH)
 
-func _draw_label(middle: Vector2, text: String, color: Color) -> Rect2:
+func _draw_label(middle: Vector2, text: String, color: Color) -> void:
 	var face: Lettering.Face = Lettering.Face.SPOKEN
 	var size_of: Vector2 = Vector2(Lettering.measure(text, face), Lettering.line_height(face))
 	var r: Rect2 = Rect2((middle - Vector2(size_of.x * 0.5, 0)).round(), size_of)
 	draw_rect(r.grow_individual(3, 1, 3, 0), Color(Palette.NIGHT, 0.75))
 	Lettering.draw(self, r.position, text, face, color)
-	return r
 
-func _draw_act(act: Act) -> void:
-	if not act.instead.is_empty():
-		_draw_label(act.instead_at, act.instead, Palette.CONCRETE)
+static func _names(actions: Array[String]) -> String:
+	if is_pointing():
+		return "tap" if hands == Hands.FINGER else "click"
+	var names: String = "/".join(actions.map(button_name))
+	if names == "left/right/up/down":
+		return "stick" if hands == Hands.PAD else "arrows"
+	return names
+
+static func _how_to(act: Act) -> String:
+	var held: bool = act.how == Act.How.HOLD and not Settings.on("tap_instead_of_hold")
+	if act.how == Act.How.STILL:
+		return ""
+	if is_pointing() and (held or act.how == Act.How.STEER):
+		return "hold" if held else "drag"
+	return "hold " + _names(act.actions) if held else _names(act.actions)
+
+## where the prompt for this one is on the screen.
+func frame_of(act: Act) -> Rect2:
+	return _frame(act.at, _how_to(act), act.verb)
+
+static func _cap(keys: String) -> float:
+	return 0.0 if keys.is_empty() else Lettering.measure(keys, Lettering.Face.SPOKEN) + 6.0
+
+func _frame(at: Vector2, keys: String, verb: String) -> Rect2:
+	var tall: int = Lettering.line_height(Lettering.Face.SPOKEN)
+	var words: float = Lettering.measure(verb, Lettering.Face.SPOKEN)
+	var wide: float = _cap(keys) + words + (4.0 if not keys.is_empty() and words > 0.0 else 0.0)
+	var middle: Vector2 = at if at != Act.CORNER else Vector2(240, 250 - tall)
+	return Rect2(Vector2(clampf(middle.x - wide * 0.5, 6, 474 - wide), clampf(middle.y - tall * 0.5, 4, 258 - tall)).round(), Vector2(wide, tall))
+
+func _draw_prompt(at: Vector2, keys: String, verb: String, progress: float = 0.0, ink: Color = Palette.FROST) -> void:
 	var face: Lettering.Face = Lettering.Face.SPOKEN
-	var keys: PackedStringArray = []
-	if act.how != Act.How.STILL:
-		for action: String in act.actions:
-			keys.append(button_name(action))
-	var label: String = "/".join(keys)
-	if act.how == Act.How.HOLD and not Settings.on("tap_instead_of_hold"):
-		label = "hold " + label
-	var tall: int = Lettering.line_height(face)
-	var cap: float = Lettering.measure(label, face) + 6 if not label.is_empty() else 0.0
-	var words: float = Lettering.measure(act.verb, face)
-	var wide: float = cap + (4.0 if cap > 0.0 and words > 0.0 else 0.0) + words
-	var middle: Vector2 = act.at if act.at != Act.CORNER else Vector2(240, 250 - tall)
-	var left: Vector2 = Vector2(clampf(middle.x - wide * 0.5, 6, 474 - wide), clampf(middle.y - tall * 0.5, 4, 258 - tall)).round()
-	draw_rect(Rect2(left - Vector2(3, 2), Vector2(wide + 6, tall + 4)), Color(Palette.NIGHT, 0.8))
+	var r: Rect2 = _frame(at, keys, verb)
+	var cap: float = _cap(keys)
+	draw_rect(r.grow_individual(3, 2, 3, 2), Color(Palette.NIGHT, 0.8))
 	if cap > 0.0:
-		var key: Rect2 = Rect2(left, Vector2(cap, tall))
-		draw_rect(key, Palette.PALE_STEEL)
-		draw_rect(Rect2(key.position + Vector2(0, tall - 1), Vector2(cap, 1)), Palette.CONCRETE)
-		if act.progress > 0.0:
-			draw_rect(Rect2(key.position, Vector2(cap * act.progress, tall)), Palette.LAMPLIGHT)
-		Lettering.draw(self, left + Vector2(3, 1), label, face, Palette.INK)
-	elif act.progress > 0.0:
-		draw_rect(Rect2(left + Vector2(0, tall), Vector2(wide * act.progress, 1)), Palette.LAMPLIGHT)
-	Lettering.draw(self, left + Vector2(wide - words, 1), act.verb, face, Palette.FROST)
+		var key: Rect2 = Rect2(r.position, Vector2(cap, r.size.y))
+		draw_rect(key, Palette.PALE_STEEL if ink == Palette.FROST else ink)
+		draw_rect(Rect2(key.position + Vector2(0, key.size.y - 1), Vector2(cap, 1)), Palette.CONCRETE)
+		if progress > 0.0:
+			draw_rect(Rect2(key.position, Vector2(cap * progress, key.size.y)), Palette.LAMPLIGHT)
+		Lettering.draw(self, r.position + Vector2(3, 1), keys, face, Palette.INK)
+	elif progress > 0.0:
+		draw_rect(Rect2(r.position + Vector2(0, r.size.y), Vector2(r.size.x * progress, 1)), Palette.LAMPLIGHT)
+	Lettering.draw(self, Vector2(r.end.x - Lettering.measure(verb, face), r.position.y + 1), verb, face, ink)

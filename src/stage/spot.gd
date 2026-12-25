@@ -24,6 +24,10 @@ func offer(where: Vector2) -> void:
 	act.done.connect(_on_done)
 	add_child(act)
 
+## from anywhere between where he stands for it and where the words are. the thing itself is in there.
+func distance_from(point: Vector2) -> float:
+	return Geometry2D.get_closest_point_to_segment(point, position, position + label).distance_to(point)
+
 func withdraw() -> void:
 	if act != null:
 		act.queue_free()

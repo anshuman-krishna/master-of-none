@@ -10,6 +10,12 @@ const VIEW: Vector2 = Vector2(480, 270)
 @export var ground: String = "wood"
 
 var jack: Jack
+## worked out when it is first asked for. whoever moves something solid puts null here.
+var ways: Footpath:
+	get:
+		if ways == null:
+			ways = Footpath.new(self)
+		return ways
 
 var _near: Spot
 var _busy: bool = false

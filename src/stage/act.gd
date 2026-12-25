@@ -25,9 +25,15 @@ var progress: float = 0.0
 var busy: bool = false
 ## how fast it runs back out when the player lets go, measured against how fast it fills.
 var spill: float = 0.4
-## what the button would do after a step to the side, and where that is written.
-var instead: String = ""
-var instead_at: Vector2 = CORNER
+## what else there would be to do, which keys lead there, and where that is written.
+var other: String = ""
+var other_by: Array[String] = []
+var other_at: Vector2 = CORNER
+## told where a finger or the mouse came down, before the press itself counts.
+var pointed_at: Callable
+## for STEER, on the screen: the thing that is steered, and the finger leading it, if there is one.
+var here: Vector2 = CORNER
+var finger: Vector2 = Vector2.INF
 ## the prompt waits this long, for things worth finding out alone.
 var hint_after: float = 0.0
 var lasted: float = 0.0
@@ -120,4 +126,4 @@ func _held() -> bool:
 	return _fresh
 
 func _fidgeting() -> bool:
-	return Input.get_vector("move_left", "move_right", "move_up", "move_down").length() > 0.2
+	return Pointer.way().length() > 0.2

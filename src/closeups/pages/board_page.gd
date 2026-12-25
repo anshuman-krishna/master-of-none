@@ -15,6 +15,10 @@ var home: bool = false
 func _init() -> void:
 	super(14)
 
+## the middle of it, on the screen.
+func board() -> Vector2:
+	return PANELS[WORK].position + Vector2(LEFTMOST + at * TRAVEL + 35.0, 73.0)
+
 func paint(on: Control) -> void:
 	if not home:
 		for i: int in range(9):

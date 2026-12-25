@@ -12,6 +12,7 @@ const THINGS: Dictionary = {
 	"line": {"at": Vector2(236, 190), "verb": "look"},
 	"tin": {"at": Vector2(246, 114), "verb": "look"},
 }
+const OTHER_LABEL: Vector2 = Vector2(240, 246)
 const FAN: Vector2 = Vector2(45, 0)
 const FAN_FRAMES: int = 6
 
@@ -36,6 +37,10 @@ func _ready() -> void:
 ## the next thing the player reaches for.
 func touch(verb: String = "") -> String:
 	var act: Act = Act.new(Act.How.TAP, "", 0.0)
+	act.other = "something else"
+	act.other_by.assign(["move_left", "move_right"])
+	act.other_at = OTHER_LABEL
+	act.pointed_at = func(at: Vector2) -> void: picked = _under(at)
 	var aim: Callable = func(_progress: float, _busy: bool) -> void:
 		act.verb = verb if not verb.is_empty() else THINGS[things[picked]]["verb"]
 		act.at = _above(things[picked])
@@ -77,6 +82,13 @@ func _along(step: int) -> int:
 		if not taken.has(things[at]):
 			return at
 	return picked
+
+func _under(at: Vector2) -> int:
+	var nearest: int = picked
+	for i: int in range(things.size()):
+		if not taken.has(things[i]) and THINGS[things[i]]["at"].distance_to(at) < THINGS[things[nearest]]["at"].distance_to(at):
+			nearest = i
+	return nearest
 
 func _above(thing: String) -> Vector2:
 	return THINGS[thing]["at"] - Vector2(0, (_art[thing] as Texture2D).get_height() * 0.5 + 6.0)

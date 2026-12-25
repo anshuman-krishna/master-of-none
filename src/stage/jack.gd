@@ -64,7 +64,7 @@ func _physics_process(delta: float) -> void:
 			return
 		way = way.normalized()
 	elif free:
-		way = Input.get_vector("move_left", "move_right", "move_up", "move_down")
+		way = Pointer.way()
 	else:
 		return
 	velocity = way * pace * (1.55 if runs else 1.0)

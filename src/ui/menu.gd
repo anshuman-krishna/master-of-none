@@ -1,20 +1,30 @@
 class_name Menu
 extends Control
-## a column of rows that works the same with keys, a pad and a mouse. a row is a dictionary: "text",
-## and any of "press" (what confirming does), "turn" (what left and right do, given -1 or 1) and
-## "value" (what stands on the right, a string or a fraction to draw as a bar).
+## a column of rows that works the same with keys, a pad, a mouse and a finger. a row is a dictionary:
+## "text", and any of "press" (what confirming does), "turn" (what left and right do, given -1 or 1),
+## "value" (what stands on the right, a string or a fraction to draw as a bar) and "slide" (what happens
+## when somebody takes hold of that bar, given the new fraction).
 
 signal backed_out
 
 const MARK: PackedVector2Array = [Vector2(0, 0), Vector2(3, 2), Vector2(0, 4)]
+## a finger that moves further than this pulls the list along and presses nothing.
+const PULL: float = 6.0
+
+enum Grip { NONE, ROW, BAR, LIST }
 
 var rows: Array[Dictionary] = []
 var picked: int = 0
 var centred: bool = false
 var ink: Color = Palette.ASH
 var lit: Color = Palette.HEARTH
+## stays what it was when the page opened, so that no row moves away under the first touch.
+var for_fingers: bool = Hud.hands == Hud.Hands.FINGER
 
 var _top: int = 0
+var _grip: Grip = Grip.NONE
+var _held_at: Vector2 = Vector2.ZERO
+var _top_before: int = 0
 
 static func press_row(text: String, press: Callable) -> Dictionary:
 	return {"text": text, "press": press}
@@ -28,6 +38,7 @@ static func slider_row(text: String, option: String, step: float) -> Dictionary:
 	return {
 		"text": text,
 		"turn": func(way: int) -> void: Settings.put(option, clampf(snappedf(Settings.amount(option) + way * step, step), span.x, span.y)),
+		"slide": func(share: float) -> void: Settings.put(option, clampf(snappedf(lerpf(span.x, span.y, share), step), span.x, span.y)),
 		"value": func() -> Variant: return inverse_lerp(span.x, span.y, Settings.amount(option)),
 	}
 
@@ -41,7 +52,7 @@ func fill(new_rows: Array[Dictionary], start_at: int = 0) -> void:
 	_keep_in_view()
 
 func row_height() -> int:
-	return Lettering.line_height(Lettering.Face.SPOKEN) + 4
+	return Lettering.line_height(Lettering.Face.SPOKEN) + (14 if for_fingers else 4)
 
 func _fits() -> int:
 	return maxi(1, int(size.y / row_height()))
@@ -93,23 +104,45 @@ func _unhandled_input(event: InputEvent) -> void:
 func _gui_input(event: InputEvent) -> void:
 	if not event is InputEventMouse or rows.is_empty():
 		return
-	var under: int = _top + int((event as InputEventMouse).position.y / row_height())
-	if event is InputEventMouseMotion:
-		if under < rows.size() and under < _top + _fits() and under != picked:
-			picked = under
-			queue_redraw()
-	elif event is InputEventMouseButton and event.is_pressed():
-		match (event as InputEventMouseButton).button_index:
-			MOUSE_BUTTON_LEFT:
-				if under == picked and rows[picked].has("press"):
-					_press()
-				elif under == picked:
-					_turn(1 if (event as InputEventMouse).position.x > _bar(under).get_center().x else -1)
-			MOUSE_BUTTON_WHEEL_DOWN:
-				_move(1)
-			MOUSE_BUTTON_WHEEL_UP:
-				_move(-1)
 	accept_event()
+	var at: Vector2 = (event as InputEventMouse).position
+	var button: MouseButton = (event as InputEventMouseButton).button_index if event is InputEventMouseButton else MOUSE_BUTTON_NONE
+	if button == MOUSE_BUTTON_NONE:
+		_drag(at)
+	elif button == MOUSE_BUTTON_LEFT and event.is_pressed():
+		_point_at(_row_under(at))
+		_held_at = at
+		_top_before = _top
+		_grip = Grip.BAR if rows[picked].has("slide") and _bar(picked).grow(8.0).has_point(at) else Grip.ROW
+		_drag(at)
+	elif button == MOUSE_BUTTON_LEFT:
+		# not before it is up again, because until then it may still turn out to be pulling the list along
+		if _grip == Grip.ROW and _row_under(at) == picked:
+			_press()
+		_grip = Grip.NONE
+	elif event.is_pressed() and button in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		_move(1 if button == MOUSE_BUTTON_WHEEL_DOWN else -1)
+
+func _drag(to: Vector2) -> void:
+	if _grip == Grip.ROW and absf(to.y - _held_at.y) > PULL:
+		_grip = Grip.LIST
+	match _grip:
+		Grip.NONE:
+			_point_at(_row_under(to))
+		Grip.BAR:
+			var bar: Rect2 = _bar(picked)
+			rows[picked]["slide"].call(clampf(inverse_lerp(bar.position.x, bar.end.x, to.x), 0.0, 1.0))
+		Grip.LIST:
+			_top = clampi(_top_before - roundi((to.y - _held_at.y) / row_height()), 0, maxi(0, rows.size() - _fits()))
+			picked = clampi(picked, _top, mini(_top + _fits(), rows.size()) - 1)
+	queue_redraw()
+
+func _row_under(at: Vector2) -> int:
+	return _top + floori(at.y / row_height())
+
+func _point_at(row: int) -> void:
+	if row >= _top and row < mini(rows.size(), _top + _fits()):
+		picked = row
 
 func _bar(row: int) -> Rect2:
 	return Rect2(size.x - 62, (row - _top) * row_height() + row_height() * 0.5 - 3, 60, 5)
@@ -119,7 +152,7 @@ func _draw() -> void:
 	for i: int in range(_top, mini(rows.size(), _top + _fits())):
 		var row: Dictionary = rows[i]
 		var color: Color = lit if i == picked else ink
-		var y: float = (i - _top) * row_height() + 2
+		var y: float = (i - _top) * row_height() + (row_height() - Lettering.line_height(spoken)) * 0.5
 		var width: float = Lettering.measure(row["text"], spoken)
 		var x: float = floorf((size.x - width) * 0.5) if centred else 10.0
 		if i == picked:

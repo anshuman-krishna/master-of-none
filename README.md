@@ -35,14 +35,14 @@ Twenty-five short scenes, from nine to sixteen. Most of them ask for one small t
 
 ### Controls
 
-| | keyboard | controller |
-|---|---|---|
-| walk | arrows, or W A S D | left stick or d-pad |
-| do, say, go on | space, E or enter | A |
-| look at the map, once there is one | M | back |
-| pause | escape | start |
+| | keyboard | controller | mouse or finger |
+|---|---|---|---|
+| walk | arrows, or W A S D | left stick or d-pad | on the floor, where to go |
+| do, say, go on | space, E or enter | A | on the thing itself, and stay on it where the screen says hold |
+| look at the map, once there is one | M | back | in the pause menu |
+| pause | escape | start | the two bars at the top right |
 
-Every one of them can be changed in the settings. The rest of what is in there:
+The keys and buttons can be changed in the settings. The rest of what is in there:
 
 - larger text, faster text, and a plain font in place of the pixel one
 - captions for the sounds that matter, on from the start
@@ -113,9 +113,9 @@ Without a name at the end they make everything.
 GODOT=/path/to/godot tests/run.sh
 ```
 
-The same script runs on every push: a linter for every line a player can read, checks for saves, settings, sounds and text, and four playthroughs of the whole chapter, from the title screen to the end.
+The same script runs on every push: a linter for every line a player can read, checks for saves, settings, sounds and text, and five playthroughs of the whole chapter, from the title screen to the end.
 
-Whoever plays in those knows nothing about any scene. It reads the prompts on the screen, walks to where they are and presses what they ask for, so a scene that forgets to say what it wants fails. One run plays as the boy. One plays as the girl, and in every scene goes back to the title and continues from the save. One presses everything at random for a while before each scene. One skips whatever can be skipped.
+Whoever plays in those knows nothing about any scene. It reads the prompts on the screen, walks to where they are and presses what they ask for, so a scene that forgets to say what it wants fails. One run plays as the boy. One plays as the girl, and in every scene goes back to the title and continues from the save. One presses everything at random for a while before each scene. One skips whatever can be skipped. One has a finger and no keys, and puts it down anywhere at random first.
 
 ### Exporting
 
@@ -128,7 +128,7 @@ godot --headless --path . --export-release linux
 godot --headless --path . --export-release web
 ```
 
-The builds for Windows and the browser have been started and played to the end, by the player from the tests. The one for Linux has only been made, not started. In the browser the game needs a keyboard or a controller, it has no touch controls.
+The builds for Windows and the browser have been started and played to the end, by the player from the tests. The one for Linux has only been made, not started.
 
 ### Setup
 

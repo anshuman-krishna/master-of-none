@@ -37,6 +37,9 @@ func _ready() -> void:
 	_test_rebinding()
 	_test_event_registry()
 	_test_sounds()
+	_test_footpaths()
+	_test_menus_by_hand()
+	await _test_a_finger()
 	_test_speech_is_under_the_mouse()
 	await _test_what_is_unfolded_stays()
 	await _test_volumes_are_heard()
@@ -462,6 +465,150 @@ func _test_event_registry() -> void:
 	_check("events: a day really passes", GameState.current_day == 1 and GameState.hunger < 100.0)
 	EventRegistry.dispatch("increase_skill", {"trade": "repair", "amount": 2})
 	_check("events: a trade gets better", SkillSystem.get_level("repair") == 2)
+
+func _test_footpaths() -> void:
+	var house: House = (load("res://src/rooms/house.tscn") as PackedScene).instantiate()
+	add_child(house)
+	var way: PackedVector2Array = house.ways.between(house.place("by_the_crate"), house.place("kitchen"))
+	_check("way: it goes through the frame", way.size() > 1 and way[-1].distance_to(house.place("kitchen")) < 1.0)
+	_check("way: not through the wall next to it", Array(way).all(func(at: Vector2) -> bool: return at.y < 141.0 or at.y > 190.0 or (at.x > 206.0 and at.x < 236.0)))
+	var beside: Vector2 = house.ways.between(house.place("kitchen"), Vector2(322, 104))[-1]
+	_check("way: whoever points at the table is led next to it", not Rect2(284, 94, 76, 26).has_point(beside) and beside.distance_to(Vector2(322, 104)) < 40.0)
+	house.front_door(false)
+	_check("way: a shut door is a wall", house.ways.between(house.place("hall"), house.place("yard"))[-1].y < 141.0)
+	house.front_door(true)
+	_check("way: an open one is not", house.ways.between(house.place("hall"), house.place("yard"))[-1].distance_to(house.place("yard")) < 6.0)
+	_check("way: the floor is only looked over again when a door moved", house.ways == house.ways)
+	house.free()
+
+## real touches, from the window down, because the engine makes the mouse out of them there.
+func _test_a_finger() -> void:
+	var stage: Stage = (load("res://src/stage/stage.tscn") as PackedScene).instantiate()
+	add_child(stage)
+	stage.menus.close_all()
+	stage.telling = Telling.new()
+	var house: House = stage.enter("house", "by_the_crate", 9) as House
+	stage.cover.lift()
+	house.jack.pace = 110.0
+
+	_tap(stage, house.place("kitchen"))
+	await _frames(12)
+	_check("finger: he sets out", Pointer.way() != Vector2.ZERO)
+	_check("finger: without a key being pressed for it", not Input.is_anything_pressed())
+	var left: InputEventKey = InputEventKey.new()
+	left.physical_keycode = Settings.first_key("move_left")
+	left.pressed = true
+	Input.parse_input_event(left)
+	await _frames(3)
+	_check("finger: a key takes over from it", Pointer.way() == Vector2.LEFT)
+	left = left.duplicate()
+	left.pressed = false
+	Input.parse_input_event(left)
+	await _frames(3)
+	_check("finger: and has the last word", Pointer.way() == Vector2.ZERO)
+	_tap(stage, house.place("kitchen"))
+	await _until_he_stands()
+	_check("finger: he gets there", house.jack.position.distance_to(house.place("kitchen")) < 4.0)
+
+	_finger(stage, house.place("by_the_crate"), true)
+	await _frames(12)
+	stage.propagate_notification(NOTIFICATION_WM_WINDOW_FOCUS_OUT)
+	_check("finger: a window that loses the focus pauses", stage.menus.is_open())
+	stage.menus.close_all()
+	await _frames(12)
+	_check("finger: and forgets the finger", Pointer.way() == Vector2.ZERO)
+	_finger(stage, house.place("by_the_crate"), false)
+
+	var act: Act = Act.new(Act.How.HOLD, "hold", 0.6)
+	var held: Array[bool] = [false]
+	act.done.connect(func() -> void: held[0] = true)
+	house.add_child(act)
+	_finger(stage, Vector2(240, 135), true)
+	await _frames(6)
+	_finger(stage, Vector2(60, 60), true, 1)
+	await _frames(3)
+	_finger(stage, Vector2(60, 60), false, 1)
+	await _frames(3)
+	_check("finger: a second one changes nothing for the first", act.busy)
+	await _frames(40)
+	_check("finger: held long enough it is done", held[0])
+	_finger(stage, Vector2(240, 135), false)
+
+	house.front_door(false)
+	var behind_it: Spot = Spot.new()
+	behind_it.position = house.place("doorstep")
+	behind_it.open = true
+	var used: Array[bool] = [false]
+	behind_it.used.connect(func() -> void: used[0] = true)
+	house.get_node("Spots").add_child(behind_it)
+	for nowhere: Vector2 in [behind_it.position, Vector2(30, 40), Vector2(478, 2)]:
+		_tap(stage, nowhere)
+		await _until_he_stands()
+		var stood_at: Vector2 = house.jack.position
+		await _frames(30)
+		_check("finger: sent to %s, where he cannot go, he stops on the way" % nowhere, Pointer.way() == Vector2.ZERO and house.jack.position == stood_at)
+	_check("finger: and does nothing there", not used[0])
+
+	stage.telling.free()
+	stage.telling = null
+	stage.free()
+	Sound.silence(0.0)
+
+func _tap(stage: Stage, at: Vector2) -> void:
+	_finger(stage, at, true)
+	_finger(stage, at, false)
+
+func _finger(stage: Stage, at: Vector2, down: bool, which: int = 0) -> void:
+	var event: InputEventScreenTouch = InputEventScreenTouch.new()
+	event.index = which
+	event.position = stage.get_window().get_final_transform() * at
+	event.pressed = down
+	Input.parse_input_event(event)
+
+func _frames(count: int) -> void:
+	for i: int in range(count):
+		await get_tree().physics_frame
+
+func _until_he_stands() -> void:
+	await _frames(3)
+	for i: int in range(300):
+		if Pointer.way() == Vector2.ZERO:
+			return
+		await get_tree().physics_frame
+
+func _test_menus_by_hand() -> void:
+	var pressed: Array[int] = []
+	var rows: Array[Dictionary] = [Menu.slider_row("volume", "master_volume", 0.1)]
+	for i: int in range(1, 12):
+		rows.append(Menu.press_row("row %d" % i, func() -> void: pressed.append(i)))
+	var menu: Menu = Menu.new()
+	add_child(menu)
+	menu.size = Vector2(200, menu.row_height() * 5)
+	menu.fill(rows)
+	var row: Callable = func(i: int) -> Vector2: return Vector2(40, (i + 0.5) * menu.row_height())
+	_click(menu, row.call(3), row.call(3))
+	_check("menu: a tap presses the row under it, whichever was picked", pressed == [3])
+	_click(menu, row.call(4), row.call(1))
+	_check("menu: pulling moves the list and presses nothing", pressed == [3] and menu._top == 3)
+	_click(menu, row.call(0), row.call(0))
+	_check("menu: and what is under the finger then is what counts", pressed == [3, 3])
+	menu.fill(rows)
+	var bar: Rect2 = menu._bar(0)
+	_click(menu, bar.position + Vector2(6, 2), bar.get_center())
+	_check("menu: a volume follows the finger along its bar", is_equal_approx(Settings.amount("master_volume"), 0.5))
+	_click(menu, row.call(0), row.call(0))
+	_check("menu: a tap on the word beside it changes nothing", is_equal_approx(Settings.amount("master_volume"), 0.5))
+	Settings.put("master_volume", 1.0)
+	menu.free()
+
+func _click(menu: Menu, down: Vector2, up: Vector2) -> void:
+	for step: Array in [[down, true], [up, null], [up, false]]:
+		var event: InputEventMouse = InputEventMouseMotion.new() if step[1] == null else InputEventMouseButton.new()
+		event.position = step[0]
+		if event is InputEventMouseButton:
+			event.button_index = MOUSE_BUTTON_LEFT
+			event.pressed = step[1]
+		menu._gui_input(event)
 
 ## a click anywhere goes on, so the box has to lie over the whole screen and not only look like it.
 func _test_speech_is_under_the_mouse() -> void:

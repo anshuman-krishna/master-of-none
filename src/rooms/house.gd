@@ -118,6 +118,7 @@ func front_door(is_open: bool) -> void:
 	($Actors/FrontDoor as Sprite2D).visible = not is_open
 	($Shut as StaticBody2D).process_mode = Node.PROCESS_MODE_DISABLED if is_open else Node.PROCESS_MODE_INHERIT
 	($Lights/DoorShade as LightOccluder2D).visible = not is_open
+	ways = null
 
 func carton(there: bool) -> void:
 	($Actors/Bed/Carton as CanvasItem).visible = there

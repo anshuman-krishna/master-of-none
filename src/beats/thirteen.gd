@@ -3,6 +3,8 @@ extends Year
 
 const INK_NEEDED: float = 150.0
 const PEN_SPEED: float = 42.0
+## a finger draws the road itself, so the pen only has to keep up with it.
+const FINGER_SPEED: float = 420.0
 
 func play() -> void:
 	var page: MapPage = MapPage.new()
@@ -10,12 +12,14 @@ func play() -> void:
 	var line: PackedVector2Array = [Vector2(0.44, 0.52)]
 	var drawn: Array[float] = [0.0]
 	await Act.steer(self, "draw the road", ["move_left", "move_right", "move_up", "move_down"], func(act: Act) -> void:
-		var way: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down")
-		var from: Vector2 = line[-1]
-		var to: Vector2 = (from + way * PEN_SPEED * get_process_delta_time() / MapPage.SHEET.size).clamp(Vector2.ZERO, Vector2.ONE)
-		var step: float = ((to - from) * MapPage.SHEET.size).length()
+		var from: Vector2 = line[-1] * MapPage.SHEET.size
+		var to: Vector2 = from + Pointer.way() * PEN_SPEED * get_process_delta_time()
+		if act.finger != Vector2.INF:
+			to = from.move_toward(MapPage.on_sheet(act.finger) * MapPage.SHEET.size, FINGER_SPEED * get_process_delta_time())
+		to = to.clamp(Vector2.ZERO, MapPage.SHEET.size)
+		var step: float = from.distance_to(to)
 		if step > 0.0:
-			line.append(to)
+			line.append(to / MapPage.SHEET.size)
 			drawn[0] += step
 			page.road = line
 		Sound.during("pen", step > 0.0)

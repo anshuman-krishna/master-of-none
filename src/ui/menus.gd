@@ -65,7 +65,7 @@ func open_settings() -> void:
 	var shut: Callable = func() -> void:
 		Settings.save_file()
 		close()
-	_show(MenuPage.new("settings", "", [
+	var rows: Array[Dictionary] = [
 		Menu.slider_row("volume", "master_volume", 0.1),
 		Menu.slider_row("music", "music_volume", 0.1),
 		Menu.slider_row("sounds", "sfx_volume", 0.1),
@@ -76,11 +76,13 @@ func open_settings() -> void:
 		Menu.switch_row("less movement on screen", "reduced_motion"),
 		Menu.switch_row("press once instead of holding", "tap_instead_of_hold"),
 		Menu.switch_row("ask before hard scenes", "ask_before_hard_scenes"),
-		Menu.press_row("keys and buttons", open_keys),
 		Menu.switch_row("full screen", "fullscreen"),
-		Menu.switch_row("only whole pixels", "whole_pixels"),
-		Menu.press_row("done", shut),
-	] as Array[Dictionary], shut, 250.0))
+	]
+	if Hud.hands != Hud.Hands.FINGER:
+		rows.append(Menu.press_row("keys and buttons", open_keys))
+		rows.append(Menu.switch_row("only whole pixels", "whole_pixels"))
+	rows.append(Menu.press_row("done", shut))
+	_show(MenuPage.new("settings", "", rows, shut, 250.0))
 
 func open_keys() -> void:
 	var page: KeysPage = KeysPage.new()

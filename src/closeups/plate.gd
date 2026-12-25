@@ -9,6 +9,7 @@ const ON_THE_NAPKIN: Array[Vector2] = [Vector2(200, 241), Vector2(232, 239), Vec
 const MOUTH: Vector2 = Vector2(262, 292)
 const EAT_LABEL: Vector2 = Vector2(240, 62)
 const KEEP_LABEL: Vector2 = Vector2(240, 214)
+const UNDER_THE_EDGE: float = 196.0
 ## where the fork ends and where the fingers close in the pictures of his hand.
 const TINES: Vector2 = Vector2(8, 22)
 const FINGERS: Vector2 = Vector2(28, 14)
@@ -30,11 +31,13 @@ var _time: float = 0.0
 func finish() -> void:
 	while not _left.is_empty():
 		var act: Act = Act.new(Act.How.TAP, "", 0.0)
+		act.pointed_at = func(at: Vector2) -> void: keeping = at.y > UNDER_THE_EDGE
 		var name_it: Callable = func(_progress: float, _doing: bool) -> void:
 			act.verb = "keep it" if keeping else "eat it"
 			act.at = KEEP_LABEL if keeping else EAT_LABEL
-			act.instead = "eat it" if keeping else "keep it"
-			act.instead_at = EAT_LABEL if keeping else KEEP_LABEL
+			act.other = "eat it" if keeping else "keep it"
+			act.other_at = EAT_LABEL if keeping else KEEP_LABEL
+			act.other_by.assign(["move_up"] if keeping else ["move_down"])
 		_hand_to = _over(_left.front())
 		await Act.ask(self, act, name_it)
 		await _take(_left.front())

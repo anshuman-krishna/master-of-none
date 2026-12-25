@@ -16,6 +16,7 @@ func play() -> void:
 	await stage.cover.open(1.0)
 	var spoke: Array[bool] = [false]
 	await Act.steer(self, "drive", ["move_left", "move_right", "move_up", "move_down"], func(act: Act) -> void:
+		act.here = house.on_screen(jeep.position)
 		act.progress = minf(jeep.driven / FAR_ENOUGH, 1.0)
 		house.between("day", "evening", act.progress)
 		if act.progress > 0.2 and not spoke[0]:

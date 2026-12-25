@@ -13,6 +13,10 @@ var creases: int = 0
 func _init() -> void:
 	super(13)
 
+## from the screen to the sheet, 0 to 1 each way.
+static func on_sheet(at: Vector2) -> Vector2:
+	return (at - PANELS[WORK].position - Vector2.ONE - SHEET.position) / SHEET.size
+
 static func draw_road(on: CanvasItem, points: PackedVector2Array, sheet: Rect2) -> void:
 	for i: int in range(1, points.size()):
 		var from: Vector2 = sheet.position + points[i - 1] * sheet.size

@@ -20,6 +20,8 @@ var _close_up: Node2D
 func _ready() -> void:
 	hud.stage = self
 	menus.stage = self
+	($Pointer as Pointer).stage = self
+	($Hud/Pause as PauseButton).stage = self
 	get_tree().auto_accept_quit = false
 	to_title()
 
@@ -40,7 +42,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
 		leave()
-	elif what == NOTIFICATION_APPLICATION_FOCUS_OUT and telling != null and not menus.is_open():
+	elif what == NOTIFICATION_WM_WINDOW_FOCUS_OUT and telling != null and not menus.is_open():
 		menus.open_pause()
 
 func to_title() -> void:
@@ -130,6 +132,10 @@ func show_trades(trade: String) -> void:
 	speech.add_child(sheet)
 	await Act.tap(sheet, "")
 	sheet.queue_free()
+
+## in a room, in sight, and his legs are the player's.
+func on_foot() -> bool:
+	return room != null and _close_up == null and room.jack != null and room.jack.free and not cover.is_shut()
 
 func free_hands(value: bool) -> void:
 	if room != null and room.jack != null:

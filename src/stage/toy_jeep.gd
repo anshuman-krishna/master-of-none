@@ -22,7 +22,7 @@ func _ready() -> void:
 	add_child(shape)
 
 func _physics_process(delta: float) -> void:
-	var way: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down") if driving else Vector2.ZERO
+	var way: Vector2 = Pointer.way() if driving else Vector2.ZERO
 	velocity = velocity.move_toward(way * TOP_SPEED, (220.0 if way != Vector2.ZERO else 160.0) * delta)
 	var before: Vector2 = position
 	move_and_slide()

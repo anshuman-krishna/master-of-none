@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://src/stage/stage.gd" id="1"]
 [ext_resource type="Script" path="res://src/stage/cover.gd" id="2"]
@@ -6,6 +6,8 @@
 [ext_resource type="Script" path="res://src/ui/menus.gd" id="4"]
 [ext_resource type="Shader" path="res://src/world/palette_pass.gdshader" id="5"]
 [ext_resource type="Texture2D" path="res://assets/palette_lookup.png" id="6"]
+[ext_resource type="Script" path="res://src/stage/pointer.gd" id="7"]
+[ext_resource type="Script" path="res://src/ui/pause_button.gd" id="8"]
 
 [sub_resource type="ShaderMaterial" id="palette"]
 shader = ExtResource("5")
@@ -49,9 +51,19 @@ offset_bottom = 270.0
 mouse_filter = 2
 script = ExtResource("3")
 
+[node name="Pause" type="Control" parent="Hud"]
+offset_left = 446.0
+offset_right = 480.0
+offset_bottom = 28.0
+script = ExtResource("8")
+
 [node name="Speech" type="CanvasLayer" parent="."]
 layer = 15
 
 [node name="Menus" type="CanvasLayer" parent="."]
 layer = 50
 script = ExtResource("4")
+
+[node name="Pointer" type="Node" parent="."]
+process_mode = 3
+script = ExtResource("7")
