@@ -20,14 +20,27 @@ clean() {
 	! grep -E '^\s*(SCRIPT ERROR|ERROR|WARNING|USER ERROR|USER WARNING)' "$log"
 }
 
+# on github the log of a run is only for people who are signed in. the notes on a commit are for everybody.
+fail() {
+	echo "FAILED  $1"
+	tail -40 "$log"
+	if [ -n "${GITHUB_ACTIONS:-}" ]; then
+		local why
+		why=$(grep -E 'FAIL|ERROR|WARNING|^res://' "$log" | head -20)
+		why=${why:-$(tail -5 "$log")}
+		why=${why//%/%25}
+		why=${why//$'\r'/}
+		echo "::error title=${1//,/}::${why//$'\n'/%0A}"
+	fi
+}
+
 check() {
 	local name=$1
 	shift
 	if run "$@" && clean; then
 		echo "ok      $name: $(grep -E 'all clear|finished' "$log" | tail -1)"
 	else
-		echo "FAILED  $name"
-		tail -40 "$log"
+		fail "$name"
 		failed=1
 	fi
 }
@@ -39,8 +52,7 @@ import() {
 	if [ $? -eq 0 ] && clean; then
 		echo "ok      import"
 	else
-		echo "FAILED  import"
-		tail -40 "$log"
+		fail import
 		exit 1
 	fi
 }
