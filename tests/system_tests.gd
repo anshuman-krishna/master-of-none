@@ -58,6 +58,13 @@ func _check(check_name: String, condition: bool) -> void:
 		_fail_count += 1
 		printerr("FAIL: %s" % check_name)
 
+## for the errors a test wants. any other one fails the run, see tests/run.sh.
+func _hushed(does: Callable) -> Variant:
+	Engine.print_error_messages = false
+	var answer: Variant = does.call()
+	Engine.print_error_messages = true
+	return answer
+
 func _clear_saves() -> void:
 	DirAccess.make_dir_recursive_absolute(SAVES)
 	for file_name: String in DirAccess.get_files_at(SAVES):
@@ -226,7 +233,7 @@ func _test_save_round_trip() -> void:
 	SaveManager.save_game()
 	_check("saves: a finished chapter is noticed", SaveManager.any_finished())
 	SaveManager.slot = 0
-	_check("saves: no slot, no write", not SaveManager.save_game())
+	_check("saves: no slot, no write", not _hushed(SaveManager.save_game))
 
 ## the three states a slot can be left in when the power goes during a write.
 func _test_save_survives_a_crash() -> void:
@@ -353,8 +360,8 @@ func _test_skill_system() -> void:
 		SkillSystem.get_level("carpentry") == SkillSystem.get_cap("carpentry"))
 	_check("skills: display name resolves from the data file",
 		SkillSystem.get_display_name("carpentry") == "carpentry")
-	SkillSystem.increase_level("not_a_real_trade", 10)
-	_check("skills: an unknown trade id is not silently recorded",
+	_hushed(SkillSystem.increase_level.bind("not_a_real_trade", 10))
+	_check("skills: an unknown trade id is not recorded",
 		not GameState.skills.has("not_a_real_trade"))
 
 func _test_letter_system() -> void:

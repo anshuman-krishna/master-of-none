@@ -1,0 +1,65 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: 4.7.2
+  # from SHA512-SUMS.txt of that release
+  GODOT_SHA512: 9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65
+
+jobs:
+  chapter:
+    name: import, checks and four playthroughs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # pictures and sounds are kept between runs, so that a push does not fetch all of them again
+      - name: list the pictures and sounds
+        run: git lfs ls-files --long | cut -d ' ' -f 1 | sort > .lfs-ids
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .git/lfs
+          key: lfs-${{ hashFiles('.lfs-ids') }}
+          restore-keys: lfs-
+      - name: fetch the ones that are missing
+        run: git lfs pull
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: engine
+        with:
+          path: godot.zip
+          key: godot-${{ env.GODOT_SHA512 }}
+      - name: fetch the engine
+        if: steps.engine.outputs.cache-hit != 'true'
+        run: >
+          curl --fail --silent --show-error --location --retry 3 --output godot.zip
+          "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+      # also when it came from the cache
+      - name: check the engine and unpack it
+        run: |
+          echo "${GODOT_SHA512}  godot.zip" | sha512sum --check --strict
+          unzip -q godot.zip -d "$RUNNER_TEMP"
+          echo "GODOT=$RUNNER_TEMP/Godot_v${GODOT_VERSION}-stable_linux.x86_64" >> "$GITHUB_ENV"
+
+      - run: bash tests/run.sh import
+      - run: bash tests/run.sh lint
+      - run: bash tests/run.sh systems
+      - run: bash tests/run.sh boy
+      - run: bash tests/run.sh girl
+      - run: bash tests/run.sh mash
+      - run: bash tests/run.sh skip
