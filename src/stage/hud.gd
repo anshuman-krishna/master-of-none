@@ -7,6 +7,9 @@ enum Hands { KEYS, PAD, MOUSE, FINGER }
 
 const CAPTION_SECONDS: float = 3.0
 const IDLE_BEFORE_GLINT: float = 4.0
+## somebody who has never moved by then may not know how, or which of them they are.
+const IDLE_BEFORE_WALK: float = 2.0
+const OVERHEAD: Vector2 = Vector2(0, -36)
 const PAD_NAMES: Dictionary = {
 	JOY_BUTTON_A: "a", JOY_BUTTON_B: "b", JOY_BUTTON_X: "x", JOY_BUTTON_Y: "y", JOY_BUTTON_START: "start", JOY_BUTTON_BACK: "back",
 	JOY_BUTTON_LEFT_SHOULDER: "lb", JOY_BUTTON_RIGHT_SHOULDER: "rb", JOY_BUTTON_DPAD_UP: "up", JOY_BUTTON_DPAD_DOWN: "down",
@@ -23,6 +26,7 @@ var _caption_left: float = 0.0
 var _glint: Vector2 = Vector2.INF
 var _idle: float = 0.0
 var _time: float = 0.0
+var _has_walked: bool = false
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -88,6 +92,8 @@ func _process(delta: float) -> void:
 	_time += delta
 	_caption_left = maxf(0.0, _caption_left - delta)
 	_idle = 0.0 if Input.is_anything_pressed() or Pointer.way() != Vector2.ZERO else _idle + delta
+	if stage.on_foot() and stage.room.jack.is_moving():
+		_has_walked = true
 	queue_redraw()
 
 func _draw() -> void:
@@ -97,8 +103,14 @@ func _draw() -> void:
 		if not act.other.is_empty():
 			_draw_prompt(act.other_at, _names(act.other_by), act.other, 0.0, Palette.CONCRETE)
 		_draw_prompt(act.at, _how_to(act), act.verb, act.progress)
+	elif act == null and _is_lost():
+		var verb: String = "where to go" if is_pointing() else "walk"
+		_draw_prompt(stage.room.on_screen(stage.room.jack.position) + OVERHEAD, _names(["move_left", "move_right", "move_up", "move_down"]), verb)
 	if _caption_left > 0.0:
 		_draw_label(Vector2(240, 252 - Lettering.line_height(Lettering.Face.SPOKEN)), "(%s)" % _caption, Palette.PALE_STEEL)
+
+func _is_lost() -> bool:
+	return not _has_walked and stage.on_foot() and _idle > IDLE_BEFORE_WALK and not goals().is_empty()
 
 func _draw_glints() -> void:
 	if not stage.on_foot() or (_idle < IDLE_BEFORE_GLINT and _glint == Vector2.INF):

@@ -491,6 +491,11 @@ func _test_a_finger() -> void:
 	stage.cover.lift()
 	house.jack.pace = 110.0
 
+	house.spot("box").open = true
+	await _frames(60)
+	_check("hud: nobody is told how to walk right away", not stage.hud._is_lost())
+	await _frames(80)
+	_check("hud: somebody who stands around is", stage.hud._is_lost())
 	_tap(stage, house.place("kitchen"))
 	await _frames(12)
 	_check("finger: he sets out", Pointer.way() != Vector2.ZERO)
@@ -509,6 +514,9 @@ func _test_a_finger() -> void:
 	_tap(stage, house.place("kitchen"))
 	await _until_he_stands()
 	_check("finger: he gets there", house.jack.position.distance_to(house.place("kitchen")) < 4.0)
+	await _frames(140)
+	_check("hud: and not again after the first steps", not stage.hud._is_lost())
+	house.spot("box").open = false
 
 	_finger(stage, house.place("by_the_crate"), true)
 	await _frames(12)
