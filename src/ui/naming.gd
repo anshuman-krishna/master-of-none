@@ -1,22 +1,39 @@
 class_name Naming
 extends Control
-## a name, typed on a keyboard or picked out letter by letter with a pad or a mouse.
+## a name for whoever sits on the sheet, typed on a keyboard or picked out letter by letter with a pad,
+## a mouse or a finger.
 
 signal named(value: String)
 
 const LETTERS: String = "abcdefghijklmnopqrstuvwxyz"
 const ACROSS: int = 9
-const CELL: Vector2 = Vector2(22, 17)
+const SHEET: Rect2 = Rect2(98, 114, 284, 150)
+const CELL: Vector2 = Vector2(29, 19)
+const LINE: Rect2 = Rect2(174, 154, 196, 1)
+const SITS_AT: Vector2 = Vector2(138, 162)
 const EXTRA: Array[String] = ["take one away", "that's the one"]
 
 var typed: String = ""
 
 var _picked: int = 0
 var _by_hand: bool = false
+var _who: Actor = Actor.new()
+var _time: float = 0.0
+
+func _init(who: SpriteFrames) -> void:
+	_who.sprite_frames = who
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_who.position = SITS_AT
+	_who.scale = Vector2(2, 2)
+	_who.pose = "sit"
+	add_child(_who)
 	Settings.changed.connect(queue_redraw)
+
+func _process(delta: float) -> void:
+	_time += delta
+	queue_redraw()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.is_pressed():
@@ -54,16 +71,13 @@ func _move(event: InputEvent) -> void:
 		_by_hand = true
 		_picked = clampi(_picked + step, 0, total - 1)
 		Sound.tick()
-		queue_redraw()
 
 func _gui_input(event: InputEvent) -> void:
 	if not event is InputEventMouse:
 		return
 	for i: int in range(LETTERS.length() + EXTRA.size()):
 		if _cell(i).has_point((event as InputEventMouse).position):
-			if _picked != i:
-				_picked = i
-				queue_redraw()
+			_picked = i
 			if event is InputEventMouseButton and event.is_pressed() and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
 				_choose()
 	accept_event()
@@ -80,27 +94,28 @@ func _add(letter: String) -> void:
 	if typed.length() < GameState.MAX_TOKEN_LENGTH:
 		typed += letter
 		Sound.tick()
-		queue_redraw()
 
 func _take_away() -> void:
 	typed = typed.left(-1)
-	queue_redraw()
 
 func _finish() -> void:
 	if not GameState.clean_name(typed).is_empty():
 		named.emit(typed)
 
 func _cell(i: int) -> Rect2:
-	var top_left: Vector2 = Vector2(240 - ACROSS * CELL.x * 0.5, 172)
+	var top_left: Vector2 = Vector2(240 - ACROSS * CELL.x * 0.5, 176)
 	if i < LETTERS.length():
 		return Rect2(top_left + Vector2(i % ACROSS, i / ACROSS) * CELL, CELL)
-	return Rect2(top_left + Vector2((i - LETTERS.length()) * ACROSS * CELL.x * 0.5, 3 * CELL.y + 4), Vector2(ACROSS * CELL.x * 0.5, CELL.y))
+	return Rect2(top_left + Vector2((i - LETTERS.length()) * ACROSS * CELL.x * 0.5, 3 * CELL.y + 6), Vector2(ACROSS * CELL.x * 0.5, CELL.y))
 
 func _draw() -> void:
 	var face: Lettering.Face = Lettering.Face.SPOKEN
-	Frames.paper(self, Rect2(120, 132, 240, 132))
-	draw_rect(Rect2(170, 160, 140, 1), Palette.STONE)
-	Lettering.draw(self, Vector2(floorf(240 - Lettering.measure(typed, face, 2) * 0.5), 140), typed, face, Palette.POND, 2, false, 1)
+	Frames.paper(self, SHEET)
+	draw_rect(LINE, Palette.STONE)
+	var at: Vector2 = LINE.position + Vector2(4, -20)
+	Lettering.draw(self, at, typed, face, Palette.POND, 2, false, 1)
+	if fmod(_time, 1.0) < 0.6:
+		draw_rect(Rect2(at + Vector2(Lettering.measure(typed, face, 2) + 1, 1), Vector2(2, 15)), Palette.POND)
 	for i: int in range(LETTERS.length() + EXTRA.size()):
 		var cell: Rect2 = _cell(i)
 		var word: String = LETTERS[i] if i < LETTERS.length() else EXTRA[i - LETTERS.length()]

@@ -57,7 +57,7 @@ func _four() -> void:
 		kitten.go(at, 30.0, "walk", "sit")
 		await kitten.arrived
 		kitten.facing = "up"
-		var form: Naming = Naming.new()
+		var form: Naming = Naming.new(kitten.sprite_frames)
 		stage.speech.add_child(form)
 		GameState.set_player_token(GameState.KITTEN_TOKEN_KEYS[i], await form.named)
 		form.queue_free()
