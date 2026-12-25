@@ -28,6 +28,8 @@ The tone sits somewhere between Stardew Valley's readability and Night in the Wo
 
 Twenty-five short scenes, from nine to sixteen. Most of them ask for one small thing and say so on the screen: water the tins on the sill, mend a toy, keep still until somebody comes closer, draw the road on a map. Very little is said out loud, because Jack does not. Nobody can lose, run out of time, or get stuck.
 
+It is short. The player from the tests, who reads nothing and never stops to look around, takes twelve to thirteen minutes from the title to the end. A person takes longer, how much longer nobody has measured yet.
+
 | | |
 |---|---|
 | ![A house drawn in cross-section at night, lit by one lamp](docs/media/house.png) | ![Sunlight falling through the boards of an old warehouse](docs/media/warehouse.png) |
