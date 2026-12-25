@@ -85,8 +85,17 @@ func _input(event: InputEvent) -> void:
 		hands = Hands.FINGER if event.device == InputEvent.DEVICE_ID_EMULATION else Hands.MOUSE
 	elif event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf((event as InputEventJoypadMotion).axis_value) > 0.5):
 		hands = Hands.PAD
+		_show_cursor(false)
 	elif event is InputEventKey:
 		hands = Hands.KEYS
+		_show_cursor(false)
+	elif event is InputEventMouseMotion:
+		_show_cursor(true)
+
+## it would lie in the middle of the picture for as long as somebody plays with the keys.
+func _show_cursor(value: bool) -> void:
+	if DisplayServer.has_feature(DisplayServer.FEATURE_MOUSE):
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if value else Input.MOUSE_MODE_HIDDEN
 
 func _process(delta: float) -> void:
 	_time += delta
