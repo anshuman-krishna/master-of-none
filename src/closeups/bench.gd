@@ -10,7 +10,7 @@ const WHEELS: Array[Vector2] = [Vector2(164, 50), Vector2(320, 50), Vector2(164,
 ## where the coin and the fingertip are in the pictures of his hand.
 const COIN: Vector2 = Vector2(23, 16)
 const FINGERTIP: Vector2 = Vector2(28, 14)
-const RESTING: Vector2 = Vector2(300, 222)
+const OUT_OF_SIGHT: Vector2 = Vector2(400, 310)
 ## going back and forth is what scrapes. leaning on one side works too, only slower.
 const PER_TURN: float = 0.11
 const PER_SECOND: float = 0.16
@@ -20,8 +20,8 @@ var clean: Array[float] = [0.0, 0.0]
 var twisted: float = 0.0
 var spin: float = 0.0
 
-var _hand: Vector2 = RESTING
-var _hand_to: Vector2 = RESTING
+var _hand: Vector2 = OUT_OF_SIGHT
+var _hand_to: Vector2 = OUT_OF_SIGHT
 var _has_coin: bool = true
 var _last_side: float = 0.0
 
@@ -38,7 +38,7 @@ func scrape(clip: int) -> void:
 			act.progress = minf(act.progress + PER_SECOND * get_process_delta_time(), 1.0)
 		_hand_to = CLIPS[clip] + Vector2(_last_side * 9.0, 2.0)
 		clean[clip] = act.progress, CLIPS[clip] + Vector2(0, -26))
-	_hand_to = RESTING
+	_hand_to = OUT_OF_SIGHT
 
 func twist() -> void:
 	_has_coin = false
@@ -47,7 +47,7 @@ func twist() -> void:
 			Sound.play("twist")
 		twisted = progress
 		_hand_to = POST + Vector2.from_angle(progress * TAU * TURNS) * Vector2(7, 4) + Vector2(6, 6))
-	_hand_to = RESTING + Vector2(80, 60)
+	_hand_to = OUT_OF_SIGHT
 
 func run_wheels(seconds: float) -> void:
 	var tween: Tween = create_tween()
