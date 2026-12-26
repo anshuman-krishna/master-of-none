@@ -13,6 +13,7 @@ var dice: RandomNumberGenerator
 var names: Array[String] = []
 var names_given: int = 0
 var saw_the_map: bool = false
+var saw_the_names: bool = false
 ## what there was besides, and whether it was ever done.
 var detours: Dictionary = {}
 
@@ -26,7 +27,7 @@ func play(delta: float) -> void:
 	if stage.menus.is_open():
 		_use_menu(stage.menus.top())
 		return
-	if GameState.get_flag("has_map") and not saw_the_map:
+	if _wants_the_map():
 		_open_map()
 		return
 	for box: Node in stage.speech.get_children():
@@ -47,6 +48,15 @@ func play(delta: float) -> void:
 		_walk()
 	else:
 		let_go()
+
+## once when there is one, and once more when somebody has written on it.
+func _wants_the_map() -> bool:
+	if not GameState.get_flag("has_map"):
+		return false
+	return not saw_the_map or (curious and not saw_the_names and stage.on_foot() and _has_names())
+
+func _has_names() -> bool:
+	return not GameState.get_player_token("kitten_3").is_empty()
 
 func _look_around() -> void:
 	if stage.room == null:
@@ -75,13 +85,14 @@ func _use_menu(page: Control) -> void:
 		_choose_who(page as WhoPage)
 	elif page is MapSheet:
 		saw_the_map = true
+		saw_the_names = _has_names()
 		_close_map()
 	else:
 		var menu: Menu = page.get("menu")
 		_choose(menu, _wanted_row(menu.rows.map(func(row: Dictionary) -> String: return row["text"])))
 
 func _wanted_row(words: Array) -> int:
-	for wanted: String in ["skip it" if skips else "play it", "go on" if saw_the_map or not GameState.get_flag("has_map") else "look at the map", "go on"]:
+	for wanted: String in ["skip it" if skips else "play it", "look at the map" if _wants_the_map() else "go on", "go on"]:
 		if words.has(wanted):
 			return words.find(wanted)
 	return words.find("begin")

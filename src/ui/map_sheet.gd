@@ -5,6 +5,8 @@ extends Control
 const CREASES: int = 3
 ## enough to put the house and the shore out of sight.
 const FOLD: int = 128
+## below the tracks between the two roofs, as wide as the fold.
+const NAMES: Rect2 = Rect2(10, 118, 112, 10)
 
 var _put_away: Callable
 
@@ -41,8 +43,23 @@ func _draw() -> void:
 	for point: Array in GameState.road:
 		road.append(Vector2(point[0], point[1]))
 	MapPage.draw_road(self, road, sheet)
+	_write_names(sheet.position + NAMES.position)
 	if GameState.get_flag("corner_folded"):
 		_fold_corner(Vector2(sheet.position.x, sheet.end.y - FOLD))
+
+## there is a line after the last one with nothing on it yet.
+func _write_names(from: Vector2) -> void:
+	var at: Vector2 = from
+	for i: int in range(GameState.KITTEN_TOKEN_KEYS.size()):
+		var given: String = GameState.get_player_token(GameState.KITTEN_TOKEN_KEYS[i])
+		if given.is_empty():
+			return
+		var wide: float = Lettering.measure(given, Lettering.Face.SPOKEN, 1)
+		if at.x > from.x and at.x + wide > from.x + NAMES.size.x:
+			at = Vector2(from.x, at.y + NAMES.size.y)
+		Lettering.draw(self, at, given, Lettering.Face.SPOKEN, Palette.WATER, 1, false, 1, 5 + i * 4)
+		at.x += wide + 7
+	draw_rect(Rect2(at + Vector2(0, 8), Vector2(16, 1)), Palette.WATER)
 
 func _fold_corner(at: Vector2) -> void:
 	for row: int in range(FOLD + 1):

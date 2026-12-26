@@ -8,6 +8,8 @@ var _house: House
 var _cat: Actor
 var _restless: bool = false
 var _next_stir: float = 0.0
+## which of them looks out, one of the first two on the naming sheet.
+var _who: int = 1
 
 func play() -> void:
 	await _night("the first night", FIRST_NIGHT)
@@ -24,7 +26,7 @@ func _process(delta: float) -> void:
 	if _restless and _next_stir <= 0.0:
 		_next_stir = randf_range(1.5, 2.6)
 		Sound.play("stirring")
-		_house.looks_out(randi_range(1, 2))
+		_house.looks_out(_who)
 	elif _house != null and _next_stir < 0.9:
 		_house.looks_out(0)
 
@@ -42,8 +44,11 @@ func _night(called: String, stirs: int) -> void:
 
 ## a small noise. father stops turning pages until it stops.
 func _stir(seconds: float) -> void:
+	_who = randi_range(1, 2)
 	_wake(true)
-	_house.spot("hush").hold = seconds
+	var hush: Spot = _house.spot("hush")
+	hush.hold = seconds
+	hush.verb = ("hush " + GameState.get_player_token(GameState.KITTEN_TOKEN_KEYS[_who - 1])).strip_edges()
 	await use(["hush"])
 	_wake(false)
 	await wait(0.9)
