@@ -10,6 +10,10 @@ const PAUSES: Dictionary = {",": 0.15, ".": 0.35}
 const ELLIPSIS_PAUSE: float = 0.6
 const MARGIN: float = 8.0
 const ANYWHERE: Rect2 = Rect2(36, 6, 408, 258)
+## somebody who has not gone on by then may not know how. once they have, they do.
+const IDLE_BEFORE_KEY: float = 5.0
+
+static var _has_gone_on: bool = false
 
 ## speech that goes on by itself while the player is busy with something else.
 var flows: bool = false
@@ -25,6 +29,7 @@ var _text: TextBlock = TextBlock.new()
 var _portrait: Texture2D
 var _asked_on: bool = false
 var _blink: float = 0.0
+var _waited: float = 0.0
 var _options: Array = []
 var _picked: int = 0
 var _word_left: float = -1.0
@@ -124,10 +129,12 @@ func _read_out() -> void:
 func _wait_for_player() -> void:
 	_asked_on = false
 	waiting = true
+	_waited = 0.0
 	queue_redraw()
 	while not _asked_on:
 		await get_tree().process_frame
 	waiting = false
+	_has_gone_on = true
 
 func _choose(options: Array) -> String:
 	_options = options
@@ -166,6 +173,7 @@ func _gui_input(event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	_blink = fmod(_blink + delta, 1.0)
+	_waited += delta
 	queue_redraw()
 
 ## what is covered on the screen right now.
@@ -234,8 +242,18 @@ func _draw() -> void:
 	for i: int in range(_options.size()):
 		Lettering.draw(self, _text.position + Vector2(8, i * Lettering.line_height(Lettering.Face.SPOKEN)), _options[i]["text"],
 			Lettering.Face.SPOKEN, Palette.EMBER if i == _picked else Palette.INK)
+	if waiting and not _has_gone_on and _waited > IDLE_BEFORE_KEY:
+		_draw_which_key(box)
 	if waiting and _blink < 0.6:
 		var tip: Vector2 = box.end - Vector2(9, 6)
 		draw_colored_polygon([tip + Vector2(-3, -3), tip + Vector2(3, -3), tip], Palette.PALE_STEEL if _node["type"] == "think" else Palette.INK)
 	elif _node["type"] == "mute" and _text.shown <= 0 and _blink < 0.5:
 		draw_rect(Rect2(_text.position + Vector2(1, 6 * Lettering.scale()), Vector2(4, 1) * Lettering.scale()), Palette.CONCRETE)
+
+## on the edge that has the picture behind it.
+func _draw_which_key(box: Rect2) -> void:
+	var keys: String = Hud.names(["interact"])
+	var cap: Vector2 = Hud.key_size(keys)
+	var at: Vector2 = Vector2(box.end.x - cap.x - 4, box.end.y + 3 if _hangs() else box.position.y - cap.y - 3)
+	draw_rect(Rect2(at, cap).grow(2), Palette.NIGHT)
+	Hud.draw_key(self, at, keys)

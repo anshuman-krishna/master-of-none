@@ -119,11 +119,11 @@ func _draw() -> void:
 	var act: Act = Act.newest()
 	if act != null and act.lasted >= act.hint_after:
 		if not act.other.is_empty():
-			_draw_prompt(act.other_at, _names(act.other_by), act.other, 0.0, Palette.ASH)
+			_draw_prompt(act.other_at, names(act.other_by), act.other, 0.0, Palette.ASH)
 		_draw_prompt(act.at, _how_to(act), act.verb, act.progress)
 	elif act == null and _is_lost():
 		var verb: String = "where to go" if is_pointing() else "walk"
-		_draw_prompt(stage.room.on_screen(stage.room.jack.position) + OVERHEAD, _names(["move_left", "move_right", "move_up", "move_down"]), verb)
+		_draw_prompt(stage.room.on_screen(stage.room.jack.position) + OVERHEAD, names(["move_left", "move_right", "move_up", "move_down"]), verb)
 	if not _captions.is_empty():
 		_draw_captions()
 
@@ -169,13 +169,13 @@ func caption_frame(lines: Array[String]) -> Rect2:
 		r.position.y = frame_of(act).position.y - r.size.y - 5
 	return r
 
-static func _names(actions: Array[String]) -> String:
+static func names(actions: Array[String]) -> String:
 	if is_pointing():
 		return "tap" if hands == Hands.FINGER else "click"
-	var names: String = "/".join(actions.map(button_name))
-	if names == "left/right/up/down":
+	var all: String = "/".join(actions.map(button_name))
+	if all == "left/right/up/down":
 		return "stick" if hands == Hands.PAD else "arrows"
-	return names
+	return all
 
 static func _how_to(act: Act) -> String:
 	var held: bool = act.how == Act.How.HOLD and not Settings.on("tap_instead_of_hold")
@@ -183,21 +183,34 @@ static func _how_to(act: Act) -> String:
 		return ""
 	if is_pointing() and (held or act.how == Act.How.STEER):
 		return "hold" if held else "drag"
-	return "hold " + _names(act.actions) if held else _names(act.actions)
+	return "hold " + names(act.actions) if held else names(act.actions)
 
 ## where the prompt for this one is on the screen.
 func frame_of(act: Act) -> Rect2:
 	return _frame(act.at, _how_to(act), act.verb)
 
 static func _cap(keys: String) -> float:
-	return 0.0 if keys.is_empty() else Lettering.measure(keys, Lettering.Face.SPOKEN) + 6.0
+	return 0.0 if keys.is_empty() else key_size(keys).x
 
 func _frame(at: Vector2, keys: String, verb: String) -> Rect2:
 	var tall: int = Lettering.line_height(Lettering.Face.SPOKEN)
 	var words: float = Lettering.measure(verb, Lettering.Face.SPOKEN)
 	var wide: float = _cap(keys) + words + (4.0 if not keys.is_empty() and words > 0.0 else 0.0)
-	var middle: Vector2 = at if at != Act.CORNER else Vector2(240, 250 - tall)
-	return Rect2(Vector2(clampf(middle.x - wide * 0.5, 6, 474 - wide), clampf(middle.y - tall * 0.5, 4, 258 - tall)).round(), Vector2(wide, tall))
+	# larger text grows upwards, away from the thing it belongs to
+	var foot: Vector2 = at + Vector2(0, 5) if at != Act.CORNER else Vector2(240, 245)
+	return Rect2(Vector2(clampf(foot.x - wide * 0.5, 6, 474 - wide), clampf(foot.y - tall, 4, 258 - tall)).round(), Vector2(wide, tall))
+
+## the cap of a key with its name on it, filling up from the left while it is held.
+static func draw_key(on: CanvasItem, at: Vector2, keys: String, color: Color = Palette.PALE_STEEL, progress: float = 0.0) -> void:
+	var key: Rect2 = Rect2(at, key_size(keys))
+	on.draw_rect(key, color)
+	on.draw_rect(Rect2(key.position + Vector2(0, key.size.y - 1), Vector2(key.size.x, 1)), Palette.CONCRETE)
+	if progress > 0.0:
+		on.draw_rect(Rect2(key.position, Vector2(key.size.x * progress, key.size.y)), Palette.LAMPLIGHT)
+	Lettering.draw(on, at + Vector2(3, 1), keys, Lettering.Face.SPOKEN, Palette.INK)
+
+static func key_size(keys: String) -> Vector2:
+	return Vector2(Lettering.measure(keys, Lettering.Face.SPOKEN) + 6.0, Lettering.line_height(Lettering.Face.SPOKEN))
 
 func _draw_prompt(at: Vector2, keys: String, verb: String, progress: float = 0.0, ink: Color = Palette.FROST) -> void:
 	var face: Lettering.Face = Lettering.Face.SPOKEN
@@ -205,12 +218,7 @@ func _draw_prompt(at: Vector2, keys: String, verb: String, progress: float = 0.0
 	var cap: float = _cap(keys)
 	draw_rect(r.grow_individual(3, 2, 3, 2), Color(Palette.NIGHT, 0.88))
 	if cap > 0.0:
-		var key: Rect2 = Rect2(r.position, Vector2(cap, r.size.y))
-		draw_rect(key, Palette.PALE_STEEL if ink == Palette.FROST else ink)
-		draw_rect(Rect2(key.position + Vector2(0, key.size.y - 1), Vector2(cap, 1)), Palette.CONCRETE)
-		if progress > 0.0:
-			draw_rect(Rect2(key.position, Vector2(cap * progress, key.size.y)), Palette.LAMPLIGHT)
-		Lettering.draw(self, r.position + Vector2(3, 1), keys, face, Palette.INK)
+		draw_key(self, r.position, keys, Palette.PALE_STEEL if ink == Palette.FROST else ink, progress)
 	elif progress > 0.0:
 		draw_rect(Rect2(r.position + Vector2(0, r.size.y), Vector2(r.size.x * progress, 1)), Palette.LAMPLIGHT)
 	Lettering.draw(self, Vector2(r.end.x - Lettering.measure(verb, face), r.position.y + 1), verb, face, ink)
