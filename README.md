@@ -52,6 +52,8 @@ Any one of the three is enough for the whole chapter, the names that have to be 
 - volume for everything, for music and for sounds
 - whether to ask before the hard scenes
 
+Nothing on the screen flashes more than three times a second, measured over one whole playthrough.
+
 There are three saves. The game writes one before every scene, so leaving costs a scene at most. They are plain JSON, and one that was changed by hand still loads as long as it makes sense. They lie in `%APPDATA%\Godot\app_userdata\Master of None` on Windows, in `~/.local/share/godot/app_userdata/Master of None` on Linux, and with the data of the page in a browser.
 
 ### Getting it
