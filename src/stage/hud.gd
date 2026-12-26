@@ -18,9 +18,23 @@ const PAD_NAMES: Dictionary = {
 	JOY_BUTTON_LEFT_SHOULDER: "lb", JOY_BUTTON_RIGHT_SHOULDER: "rb", JOY_BUTTON_DPAD_UP: "up", JOY_BUTTON_DPAD_DOWN: "down",
 	JOY_BUTTON_DPAD_LEFT: "left", JOY_BUTTON_DPAD_RIGHT: "right",
 }
+## the same buttons with something else printed on them, by a word in the name that the pad gives itself.
+const PLAYSTATION: Dictionary = {
+	JOY_BUTTON_A: "cross", JOY_BUTTON_B: "circle", JOY_BUTTON_X: "square", JOY_BUTTON_Y: "triangle", JOY_BUTTON_START: "options",
+	JOY_BUTTON_BACK: "share", JOY_BUTTON_LEFT_SHOULDER: "l1", JOY_BUTTON_RIGHT_SHOULDER: "r1",
+}
+const NINTENDO: Dictionary = {
+	JOY_BUTTON_A: "b", JOY_BUTTON_B: "a", JOY_BUTTON_X: "y", JOY_BUTTON_Y: "x", JOY_BUTTON_START: "plus",
+	JOY_BUTTON_BACK: "minus", JOY_BUTTON_LEFT_SHOULDER: "l", JOY_BUTTON_RIGHT_SHOULDER: "r",
+}
+const MAKERS: Dictionary = {
+	"playstation": PLAYSTATION, "ps3": PLAYSTATION, "ps4": PLAYSTATION, "ps5": PLAYSTATION, "dualshock": PLAYSTATION, "dualsense": PLAYSTATION,
+	"nintendo": NINTENDO, "switch": NINTENDO, "joy-con": NINTENDO,
+}
 
 ## what was used last. a phone has nothing else.
 static var hands: Hands = Hands.FINGER if OS.has_feature("web_android") or OS.has_feature("web_ios") else Hands.KEYS
+static var _printed_on_pad: Dictionary = {}
 
 var stage: Stage
 
@@ -73,7 +87,13 @@ static func button_name(action: String) -> String:
 
 static func pad_name(action: String) -> String:
 	var button: JoyButton = Settings.first_button(action)
-	return PAD_NAMES.get(button, "button %d" % button)
+	return _printed_on_pad.get(button, PAD_NAMES.get(button, "button %d" % button))
+
+static func take_pad(called: String) -> void:
+	_printed_on_pad = {}
+	for word: String in MAKERS:
+		if called.to_lower().contains(word):
+			_printed_on_pad = MAKERS[word]
 
 static func key_name(action: String) -> String:
 	var key: Key = Settings.first_key(action)
@@ -90,6 +110,8 @@ func _input(event: InputEvent) -> void:
 		# the engine makes a mouse press out of every touch
 		hands = Hands.FINGER if event.device == InputEvent.DEVICE_ID_EMULATION else Hands.MOUSE
 	elif event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf((event as InputEventJoypadMotion).axis_value) > 0.5):
+		if hands != Hands.PAD:
+			take_pad(Input.get_joy_name(event.device))
 		hands = Hands.PAD
 		_show_cursor(false)
 	elif event is InputEventKey:

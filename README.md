@@ -40,11 +40,11 @@ It is short. The player from the tests, who reads nothing and never stops to loo
 | | keyboard | controller | mouse or finger |
 |---|---|---|---|
 | walk | arrows, or W A S D | left stick or d-pad | on the floor, where to go |
-| do, say, go on | space, E or enter | A | on the thing itself, and stay on it where the screen says hold |
-| look at the map, once there is one | M | back | in the pause menu |
-| pause | escape | start | the two bars at the top right |
+| do, say, go on | space, E or enter | the lower one of the four | on the thing itself, and stay on it where the screen says hold |
+| look at the map, once there is one | M | back, share or minus | in the pause menu |
+| pause | escape | start, options or plus | the two bars at the top right |
 
-Any one of the three is enough for the whole chapter, the names that have to be typed included. The keys and buttons can be changed in the settings. The rest of what is in there:
+Any one of the three is enough for the whole chapter, the names that have to be typed included. The tests play it with each of them, but nobody has held a real controller or a real phone to it yet. The keys and buttons can be changed in the settings. The rest of what is in there:
 
 - larger text, faster text, and a plain font in place of the pixel one
 - captions for the sounds that matter, on from the start
@@ -60,7 +60,7 @@ There is no release yet. Every push to this repository that passes its tests lea
 
 - **Windows**: unpack it and start `master-of-none.exe`. The builds are not signed, so Windows says first that it does not know this program. *More info* shows the button that starts it anyway.
 - **Linux**: unpack it, `chmod +x master-of-none.x86_64`, and start that.
-- **Browser**: it has to come from a web server, see [below](#putting-it-on-a-page). On phones it has only been tried in a desktop browser that pretends to be one.
+- **Browser**: it has to come from a web server, see [below](#putting-it-on-a-page).
 
 The game opens in a window that fits the desktop, small ones too, and the settings make it fill the screen. It needs OpenGL 3.3, which nearly every computer of the last ten years has.
 

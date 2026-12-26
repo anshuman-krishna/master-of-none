@@ -36,6 +36,7 @@ func _ready() -> void:
 	_test_settings()
 	_test_rebinding()
 	_test_window()
+	_test_what_is_printed_on_a_pad()
 	_test_event_registry()
 	_test_sounds()
 	_test_footpaths()
@@ -476,6 +477,12 @@ func _test_rebinding() -> void:
 	Settings.load_file()
 	_check("keys: and stays given away", e.is_action("open_map") and not e.is_action("interact"))
 	Settings.reset_bindings()
+
+func _test_what_is_printed_on_a_pad() -> void:
+	for pad: Array in [["Xbox Series X Controller", "a", "start"], ["DualSense Wireless Controller", "cross", "options"],
+			["Nintendo Switch Pro Controller", "b", "plus"], ["", "a", "start"]]:
+		Hud.take_pad(pad[0])
+		_check("pad: the prompts for '%s'" % pad[0], Hud.pad_name("interact") == pad[1] and Hud.pad_name("pause") == pad[2])
 
 func _test_event_registry() -> void:
 	GameState.reset()
