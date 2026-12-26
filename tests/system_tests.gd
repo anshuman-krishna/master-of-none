@@ -549,13 +549,19 @@ func _test_a_finger() -> void:
 	var used: Array[bool] = [false]
 	behind_it.used.connect(func() -> void: used[0] = true)
 	house.get_node("Spots").add_child(behind_it)
-	for nowhere: Vector2 in [behind_it.position, Vector2(30, 40), Vector2(478, 2)]:
+	for nowhere: Vector2 in [behind_it.position, Vector2(30, 40), Vector2(240, 2)]:
 		_tap(stage, nowhere)
 		await _until_he_stands()
 		var stood_at: Vector2 = house.jack.position
 		await _frames(30)
 		_check("finger: sent to %s, where he cannot go, he stops on the way" % nowhere, Pointer.way() == Vector2.ZERO and house.jack.position == stood_at)
 	_check("finger: and does nothing there", not used[0])
+
+	_tap(stage, Vector2(478, 2))
+	await _frames(6)
+	_check("finger: the corner with the two bars pauses", stage.menus.is_open() and get_tree().paused)
+	stage.menus.close_all()
+	_check("finger: and nothing stays paused after it", not get_tree().paused)
 
 	stage.telling.free()
 	stage.telling = null
