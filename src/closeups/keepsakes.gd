@@ -102,13 +102,9 @@ func _run_down() -> void:
 	await tween.finished
 
 func _unhandled_input(event: InputEvent) -> void:
-	var step: int = 0
-	if event.is_action_pressed("move_right") or event.is_action_pressed("move_down"):
-		step = 1
-	elif event.is_action_pressed("move_left") or event.is_action_pressed("move_up"):
-		step = -1
-	if step != 0 and unfolded == null and Act.newest() != null and Act.newest().how == Act.How.TAP:
-		picked = _along(step)
+	var step: Vector2i = Step.of(event)
+	if step != Vector2i.ZERO and unfolded == null and Act.newest() != null and Act.newest().how == Act.How.TAP:
+		picked = _along(step.x + step.y)
 		Sound.tick()
 		queue_redraw()
 		get_viewport().set_input_as_handled()

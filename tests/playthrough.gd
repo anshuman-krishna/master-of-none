@@ -6,6 +6,7 @@ extends Node
 ## godot --headless --fixed-fps 60 --path . res://tests/playthrough.tscn -- girl
 ##   girl     plays as the girl, otherwise as the boy
 ##   touch    plays with one finger, otherwise with the keys
+##   pad      plays with a pad and never touches anything else
 ##   resume   goes back to the title at some point in every scene and continues from the save
 ##   mash     presses everything at random for a while before every scene
 ##   skip     skips every scene that can be skipped
@@ -27,6 +28,7 @@ class Listener extends Logger:
 const SAVES: String = "user://test_playthrough_%s"
 const PATIENCE: float = 150.0
 const ByKeys: GDScript = preload("res://tests/by_keys.gd")
+const ByPad: GDScript = preload("res://tests/by_pad.gd")
 const ByTouch: GDScript = preload("res://tests/by_touch.gd")
 
 var _listener: Listener = Listener.new()
@@ -34,7 +36,7 @@ var _stage: Stage
 var _options: PackedStringArray = OS.get_cmdline_user_args()
 var _player: RefCounted
 ## the pixel letters have no umlaut and the sheet of letters neither, so that one needs a keyboard.
-var _names: Array[String] = ["ash", "bjorn" if _options.has("touch") else "Björn", "tea"]
+var _names: Array[String] = ["ash", "bjorn" if _options.has("touch") or _options.has("pad") else "Björn", "tea"]
 var _beats: Array[String] = []
 var _in_beat: float = 0.0
 var _total: float = 0.0
@@ -56,7 +58,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_stage = (load("res://src/stage/stage.tscn") as PackedScene).instantiate()
 	add_child(_stage)
-	_player = (ByTouch if _options.has("touch") else ByKeys).new()
+	_player = (ByTouch if _options.has("touch") else ByPad if _options.has("pad") else ByKeys).new()
 	_player.stage = _stage
 	_player.girl = _options.has("girl")
 	_player.skips = _options.has("skip")

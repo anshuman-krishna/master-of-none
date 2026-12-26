@@ -2,7 +2,7 @@
 # everything that has to hold before a change goes in. needs godot 4.7.2 and nothing else.
 #
 #   GODOT=/path/to/godot tests/run.sh              all of it, a few minutes
-#   GODOT=/path/to/godot tests/run.sh lint skip    only these: import lint systems boy girl mash skip touch curious
+#   GODOT=/path/to/godot tests/run.sh lint skip    only these: import lint systems boy girl mash skip touch pad curious
 set -u
 cd "$(dirname "$0")/.."
 godot=${GODOT:-godot}
@@ -61,7 +61,7 @@ playthrough() {
 	check "playthrough, $*" --fixed-fps 60 res://tests/playthrough.tscn -- "$@"
 }
 
-for part in ${*:-import lint systems boy girl mash skip touch curious}; do
+for part in ${*:-import lint systems boy girl mash skip touch pad curious}; do
 	case $part in
 		import) import ;;
 		lint) check lint -s res://tests/lint_dialogue.gd ;;
@@ -71,6 +71,7 @@ for part in ${*:-import lint systems boy girl mash skip touch curious}; do
 		mash) playthrough boy mash ;;
 		skip) playthrough girl skip ;;
 		touch) playthrough boy touch mash curious ;;
+		pad) playthrough girl pad ;;
 		curious) playthrough girl curious ;;
 		*) echo "there is no '$part' here"; exit 2 ;;
 	esac

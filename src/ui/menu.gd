@@ -83,16 +83,12 @@ func _turn(step: int) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not is_visible_in_tree() or rows.is_empty():
 		return
-	# the engine's own ui actions cannot be rebound, so a menu can always be used
 	var answer: Callable = Callable()
-	if event.is_action_pressed("move_down", true) or event.is_action_pressed("ui_down", true):
-		answer = _move.bind(1)
-	elif event.is_action_pressed("move_up", true) or event.is_action_pressed("ui_up", true):
-		answer = _move.bind(-1)
-	elif event.is_action_pressed("move_right", true) or event.is_action_pressed("ui_right", true):
-		answer = _turn.bind(1)
-	elif event.is_action_pressed("move_left", true) or event.is_action_pressed("ui_left", true):
-		answer = _turn.bind(-1)
+	var step: Vector2i = Step.of(event, true)
+	if step.y != 0:
+		answer = _move.bind(step.y)
+	elif step.x != 0:
+		answer = _turn.bind(step.x)
 	elif event.is_action_pressed("interact") or event.is_action_pressed("ui_accept"):
 		answer = _press
 	elif event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel"):

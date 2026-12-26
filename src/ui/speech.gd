@@ -144,8 +144,9 @@ func _pause(seconds: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if flows:
 		return
-	if not _options.is_empty() and (event.is_action_pressed("move_down") or event.is_action_pressed("move_up")):
-		_picked = wrapi(_picked + (1 if event.is_action_pressed("move_down") else -1), 0, _options.size())
+	var step: int = Step.of(event).y if not _options.is_empty() else 0
+	if step != 0:
+		_picked = wrapi(_picked + step, 0, _options.size())
 		queue_redraw()
 	elif event.is_action_pressed("interact") and Act.newest() == null:
 		_asked_on = true

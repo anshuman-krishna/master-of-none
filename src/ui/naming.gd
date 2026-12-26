@@ -71,20 +71,28 @@ func _unhandled_input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 func _move(event: InputEvent) -> void:
-	var total: int = LETTERS.length() + EXTRA.size()
-	var step: int = 0
-	if event.is_action_pressed("ui_right", true):
-		step = 1
-	elif event.is_action_pressed("ui_left", true):
-		step = -1
-	elif event.is_action_pressed("ui_down", true):
-		step = ACROSS if _picked < LETTERS.length() else 0
-	elif event.is_action_pressed("ui_up", true):
-		step = -ACROSS if _picked < LETTERS.length() else -1
-	if step != 0:
-		_by_hand = true
-		_picked = clampi(_picked + step, 0, total - 1)
-		Sound.tick()
+	var way: Vector2i = Step.of(event, true)
+	if way == Vector2i.ZERO:
+		return
+	_by_hand = true
+	_picked = _next(way)
+	Sound.tick()
+
+## the two long buttons lie under the letters, one under each half of them.
+func _next(way: Vector2i) -> int:
+	var last: int = LETTERS.length() + EXTRA.size() - 1
+	if way.x != 0:
+		return clampi(_picked + way.x, 0, last)
+	var from: Vector2 = _cell(_picked).get_center()
+	var nearest: int = _picked
+	var least: float = INF
+	for i: int in range(last + 1):
+		# a row further away is worse than any distance along the next one
+		var off: Vector2 = (_cell(i).get_center() - from) * Vector2(1.0, 8.0)
+		if signf(off.y) == way.y and off.length() < least:
+			least = off.length()
+			nearest = i
+	return nearest
 
 func _gui_input(event: InputEvent) -> void:
 	if not event is InputEventMouse:

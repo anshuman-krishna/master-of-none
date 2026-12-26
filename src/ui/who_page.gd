@@ -40,8 +40,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not is_visible_in_tree():
 		return
 	var answer: Callable = Callable()
-	if event.is_action_pressed("move_left") or event.is_action_pressed("move_right") \
-			or event.is_action_pressed("ui_left") or event.is_action_pressed("ui_right"):
+	if Step.of(event).x != 0:
 		answer = _pick.bind(1 - _picked)
 	elif event.is_action_pressed("interact") or event.is_action_pressed("ui_accept"):
 		answer = chosen.emit.bind(_picked)

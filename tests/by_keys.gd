@@ -115,7 +115,8 @@ func _steer(way: Vector2) -> void:
 			_release(pair[0])
 
 func _send(action: String, pressed: bool) -> void:
-	var event: InputEventAction = InputEventAction.new()
-	event.action = action
+	var event: InputEventKey = InputEventKey.new()
+	event.physical_keycode = Settings.first_key(action)
+	event.keycode = event.physical_keycode
 	event.pressed = pressed
 	Input.parse_input_event(event)

@@ -20,7 +20,7 @@ jobs:
       # the others still say something when one of them fails
       fail-fast: false
       matrix:
-        part: [lint systems, boy, girl, mash, skip, touch, curious]
+        part: [lint systems, boy, girl, mash, skip, touch, pad, curious]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:

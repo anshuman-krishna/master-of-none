@@ -68,13 +68,13 @@ func _pause(seconds: float) -> Signal:
 	return get_tree().create_timer(seconds, false).timeout
 
 func _unhandled_input(event: InputEvent) -> void:
-	for action: String in ["move_left", "move_right", "move_up", "move_down"]:
-		if event.is_action_pressed(action) and not _busy:
-			keeping = action in ["move_right", "move_down"]
-			if not _left.is_empty():
-				_hand_to = _over(_left.front())
-			Sound.tick()
-			get_viewport().set_input_as_handled()
+	var step: Vector2i = Step.of(event)
+	if step != Vector2i.ZERO and not _busy:
+		keeping = step.x + step.y > 0
+		if not _left.is_empty():
+			_hand_to = _over(_left.front())
+		Sound.tick()
+		get_viewport().set_input_as_handled()
 
 func _process(delta: float) -> void:
 	if _dip(_time) <= 0.0 and _dip(_time + delta) > 0.0:
