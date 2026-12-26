@@ -36,8 +36,8 @@ func mash(delta: float) -> void:
 func _choose(menu: Menu, row: int) -> void:
 	_tap(menu.get_global_transform() * Vector2(menu.size.x * 0.5, (row - menu._top + 0.5) * menu.row_height()))
 
-func _choose_who(page: WhoPage) -> void:
-	_tap(page._figures[1 if girl else 0].position + Vector2(0, -30))
+func _choose_who(_page: WhoPage) -> void:
+	_tap(WhoPage.HALVES[1 if girl else 0].get_center())
 
 func _open_map() -> void:
 	_tap(PAUSE)

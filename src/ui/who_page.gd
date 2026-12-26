@@ -1,30 +1,40 @@
 class_name WhoPage
 extends Control
-## the boy or the girl. both are called jack.
+## the boy or the girl, at the window of the room where it begins. both are called jack.
 
 signal chosen(pronoun: GameState.Pronoun)
 signal backed_out
 
+const WALL: Texture2D = preload("res://assets/sprites/closeups/outside.png")
+const FRAME: Texture2D = preload("res://assets/sprites/closeups/outside_frame.png")
+const CURTAIN: Texture2D = preload("res://assets/sprites/closeups/outside_curtain.png")
+const CHILDREN: Array[Texture2D] = [
+	preload("res://assets/sprites/closeups/outside_boy.png"), preload("res://assets/sprites/closeups/outside_girl.png"),
+]
+const HALVES: Array[Rect2] = [Rect2(142, 42, 94, 120), Rect2(244, 42, 94, 120)]
+const BETWEEN_BLINKS: float = 3.4
+
+enum Look { OPEN, SHUT, SHADOW }
+
 var _picked: int = 0
-var _figures: Array[Actor] = []
+var _curtain: float = HALVES[1].position.x
+var _sliding: Tween
+var _awake: float = 0.0
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for i: int in range(2):
-		var figure: Actor = Actor.new()
-		figure.sprite_frames = load(Jack.SHEET % ["09", ["boy", "girl"][i]])
-		figure.position = Vector2(200 + i * 80, 170)
-		figure.scale = Vector2(2, 2)
-		add_child(figure)
-		_figures.append(figure)
-	_pick(0)
+
+func _process(delta: float) -> void:
+	_awake = fmod(_awake + delta, BETWEEN_BLINKS)
+	queue_redraw()
 
 func _pick(which: int) -> void:
 	_picked = which
-	for i: int in range(2):
-		_figures[i].modulate = Color.WHITE if i == which else Color(0.3, 0.33, 0.42)
-		_figures[i].pose = "walk" if i == which and not Settings.on("reduced_motion") else "idle"
-	queue_redraw()
+	if _sliding != null:
+		_sliding.kill()
+	_sliding = create_tween()
+	_sliding.tween_property(self, "_curtain", HALVES[1 - which].position.x, 0.0 if Settings.on("reduced_motion") else 0.4) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not is_visible_in_tree():
@@ -53,11 +63,26 @@ func _gui_input(event: InputEvent) -> void:
 	accept_event()
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), Palette.NIGHT)
-	draw_rect(Rect2(168 + _picked * 80, 166, 64, 8), Palette.SLATE_DARK)
-	_write("who is it?", 40, Palette.FROST)
-	_write(["a boy", "a girl"][_picked], 184, Palette.HEARTH)  # about: the choice itself
-	_write("either way, everybody says jack.", 226, Palette.CONCRETE)
+	draw_texture(WALL, Vector2.ZERO)
+	for which: int in range(2):
+		_stand(which, Look.SHUT if _awake > BETWEEN_BLINKS - 0.14 else Look.OPEN)
+	draw_texture(CURTAIN, Vector2(roundf(_curtain), HALVES[0].position.y))
+	if is_equal_approx(_curtain, HALVES[1 - _picked].position.x):
+		_stand(1 - _picked, Look.SHADOW)
+	draw_texture(FRAME, Vector2.ZERO)
+	_write("who is it?", 10, Palette.FROST)
+	var half: float = _write(["a boy", "a girl"][_picked], 188, Palette.HEARTH) * 0.5  # about: the choice itself
+	for side: int in [-1, 1]:
+		var tip: Vector2 = Vector2(240 + side * (half + 14), 188 + Lettering.line_height(Lettering.Face.SPOKEN) * 0.5 - 1)
+		draw_colored_polygon([tip, tip + Vector2(-side * 4, -3), tip + Vector2(-side * 4, 3)], Palette.HEARTH)
+	_write("either way, everybody says jack.", 232, Palette.PALE_STEEL)
 
-func _write(text: String, y: float, color: Color) -> void:
-	Lettering.draw(self, Vector2(floorf(240 - Lettering.measure(text, Lettering.Face.SPOKEN) * 0.5), y), text, Lettering.Face.SPOKEN, color)
+func _stand(which: int, look: Look) -> void:
+	var picture: Texture2D = CHILDREN[which]
+	var one: Vector2 = Vector2(picture.get_width() / float(Look.size()), picture.get_height())
+	draw_texture_rect_region(picture, Rect2(HALVES[which].end - one, one), Rect2(Vector2(one.x * look, 0), one))
+
+func _write(text: String, y: float, color: Color) -> float:
+	var wide: float = Lettering.measure(text, Lettering.Face.SPOKEN)
+	Lettering.draw(self, Vector2(floorf(240 - wide * 0.5), y), text, Lettering.Face.SPOKEN, color)
+	return wide

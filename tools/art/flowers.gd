@@ -100,20 +100,21 @@ static func sprouts() -> Canvas:
 				c.disc(x + 0.5 + side * 5, 30 - tall + 7, 3, 1.0, C.NEW_GROWTH)
 	return c
 
-static func against_the_light(c: Canvas, x: int, base: int, which: int) -> void:
+static func against_the_light(c: Canvas, x: int, base: int, which: int, size: float = 1.0) -> void:
 	var rng: RandomNumberGenerator = Brush.dice(86 + which)
-	c.box(x - 17, base - 34, 34, 34, C.INK, C.BARK, C.EMBER, C.INK)
-	for y: int in [base - 28, base - 8]:
-		c.rect(x - 16, y, 32, 1, C.INK)
+	var half: int = int(17 * size)
+	c.box(x - half, base - half * 2, half * 2, half * 2, C.INK, C.BARK, C.EMBER, C.INK)
+	for y: int in [base - int(28 * size), base - int(8 * size)]:
+		c.rect(x - half + 1, y, half * 2 - 2, 1, C.INK)
 	for i: int in range(6):
-		var foot: int = x + (i - 3) * 3
-		var top: Vector2 = Vector2(x + (i - 2.5) * 11.0 + rng.randf_range(-3, 3), base - 62 - rng.randf_range(0, 26))
-		c.line(foot, base - 34, int(top.x), int(top.y), C.INK)
-		c.line(foot + 1, base - 34, int(top.x) + 1, int(top.y), C.INK)
+		var foot: int = x + int((i - 3) * 3 * size)
+		var top: Vector2 = Vector2(x + (i - 2.5) * 11.0 * size + rng.randf_range(-3, 3) * size, base - (62 + rng.randf_range(0, 26)) * size)
+		c.line(foot, base - half * 2, int(top.x), int(top.y), C.INK)
+		c.line(foot + 1, base - half * 2, int(top.x) + 1, int(top.y), C.INK)
 		for leaf: int in range(3):
-			var along: Vector2 = Vector2(foot, base - 34).lerp(top, 0.3 + leaf * 0.2)
-			c.disc(along.x + rng.randf_range(-5, 5), along.y, 4, 1.8, C.INK)
-		c.disc(top.x, top.y, 7.5, 5.6, C.INK)
-		c.disc(top.x, top.y - 1, 6.0, 4.0, C.EMBER_DARK)
-		for petal: int in range(5):
+			var along: Vector2 = Vector2(foot, base - half * 2).lerp(top, 0.3 + leaf * 0.2)
+			c.disc(along.x + rng.randf_range(-5, 5) * size, along.y, 4 * size, 1.8 * size, C.INK)
+		c.disc(top.x, top.y, 7.5 * size, 5.6 * size, C.INK)
+		c.disc(top.x, top.y - 1, 6.0 * size, 4.0 * size, C.EMBER_DARK)
+		for petal: int in range(int(5 * size)):
 			c.put(int(top.x) - 4 + petal * 2, int(top.y) - 4 + (petal % 2), C.RUST)

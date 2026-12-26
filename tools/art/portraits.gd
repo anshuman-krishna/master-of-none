@@ -21,16 +21,20 @@ static func jack(age: int, girl: bool) -> Canvas:
 	var b: People.Build = People.jack(age, girl)
 	var c: Canvas = _wall(C.SLATE_DARK, C.SLATE)
 	var body: Canvas = People.draw(b, People.idle(b, 0.0), 0.24, Callable(), ZOOM, TILT)
-	var face: Vector2i = Vector2i(body.w / 2 + 3, body.h - 2 - int(b.head_y * ZOOM))
-	# from close by he has a nose, and a mouth he keeps shut
-	body.rect(face.x + 1, face.y + 4, 2, 3, b.skin[1])
-	body.rect(face.x + 1, face.y + 7, 3, 1, b.skin[0])
-	body.rect(face.x - 3, face.y + 11, 7, 1, b.skin[0])
-	body.rect(face.x - 2, face.y + 12, 5, 1, b.skin[1])
-	for side: int in [-1, 1]:
-		body.rect(face.x - 1 + side * 7 - 1, face.y - 6, 5, 1, b.hair_ramp[1])
+	var face: Vector2i = features(body, b, 3)
 	c.blit(body, SIZE / 2 - body.w / 2, SIZE / 2 - face.y + 1)
 	return c
+
+## from close by he has a nose, and a mouth he keeps shut. turned is how far the face is off the middle.
+static func features(body: Canvas, b: People.Build, turned: int, zoom: float = ZOOM) -> Vector2i:
+	var face: Vector2i = Vector2i(body.w / 2 + turned, body.h - 2 - int(b.head_y * zoom))
+	var by: float = zoom / ZOOM
+	for part: Array in [
+		[1, 4, 2, 3, b.skin[1]], [1, 7, 3, 1, b.skin[0]], [-3, 11, 7, 1, b.skin[0]], [-2, 12, 5, 1, b.skin[1]],
+		[-9, -6, 5, 1, b.hair_ramp[1]], [5, -6, 5, 1, b.hair_ramp[1]],
+	]:
+		body.rect(face.x + roundi(part[0] * by), face.y + roundi(part[1] * by), roundi(part[2] * by), roundi(part[3] * by), part[4])
+	return face
 
 ## top is where the picture is cut, counted down the figure.
 static func parent(b: People.Build, turned: float, top: int) -> Canvas:
