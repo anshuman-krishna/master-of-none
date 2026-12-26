@@ -8,7 +8,7 @@ func play() -> void:
 	var page: BoardPage = BoardPage.new()
 	await turn_to(page, ["snow_wind"])
 	await Act.steer(self, "slide it across", ["move_left", "move_right"], func(act: Act) -> void:
-		var side: float = Pointer.way().x
+		var side: float = Steering.way().x
 		page.at = clampf(page.at + side * 0.32 * get_process_delta_time(), 0.0, 1.0)
 		act.here = page.board()
 		if absf(side) > 0.2:

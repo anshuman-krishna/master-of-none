@@ -23,7 +23,7 @@ func _process(delta: float) -> void:
 func _play(entry: Dictionary) -> void:
 	GameState.beat = entry["id"]
 	SaveManager.save_game()
-	beat = (entry["script"] as GDScript).new()
+	beat = Chapter.script_of(entry["id"]).new()
 	beat.stage = stage
 	beat.age = entry["age"]
 	add_child(beat)

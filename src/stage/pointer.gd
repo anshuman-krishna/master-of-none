@@ -11,8 +11,6 @@ const SLACK: float = 5.0
 const LOOK_AGAIN: float = 0.2
 const STUCK_AFTER: float = 0.4
 
-static var _lean: Vector2 = Vector2.ZERO
-
 var stage: Stage
 
 var _at: Vector2 = Vector2.ZERO
@@ -24,17 +22,12 @@ var _until_look: float = 0.0
 var _stood_for: float = 0.0
 var _was_at: Vector2 = Vector2.INF
 
-## which way the player wants, whatever is in their hands. a finger has its own say here instead of
-## pressing the four keys, so there is no key left to let go when they change to the keyboard.
-static func way() -> Vector2:
-	return _lean if _lean != Vector2.ZERO else Input.get_vector("move_left", "move_right", "move_up", "move_down")
-
 func _notification(what: int) -> void:
 	# nobody says that the finger came up somewhere else
 	if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT or what == NOTIFICATION_EXIT_TREE:
 		_let_go()
 		_stay()
-		_lean = Vector2.ZERO
+		Steering.by_finger = Vector2.ZERO
 
 func _unhandled_input(event: InputEvent) -> void:
 	if stage.telling == null or get_tree().paused:
@@ -53,7 +46,7 @@ func _input(event: InputEvent) -> void:
 		_let_go()
 
 func _physics_process(delta: float) -> void:
-	_lean = Vector2.ZERO
+	Steering.by_finger = Vector2.ZERO
 	if stage.telling == null or get_tree().paused or not Hud.is_pointing():
 		_stay()
 		return
@@ -62,12 +55,12 @@ func _physics_process(delta: float) -> void:
 		_stay()
 		act.finger = _at if _down else Vector2.INF
 		if _down:
-			_lean = (_at - act.here).limit_length(SLACK * 2.0) / SLACK
-			_lean = _lean.normalized() * maxf(0.0, _lean.length() - 1.0)
+			var off: Vector2 = (_at - act.here).limit_length(SLACK * 2.0) / SLACK
+			Steering.by_finger = off.normalized() * maxf(0.0, off.length() - 1.0)
 	elif act != null and act.how == Act.How.STILL:
-		_lean = Vector2.UP if _down else Vector2.ZERO
+		Steering.by_finger = Vector2.UP if _down else Vector2.ZERO
 	elif stage.on_foot():
-		_lean = _lead(delta)
+		Steering.by_finger = _lead(delta)
 	else:
 		_stay()
 

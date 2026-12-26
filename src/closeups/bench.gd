@@ -29,7 +29,7 @@ func scrape(clip: int) -> void:
 	_has_coin = true
 	await Act.steer(self, "scrape", ["move_left", "move_right"], func(act: Act) -> void:
 		act.here = CLIPS[clip]
-		var side: float = Pointer.way().x
+		var side: float = Steering.way().x
 		if absf(side) > 0.3:
 			if signf(side) != _last_side:
 				_last_side = signf(side)

@@ -109,7 +109,7 @@ func _process(delta: float) -> void:
 		_captions[text] -= delta
 		if _captions[text] <= 0.0:
 			_captions.erase(text)
-	_idle = 0.0 if Input.is_anything_pressed() or Pointer.way() != Vector2.ZERO else _idle + delta
+	_idle = 0.0 if Input.is_anything_pressed() or Steering.way() != Vector2.ZERO else _idle + delta
 	if stage.on_foot() and stage.room.jack.is_moving():
 		_has_walked = true
 	queue_redraw()

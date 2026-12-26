@@ -170,7 +170,7 @@ func _test_words_after_a_skipped_scene() -> void:
 	for pronoun: int in [GameState.Pronoun.BOY, GameState.Pronoun.GIRL]:
 		GameState.set_pronoun(pronoun)
 		for entry: Dictionary in Chapter.BEATS:
-			var beat: Beat = (entry["script"] as GDScript).new()
+			var beat: Beat = Chapter.script_of(entry["id"]).new()
 			if beat.hard:
 				var cover: Cover = Cover.new()
 				add_child(cover)
@@ -520,19 +520,19 @@ func _test_a_finger() -> void:
 	_check("hud: somebody who stands around is", stage.hud._is_lost())
 	_tap(stage, house.place("kitchen"))
 	await _frames(12)
-	_check("finger: he sets out", Pointer.way() != Vector2.ZERO)
+	_check("finger: he sets out", Steering.way() != Vector2.ZERO)
 	_check("finger: without a key being pressed for it", not Input.is_anything_pressed())
 	var left: InputEventKey = InputEventKey.new()
 	left.physical_keycode = Settings.first_key("move_left")
 	left.pressed = true
 	Input.parse_input_event(left)
 	await _frames(3)
-	_check("finger: a key takes over from it", Pointer.way() == Vector2.LEFT)
+	_check("finger: a key takes over from it", Steering.way() == Vector2.LEFT)
 	left = left.duplicate()
 	left.pressed = false
 	Input.parse_input_event(left)
 	await _frames(3)
-	_check("finger: and has the last word", Pointer.way() == Vector2.ZERO)
+	_check("finger: and has the last word", Steering.way() == Vector2.ZERO)
 	_tap(stage, house.place("kitchen"))
 	await _until_he_stands()
 	_check("finger: he gets there", house.jack.position.distance_to(house.place("kitchen")) < 4.0)
@@ -555,7 +555,7 @@ func _test_a_finger() -> void:
 	_check("finger: a window that loses the focus pauses", stage.menus.is_open())
 	stage.menus.close_all()
 	await _frames(12)
-	_check("finger: and forgets the finger", Pointer.way() == Vector2.ZERO)
+	_check("finger: and forgets the finger", Steering.way() == Vector2.ZERO)
 	_finger(stage, house.place("by_the_crate"), false)
 
 	var act: Act = Act.new(Act.How.HOLD, "hold", 0.6)
@@ -585,7 +585,7 @@ func _test_a_finger() -> void:
 		await _until_he_stands()
 		var stood_at: Vector2 = house.jack.position
 		await _frames(30)
-		_check("finger: sent to %s, where he cannot go, he stops on the way" % nowhere, Pointer.way() == Vector2.ZERO and house.jack.position == stood_at)
+		_check("finger: sent to %s, where he cannot go, he stops on the way" % nowhere, Steering.way() == Vector2.ZERO and house.jack.position == stood_at)
 	_check("finger: and does nothing there", not used[0])
 
 	_tap(stage, Vector2(478, 2))
@@ -617,7 +617,7 @@ func _frames(count: int) -> void:
 func _until_he_stands() -> void:
 	await _frames(3)
 	for i: int in range(300):
-		if Pointer.way() == Vector2.ZERO:
+		if Steering.way() == Vector2.ZERO:
 			return
 		await get_tree().physics_frame
 

@@ -126,4 +126,4 @@ func _held() -> bool:
 	return _fresh
 
 func _fidgeting() -> bool:
-	return Pointer.way().length() > 0.2
+	return Steering.way().length() > 0.2

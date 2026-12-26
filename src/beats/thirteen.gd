@@ -13,7 +13,7 @@ func play() -> void:
 	var drawn: Array[float] = [0.0]
 	await Act.steer(self, "draw the road", ["move_left", "move_right", "move_up", "move_down"], func(act: Act) -> void:
 		var from: Vector2 = line[-1] * MapPage.SHEET.size
-		var to: Vector2 = from + Pointer.way() * PEN_SPEED * get_process_delta_time()
+		var to: Vector2 = from + Steering.way() * PEN_SPEED * get_process_delta_time()
 		if act.finger != Vector2.INF:
 			to = from.move_toward(MapPage.on_sheet(act.finger) * MapPage.SHEET.size, FINGER_SPEED * get_process_delta_time())
 		to = to.clamp(Vector2.ZERO, MapPage.SHEET.size)
