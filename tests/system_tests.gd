@@ -719,7 +719,18 @@ func _test_volumes_are_heard() -> void:
 
 func _expect_sound(what: String, some: bool) -> void:
 	var loud: float = await _loudest()
-	_check("volume: %s (%.1f db)" % [what, loud], loud > -50.0 if some else loud < -100.0)
+	var right: bool = loud > -50.0 if some else loud < -100.0
+	_check("volume: %s (%.1f db%s)" % [what, loud, "" if right else ", " + _still_on()], right)
+
+## what the mixer has right now, for a silence that is none.
+func _still_on() -> String:
+	var found: Array[String] = ["now %.1f" % AudioServer.get_bus_peak_volume_left_db(AudioServer.get_bus_index("Master"), 0)]
+	if get_tree().paused:
+		found.append("paused")
+	for player: AudioStreamPlayer in get_tree().root.find_children("*", "AudioStreamPlayer", true, false):
+		if player.playing:
+			found.append("%s on %s, %.0f db, at %.1f s" % [player.stream.resource_path.get_file(), player.bus, player.volume_db, player.get_playback_position()])
+	return ", ".join(found)
 
 ## equally loud in every buffer. rain is not, and a busy machine misses some of them.
 func _steady_tone() -> AudioStreamPlayer:
