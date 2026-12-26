@@ -8,6 +8,8 @@ enum Face { SPOKEN, PRINTED }
 const FONTS: String = "res://assets/fonts/fonts.json"
 const NAMES: Dictionary = {Face.SPOKEN: "dialogue", Face.PRINTED: "institutional"}
 const PLAIN_SIZE: int = 9
+const CELL: Vector2i = Vector2i(8, 9)
+const SPACE: int = 3
 
 static var _faces: Dictionary = {}
 static var _plain: FontVariation
@@ -70,9 +72,9 @@ static func _as_drawn(character: String, face: Face) -> String:
 	return character.to_lower() if _face(face)["lowercase"] else character
 
 static func _advance(character: String, face: Face, by: int) -> float:
-	var data: Dictionary = _face(face)
-	if data["glyphs"].has(_as_drawn(character, face)):
-		return data["advance"] * by
+	var glyph: Variant = _face(face)["glyphs"].get(_as_drawn(character, face))
+	if glyph != null:
+		return (_face(face)["advance"] if face == Face.PRINTED else glyph.size.x + 1.0) * by
 	# a name can hold any letter there is. the ones the pixel font lacks come from the plain one.
 	return ceilf(ThemeDB.fallback_font.get_string_size(character, HORIZONTAL_ALIGNMENT_LEFT, -1, 8 * by).x) + by
 
@@ -88,22 +90,26 @@ static func _face(face: Face) -> Dictionary:
 	if _faces.is_empty():
 		var stored: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FONTS))
 		for id: Face in NAMES:
-			_faces[id] = _cut(stored[NAMES[id]])
+			_faces[id] = _cut(stored[NAMES[id]], id == Face.SPOKEN)
 	return _faces[face]
 
-## the font file is rows of "#" and ".". this puts every letter side by side in one texture.
-static func _cut(stored: Dictionary) -> Dictionary:
-	var cell: Vector2i = Vector2i(8, 9)
+## the font file is rows of "#" and ".". this puts every letter side by side in one texture. a fitted
+## face gives an i no more room than an i needs, print keeps to its grid.
+static func _cut(stored: Dictionary, fitted: bool) -> Dictionary:
 	var letters: Array = stored["glyphs"].keys()
-	var sheet: Image = Image.create_empty(cell.x * letters.size(), cell.y, false, Image.FORMAT_LA8)
+	var sheet: Image = Image.create_empty(CELL.x * letters.size(), CELL.y, false, Image.FORMAT_LA8)
 	var glyphs: Dictionary = {}
 	for i: int in range(letters.size()):
 		var rows: Array = stored["glyphs"][letters[i]]
 		for y: int in range(rows.size()):
 			for x: int in range(rows[y].length()):
 				if rows[y][x] == "#":
-					sheet.set_pixel(i * cell.x + x, y, Color.WHITE)
-		glyphs[letters[i]] = Rect2(Vector2(i * cell.x, 0), cell)
+					sheet.set_pixel(i * CELL.x + x, y, Color.WHITE)
+		var cell: Rect2i = Rect2i(Vector2i(i * CELL.x, 0), CELL)
+		var ink: Rect2i = sheet.get_region(cell).get_used_rect()
+		if fitted:
+			cell = Rect2i(cell.position.x + ink.position.x, 0, ink.size.x if ink.has_area() else SPACE, CELL.y)
+		glyphs[letters[i]] = Rect2(cell)
 	return {
 		"sheet": ImageTexture.create_from_image(sheet),
 		"glyphs": glyphs,

@@ -41,6 +41,7 @@ func _ready() -> void:
 	_test_menus_by_hand()
 	await _test_a_finger()
 	_test_speech_is_under_the_mouse()
+	_test_letters()
 	await _test_what_is_unfolded_stays()
 	await _test_volumes_are_heard()
 
@@ -646,6 +647,11 @@ func _test_speech_is_under_the_mouse() -> void:
 	add_child(box)
 	_check("speech: a click anywhere reaches it", box.get_rect() == Rect2(0, 0, 480, 270))
 	box.free()
+
+func _test_letters() -> void:
+	var wide: Callable = func(letter: String, face: Lettering.Face) -> float: return Lettering.measure(letter, face, 1)
+	_check("letters: an i takes less room than an m", wide.call("i", Lettering.Face.SPOKEN) < wide.call("m", Lettering.Face.SPOKEN))
+	_check("letters: on a form every letter takes the same", wide.call("i", Lettering.Face.PRINTED) == wide.call("m", Lettering.Face.PRINTED))
 
 ## a picture that is only loaded while it is being drawn is gone before it reaches the screen, and a white
 ## sheet comes up in its place.
