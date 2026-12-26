@@ -1,7 +1,7 @@
 extends Beat
 ## he drives it across the kitchen for the better part of an hour, in the same room as both of them.
 
-const FAR_ENOUGH: float = 2300.0
+const FAR_ENOUGH: float = 1700.0
 
 func play() -> void:
 	var house: House = enter("house", "in_the_frame") as House
