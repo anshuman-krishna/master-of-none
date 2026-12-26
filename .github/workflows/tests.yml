@@ -3,6 +3,7 @@ name: tests
 on:
   push:
     branches: [main, next]
+    tags: ["v*"]
   pull_request:
   workflow_dispatch:
 
@@ -29,3 +30,82 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup
       - run: bash tests/run.sh import ${{ matrix.part }}
+
+  # what people get. the three lie at the bottom of the run's page as zips, nothing is published.
+  builds:
+    name: windows, linux, browser
+    needs: chapter
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: templates
+        with:
+          path: ~/.local/share/godot/export_templates/4.7.2.stable
+          key: godot-4.7.2-stable-templates
+      # 1.2 gb for the three files in it that are needed here
+      - name: fetch the export templates
+        if: steps.templates.outputs.cache-hit != 'true'
+        env:
+          # from SHA512-SUMS.txt of that release
+          SHA512: ca4d71c4d7b81dfc15d1a98baa07534aa95b03fdda78a0075b06672e1648d2e5f40980c9adc28d23e1b92e732ee7bf3461997aa804af74ec2fcd7a93ccb84079
+        run: |
+          curl --fail --silent --show-error --location --retry 3 --output "$RUNNER_TEMP/templates.tpz" \
+            https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_export_templates.tpz
+          echo "$SHA512  $RUNNER_TEMP/templates.tpz" | sha512sum --check --strict
+          mkdir -p ~/.local/share/godot/export_templates/4.7.2.stable
+          cd ~/.local/share/godot/export_templates/4.7.2.stable
+          unzip -q -j "$RUNNER_TEMP/templates.tpz" templates/version.txt templates/windows_release_x86_64.exe \
+            templates/linux_release.x86_64 templates/web_nothreads_release.zip
+      # also when they came from the cache
+      - name: check the export templates
+        run: |
+          cd ~/.local/share/godot/export_templates/4.7.2.stable
+          sha512sum --check --strict <<'SUMS'
+          5b3d39315848983e45400a64662dad4a782636015cf6f659956194e3f196d72e7117a5ad9c94528361f6e1f229ed20c09a1dc740506eb1bcba2fba6bbb727981  windows_release_x86_64.exe
+          08be8a6ab54c9dbadad046ab526f22e351bed43a92b3ad19436f53a9dd44267a8a96338252ebc28f31047dd23d3e27a89a9dd0a7aefede0b3a61fb2ac66fb08c  linux_release.x86_64
+          33a52b6d9b1ce32d3683caaa3ea4b997a3f84c76a92a2e4a98a115b46da55d887854c9ef49bbf3b45b9629938110837978132c3a8cda26d278eb020bd6a9b8ea  web_nothreads_release.zip
+          SUMS
+
+      - run: bash tools/build.sh
+
+      # on a screen that is not there. it films itself, and what it shows after five seconds is kept
+      - name: start the one for linux
+        shell: bash
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -qq --no-install-recommends xvfb libgl1 libglx-mesa0 libgl1-mesa-dri \
+            libxcursor1 libxinerama1 libxrandr2 libxi6 libxkbcommon0 libfontconfig1 > "$RUNNER_TEMP/apt.log"
+          mkdir "$RUNNER_TEMP/film"
+          xvfb-run --auto-servernum --server-args "-screen 0 1280x720x24" timeout 300 \
+            builds/linux/master-of-none.x86_64 --audio-driver Dummy --write-movie "$RUNNER_TEMP/film/title.png" --quit-after 300 \
+            2>&1 | tee "$RUNNER_TEMP/started.log"
+          if grep -qE 'SCRIPT ERROR|ERROR: .*res://' "$RUNNER_TEMP/started.log"; then exit 1; fi
+          cp "$(find "$RUNNER_TEMP/film" -name '*.png' | sort | tail -1)" "$RUNNER_TEMP/linux-title.png"
+          # a picture with nothing on it takes a tenth of this
+          test "$(stat --format %s "$RUNNER_TEMP/linux-title.png")" -gt 20000
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: linux-title
+          path: ${{ runner.temp }}/linux-title.png
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: master-of-none-windows
+          path: builds/windows
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: master-of-none-linux
+          path: builds/linux
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: master-of-none-browser
+          path: builds/web
+          if-no-files-found: error

@@ -44,7 +44,7 @@ It is short. The player from the tests, who reads nothing and never stops to loo
 | look at the map, once there is one | M | back | in the pause menu |
 | pause | escape | start | the two bars at the top right |
 
-The keys and buttons can be changed in the settings. The rest of what is in there:
+Any one of the three is enough for the whole chapter, the names that have to be typed included. The keys and buttons can be changed in the settings. The rest of what is in there:
 
 - larger text, faster text, and a plain font in place of the pixel one
 - captions for the sounds that matter, on from the start
@@ -52,13 +52,23 @@ The keys and buttons can be changed in the settings. The rest of what is in ther
 - volume for everything, for music and for sounds
 - whether to ask before the hard scenes
 
-There are three saves. The game writes one before every scene, so leaving costs a scene at most. They are plain JSON, and one that was changed by hand still loads as long as it makes sense.
+There are three saves. The game writes one before every scene, so leaving costs a scene at most. They are plain JSON, and one that was changed by hand still loads as long as it makes sense. They lie in `%APPDATA%\Godot\app_userdata\Master of None` on Windows, in `~/.local/share/godot/app_userdata/Master of None` on Linux, and with the data of the page in a browser.
+
+### Getting it
+
+There is no release yet. Every push to this repository that passes its tests leaves a build for Windows, one for Linux and one for the browser at the bottom of its page under [Actions](../../actions/workflows/tests.yml). GitHub gives them to anybody who is signed in, for ninety days.
+
+- **Windows**: unpack it and start `master-of-none.exe`. The builds are not signed, so Windows says first that it does not know this program. *More info* shows the button that starts it anyway.
+- **Linux**: unpack it, `chmod +x master-of-none.x86_64`, and start that.
+- **Browser**: it has to come from a web server, see [below](#putting-it-on-a-page). On phones it has only been tried in a desktop browser that pretends to be one.
+
+The game opens in a window that fits the desktop, small ones too, and the settings make it fill the screen. It needs OpenGL 3.3, which nearly every computer of the last ten years has.
+
+Or it runs from source, with the [steps](#setup) at the end of this page.
 
 ### Scope
 
 Chapters 0, 1 and 2 are being built as a complete, standalone game with a real beginning and end. Chapters 3 through 5 are outlined and are not being built, stubbed, or scaffolded until the first three chapters ship.
-
-There is no download yet. For now it runs from source, with the steps at the bottom of this page.
 
 ---
 
@@ -115,28 +125,23 @@ Without a name at the end they make everything.
 GODOT=/path/to/godot tests/run.sh
 ```
 
-The same script runs on every push: a linter for every line a player can read, checks for saves, settings, sounds and text, and six playthroughs of the whole chapter, from the title screen to the end.
+The same script runs on every push: a linter for every line a player can read, checks for saves, settings, sounds and text, and seven playthroughs of the whole chapter, from the title screen to the end.
 
-Whoever plays in those knows nothing about any scene. It reads the prompts on the screen, walks to where they are and presses what they ask for, so a scene that forgets to say what it wants fails. One run plays as the boy. One plays as the girl, and in every scene goes back to the title and continues from the save. One presses everything at random for a while before each scene. One skips whatever can be skipped. One has a finger and no keys, and puts it down anywhere at random first. One is curious, looks into the far end of every room, and also does whatever nobody has to do.
+Whoever plays in those knows nothing about any scene. It reads the prompts on the screen, walks to where they are and presses what they ask for, so a scene that forgets to say what it wants fails. One run plays as the boy. One plays as the girl, and in every scene goes back to the title and continues from the save. One presses everything at random for a while before each scene. One skips whatever can be skipped. One has a finger and no keys, and puts it down anywhere at random first. One has only a controller, with a stick that never keeps quite still. One is curious, looks into the far end of every room, and also does whatever nobody has to do.
 
-### Exporting
+### Building it
 
-There are presets for Windows, Linux and the browser. With the export templates of 4.7.2 installed:
+With the export templates of 4.7.2 installed:
 
 ```
-mkdir -p builds/windows builds/linux builds/web
-godot --headless --path . --export-release windows
-godot --headless --path . --export-release linux
-godot --headless --path . --export-release web
+GODOT=/path/to/godot tools/build.sh
 ```
 
-The builds for Windows and the browser have been started and played to the end, by the player from the tests. The one for Linux has only been made, not started. Touch has been tried up to the first room in a desktop browser that pretends to be a phone, and not yet on a real one.
+This makes the versions for Windows, Linux and the browser in `builds/`. The same happens on GitHub once all tests have passed. The version for Linux is started there as well, and the run fails when its title does not come up.
 
 ### Putting it on a page
 
-The workflow *browser version* makes the web build on GitHub. It is started by hand under Actions, or by a tag that begins with `v`, runs all the tests first, and leaves the result at the bottom of the run's page as a zip. It publishes nothing.
-
-Unpacked, that is a folder of plain files which any web server can hand out as they are, without special headers. Opening `index.html` from the disk does not work, `python -m http.server` in that folder does. For GitHub Pages, put the files on a branch of their own, for example `gh-pages`, and pick that branch in the settings of the repository, under Pages, as the one to deploy from.
+The browser version is a folder of plain files which any web server can hand out as they are, without special headers. Opening `index.html` from the disk does not work, `python -m http.server` in that folder does. For GitHub Pages, put the files on a branch of their own, for example `gh-pages`, and pick that branch in the settings of the repository, under Pages, as the one to deploy from.
 
 ### Setup
 
