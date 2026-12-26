@@ -35,6 +35,7 @@ func _ready() -> void:
 	_test_calendar_system()
 	_test_settings()
 	_test_rebinding()
+	_test_window()
 	_test_event_registry()
 	_test_sounds()
 	_test_footpaths()
@@ -435,6 +436,16 @@ func _test_settings() -> void:
 	Settings.load_file()
 
 func _test_rebinding() -> void:
+func _test_window() -> void:
+	_check("window: three times the picture on a desktop of 1080 lines", Settings.size_for(Vector2(1920, 1032)) == Vector2i(1440, 810))
+	_check("window: twice on a small laptop", Settings.size_for(Vector2(1366, 720)) == Vector2i(960, 540))
+	var hangs_over: Array[Vector2] = []
+	for desktop: Vector2 in [Vector2(800, 560), Vector2(1024, 552), Vector2(1280, 680), Vector2(1440, 852), Vector2(2560, 1392), Vector2(3840, 2100)] as Array[Vector2]:
+		var window: Vector2 = Settings.size_for(desktop)
+		if window.x > desktop.x * 0.95 or window.y > desktop.y * 0.95:
+			hangs_over.append(desktop)
+	_check("window: it never hangs over the edge %s" % [hangs_over], hangs_over.is_empty())
+
 	Settings.reset_bindings()
 	_check("keys: a new key is used", Settings.bind_key("interact", KEY_F) == "" and Settings.first_key("interact") == KEY_F)
 	var before: Key = Settings.first_key("pause")

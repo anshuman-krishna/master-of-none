@@ -27,6 +27,7 @@ const RANGES: Dictionary = {
 	"text_speed": Vector2(1.0, 3.0),
 }
 const BUSES: Dictionary = {"master_volume": "Master", "music_volume": "Music", "sfx_volume": "SFX"}
+const PICTURE: Vector2 = Vector2(480, 270)
 const REBINDABLE: Array[String] = ["move_up", "move_down", "move_left", "move_right", "interact", "open_map", "pause"]
 
 var path: String = "user://settings.json"
@@ -182,5 +183,24 @@ func _apply(option: String) -> void:
 		AudioServer.set_bus_mute(bus, _values[option] <= 0.0)
 	elif option == "fullscreen" and DisplayServer.get_name() != "headless":
 		get_window().mode = Window.MODE_FULLSCREEN if _values[option] else Window.MODE_WINDOWED
+		if not _values[option] and not OS.has_feature("web"):
+			_fit_window()
 	elif option == "whole_pixels":
 		get_window().content_scale_stretch = Window.CONTENT_SCALE_STRETCH_INTEGER if _values[option] else Window.CONTENT_SCALE_STRETCH_FRACTIONAL
+
+## what suits a desktop of 1080 lines hangs over the edges of a small one and is lost on a large one. a
+## window that somebody has already given a size of its own keeps it.
+func _fit_window() -> void:
+	var window: Window = get_window()
+	var first_size: Vector2i = Vector2i(ProjectSettings.get_setting("display/window/size/window_width_override"),
+		ProjectSettings.get_setting("display/window/size/window_height_override"))
+	if window.size != first_size:
+		return
+	window.size = size_for(DisplayServer.screen_get_usable_rect(window.current_screen).size)
+	if window.size != first_size:
+		window.move_to_center()
+
+## the picture as many whole times as fit, with some of the desktop left around it.
+static func size_for(desktop: Vector2) -> Vector2i:
+	var times: float = minf(desktop.x / PICTURE.x, desktop.y / PICTURE.y) * 0.92
+	return Vector2i(PICTURE * (floorf(times) if times >= 2.0 else times))
