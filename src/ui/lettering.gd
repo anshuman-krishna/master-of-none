@@ -24,6 +24,10 @@ static func line_height(face: Face, scaled: int = 0) -> int:
 	var by: int = scaled if scaled > 0 else scale()
 	return 14 * by if Settings.on("reading_font") else int(_face(face)["line"]) * by
 
+## from the top of a line down to where the letters stand.
+static func foot(scaled: int = 0) -> int:
+	return (10 if Settings.on("reading_font") else 7) * (scaled if scaled > 0 else scale())
+
 static func measure(text: String, face: Face, scaled: int = 0) -> float:
 	var by: int = scaled if scaled > 0 else scale()
 	if Settings.on("reading_font"):
@@ -52,7 +56,7 @@ static func draw(on: CanvasItem, at: Vector2, line: String, face: Face, color: C
 		italic: bool = false, wobble: int = 0, wobble_seed: int = 7) -> void:
 	var by: int = scaled if scaled > 0 else scale()
 	if Settings.on("reading_font"):
-		on.draw_string(_plain_font(), at + Vector2(0, 10 * by), line, HORIZONTAL_ALIGNMENT_LEFT, -1, PLAIN_SIZE * by, color)
+		on.draw_string(_plain_font(), at + Vector2(0, foot(by)), line, HORIZONTAL_ALIGNMENT_LEFT, -1, PLAIN_SIZE * by, color)
 		return
 	var data: Dictionary = _face(face)
 	var pen: float = at.x

@@ -7,11 +7,13 @@ signal named(value: String)
 
 const LETTERS: String = "abcdefghijklmnopqrstuvwxyz"
 const ACROSS: int = 9
-const SHEET: Rect2 = Rect2(98, 114, 284, 150)
-const CELL: Vector2 = Vector2(29, 19)
-const LINE: Rect2 = Rect2(174, 154, 196, 1)
-const SITS_AT: Vector2 = Vector2(138, 162)
 const EXTRA: Array[String] = ["take one away", "that's the one"]
+## the sheet, the line for the name, where whoever it is for sits, the first letter and its cell. one for
+## each size of text.
+const LAYOUTS: Array[Dictionary] = [
+	{"sheet": Rect2(98, 114, 284, 150), "line": Rect2(174, 154, 196, 1), "seat": Vector2(138, 162), "letters": Vector2(109, 176), "cell": Vector2(29, 19)},
+	{"sheet": Rect2(38, 70, 404, 192), "line": Rect2(146, 120, 284, 1), "seat": Vector2(94, 126), "letters": Vector2(51, 134), "cell": Vector2(42, 28)},
+]
 
 var typed: String = ""
 
@@ -26,11 +28,19 @@ func _init(who: SpriteFrames) -> void:
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_who.position = SITS_AT
 	_who.scale = Vector2(2, 2)
 	_who.pose = "sit"
 	add_child(_who)
-	Settings.changed.connect(queue_redraw)
+	Settings.changed.connect(_sit_down)
+	_sit_down()
+
+func _sit_down() -> void:
+	if not _is_put_away:
+		_who.position = _layout()["seat"]
+	queue_redraw()
+
+static func _layout() -> Dictionary:
+	return LAYOUTS[Lettering.scale() - 1]
 
 func _process(delta: float) -> void:
 	_time += delta
@@ -43,7 +53,7 @@ func lose() -> void:
 		await get_tree().process_frame
 		patience -= get_process_delta_time()
 	_is_put_away = true
-	_who.go(Vector2(SHEET.end.x + 60, SITS_AT.y - 8), 260.0, "run")
+	_who.go(Vector2(540, _who.position.y - 8), 260.0, "run")
 	Sound.play("rustle")
 	await _who.arrived
 	_who.hide()
@@ -126,22 +136,32 @@ func _finish() -> void:
 		named.emit(typed)
 
 func _cell(i: int) -> Rect2:
-	var top_left: Vector2 = Vector2(240 - ACROSS * CELL.x * 0.5, 176)
+	var from: Vector2 = _layout()["letters"]
+	var cell: Vector2 = _layout()["cell"]
 	if i < LETTERS.length():
-		return Rect2(top_left + Vector2(i % ACROSS, i / ACROSS) * CELL, CELL)
-	return Rect2(top_left + Vector2((i - LETTERS.length()) * ACROSS * CELL.x * 0.5, 3 * CELL.y + 6), Vector2(ACROSS * CELL.x * 0.5, CELL.y))
+		return Rect2(from + Vector2(i % ACROSS, i / ACROSS) * cell, cell)
+	var half: float = ACROSS * cell.x * 0.5
+	return Rect2(from + Vector2((i - LETTERS.length()) * half, 3 * cell.y + 6), Vector2(half, cell.y))
+
+## a long name is written smaller, so that it stays on the line.
+func _name_scale() -> int:
+	var by: int = Lettering.scale() + 1
+	return by if Lettering.measure(typed, Lettering.Face.SPOKEN, by) <= _layout()["line"].size.x - 8 else by - 1
 
 func _draw() -> void:
 	var face: Lettering.Face = Lettering.Face.SPOKEN
-	Frames.paper(self, SHEET)
-	draw_rect(LINE, Palette.STONE)
-	var at: Vector2 = LINE.position + Vector2(4, -20)
-	Lettering.draw(self, at, typed, face, Palette.POND, 2, false, 1)
+	var by: int = _name_scale()
+	var line: Rect2 = _layout()["line"]
+	Frames.paper(self, _layout()["sheet"])
+	draw_rect(line, Palette.STONE)
+	var stands: Vector2 = line.position + Vector2(4, -5)
+	Lettering.draw(self, stands - Vector2(0, Lettering.foot(by)), typed, face, Palette.POND, by, false, 1)
 	if fmod(_time, 1.0) < 0.6 and not _is_put_away:
-		draw_rect(Rect2(at + Vector2(Lettering.measure(typed, face, 2) + 1, 1), Vector2(2, 15)), Palette.POND)
+		draw_rect(Rect2(stands + Vector2(Lettering.measure(typed, face, by) + 1, 1 - 7 * by), Vector2(2, 7 * by + 1)), Palette.POND)
 	for i: int in range(LETTERS.length() + EXTRA.size()):
 		var cell: Rect2 = _cell(i)
 		var word: String = LETTERS[i] if i < LETTERS.length() else EXTRA[i - LETTERS.length()]
 		if i == _picked:
 			draw_rect(cell, Palette.PAPER_MID)
-		Lettering.draw(self, (cell.get_center() - Vector2(Lettering.measure(word, face, 1) * 0.5, 5)).floor(), word, face, Palette.EMBER if i == _picked else Palette.INK, 1)
+		var up: Vector2 = Vector2(Lettering.measure(word, face), Lettering.line_height(face)) * 0.5
+		Lettering.draw(self, (cell.get_center() - up).floor(), word, face, Palette.EMBER_DARK if i == _picked else Palette.INK)

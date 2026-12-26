@@ -44,6 +44,7 @@ func _ready() -> void:
 	_test_speech_is_under_the_mouse()
 	_test_letters()
 	await _test_every_page_fits()
+	_test_a_name_fits_on_its_sheet()
 	_test_words_stand_beside_the_picture()
 	await _test_what_is_unfolded_stays()
 	await _test_volumes_are_heard()
@@ -692,6 +693,30 @@ func _test_every_page_fits() -> void:
 	Settings.put("reading_font", false)
 	stage.free()
 	Sound.silence(0.0)
+
+func _test_a_name_fits_on_its_sheet() -> void:
+	var sheet: Naming = Naming.new(load("res://assets/sprites/cats/kit_ginger.tres"))
+	add_child(sheet)
+	var face: Lettering.Face = Lettering.Face.SPOKEN
+	for sizes: Array in [[false, false], [true, false], [false, true], [true, true]]:
+		Settings.put("large_text", sizes[0])
+		Settings.put("reading_font", sizes[1])
+		var paper: Rect2 = Naming._layout()["sheet"]
+		var faults: Array[String] = []
+		for i: int in range(Naming.LETTERS.length() + Naming.EXTRA.size()):
+			var word: String = Naming.LETTERS[i] if i < Naming.LETTERS.length() else Naming.EXTRA[i - Naming.LETTERS.length()]
+			var room: Vector2 = sheet._cell(i).size - Vector2(Lettering.measure(word, face), Lettering.line_height(face))
+			if minf(room.x, room.y) < 0.0 or not paper.encloses(sheet._cell(i)):
+				faults.append(word)
+		sheet.typed = "w".repeat(GameState.MAX_TOKEN_LENGTH)
+		if Lettering.measure(sheet.typed, face, sheet._name_scale()) > Naming._layout()["line"].size.x - 4:
+			faults.append("a long name")
+		if not Rect2(0, 0, 480, 270).encloses(paper):
+			faults.append("the sheet itself")
+		_check("names: there is room on the sheet%s%s %s" % [", large" if sizes[0] else "", ", plain" if sizes[1] else "", faults], faults.is_empty())
+	Settings.put("large_text", false)
+	Settings.put("reading_font", false)
+	sheet.free()
 
 ## what is said in the house, with both of them in the kitchen while it is being said.
 func _test_words_stand_beside_the_picture() -> void:
