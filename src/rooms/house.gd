@@ -13,6 +13,8 @@ const MOODS: Dictionary = {
 	"dark": {"air": Color(0.24, 0.3, 0.54), "lamp": 0.0, "window": 0.6, "from_outside": Color(0.6, 0.76, 1.0), "lake": "night", "sounds": ["clock", "night_outside"]},
 }
 
+const BRIGHT_ENOUGH: float = 0.7
+
 var father: Actor
 var mother: Actor
 ## no clock, no steps, not even a page turning.
@@ -105,6 +107,9 @@ func surface_at(at: Vector2) -> String:
 ## he turns the page when nothing else has his attention. it is how one can tell.
 func _process(delta: float) -> void:
 	super(delta)
+	if jack != null:
+		# his room is the darkest place on the screen, and nobody should lose sight of themselves in it
+		jack.glimmer.energy = maxf(0.0, BRIGHT_ENOUGH - _air.color.get_luminance())
 	if father == null or father.pose != "read" or hushed:
 		return
 	_next_page -= delta

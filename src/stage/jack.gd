@@ -9,6 +9,8 @@ const PACE: Dictionary = {9: 56.0, 16: 64.0}
 const CORNER: int = 7
 
 @onready var body: Actor = $Body
+## falls on nothing but him.
+@onready var glimmer: PointLight2D = $Glimmer
 
 ## the player is in charge of his legs.
 var free: bool = true:

@@ -1,4 +1,4 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://src/stage/jack.gd" id="1"]
 [ext_resource type="Script" path="res://src/stage/actor.gd" id="2"]
@@ -7,13 +7,27 @@
 [sub_resource type="RectangleShape2D" id="feet"]
 size = Vector2(9, 5)
 
+[sub_resource type="Gradient" id="even"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1)
+
+[sub_resource type="GradientTexture2D" id="all_of_him"]
+gradient = SubResource("even")
+
 [node name="Jack" type="CharacterBody2D"]
 motion_mode = 1
 script = ExtResource("1")
 
 [node name="Body" type="AnimatedSprite2D" parent="."]
+light_mask = 3
 sprite_frames = ExtResource("3")
 script = ExtResource("2")
+
+[node name="Glimmer" type="PointLight2D" parent="."]
+position = Vector2(0, -22)
+color = Color(0.82, 0.9, 1, 1)
+energy = 0.0
+range_item_cull_mask = 2
+texture = SubResource("all_of_him")
 
 [node name="Feet" type="CollisionShape2D" parent="."]
 position = Vector2(0, -2)
