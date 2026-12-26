@@ -3,11 +3,12 @@ extends RefCounted
 ## by_keys.gd and by_touch.gd say how.
 
 const ENOUGH: int = 3
+const A_LOOK: float = 3.0
 
 var stage: Stage
 var girl: bool = false
 var skips: bool = false
-## does what nobody has to do as well, a few times over.
+## looks into the far end of every room first, and does what nobody has to do as well, a few times over.
 var curious: bool = false
 var dice: RandomNumberGenerator
 var names: Array[String] = []
@@ -20,6 +21,9 @@ var detours: Dictionary = {}
 var _tick: int = 0
 var _delta: float = 0.0
 var _times: Dictionary = {}
+var _looked_at: Room
+var _far_end: Vector2 = Vector2.INF
+var _look_left: float = 0.0
 
 func play(delta: float) -> void:
 	_tick += 1
@@ -44,8 +48,9 @@ func play(delta: float) -> void:
 	elif act != null and act.how != Act.How.STILL:
 		_do(act)
 		return
-	if act == null and stage.on_foot() and _nearest_goal() != Vector2.INF:
-		_walk()
+	var goal: Vector2 = _next_goal() if act == null and stage.on_foot() else Vector2.INF
+	if goal != Vector2.INF:
+		_walk(goal)
 	else:
 		let_go()
 
@@ -97,8 +102,10 @@ func _wanted_row(words: Array) -> int:
 			return words.find(wanted)
 	return words.find("begin")
 
-func _nearest_goal() -> Vector2:
+func _next_goal() -> Vector2:
 	var at: Vector2 = stage.room.jack.position
+	if curious and _is_looking(at):
+		return _far_end
 	var nearest: Vector2 = Vector2.INF
 	var goals: Array[Vector2] = []
 	for spot: Spot in stage.room.open_spots():
@@ -108,6 +115,17 @@ func _nearest_goal() -> Vector2:
 		if at.distance_to(goal) < at.distance_to(nearest):
 			nearest = goal
 	return nearest
+
+func _is_looking(from: Vector2) -> bool:
+	if stage.room != _looked_at:
+		_looked_at = stage.room
+		_look_left = A_LOOK
+		_far_end = from
+		for place: Marker2D in stage.room.get_node("Places").get_children():
+			if from.distance_to(place.position) > from.distance_to(_far_end):
+				_far_end = place.position
+	_look_left -= _delta
+	return _look_left > 0.0 and from.distance_to(_far_end) > 8.0
 
 func let_go() -> void:
 	pass
@@ -130,7 +148,7 @@ func _go_on() -> void:
 func _do(_act: Act) -> void:
 	pass
 
-func _walk() -> void:
+func _walk(_goal: Vector2) -> void:
 	pass
 
 func _type_name(_form: Naming) -> void:

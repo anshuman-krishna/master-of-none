@@ -9,7 +9,7 @@ extends Node
 ##   resume   goes back to the title at some point in every scene and continues from the save
 ##   mash     presses everything at random for a while before every scene
 ##   skip     skips every scene that can be skipped
-##   curious  also does what nobody has to do
+##   curious  looks into the far end of every room first, and also does what nobody has to do
 ##   from=rain    starts at that scene
 ##   until=rain   stops after it
 ##   shots=C:/somewhere   saves what is on screen every two seconds. needs a window, so no --headless

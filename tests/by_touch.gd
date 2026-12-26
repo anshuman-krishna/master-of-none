@@ -66,8 +66,7 @@ func _do(act: Act) -> void:
 				_put_down(Vector2(dice.randf_range(20, 440), dice.randf_range(30, 250)))
 
 ## one tap on what shines, and he goes there by himself. again if he did not get there.
-func _walk() -> void:
-	var goal: Vector2 = _nearest_goal()
+func _walk(goal: Vector2) -> void:
 	if _went_for != [stage.room, goal] or _rest < -8.0:
 		_went_for = [stage.room, goal]
 		_rest = 0.0

@@ -68,9 +68,8 @@ func _do(act: Act) -> void:
 				_way = {"move_left": Vector2.LEFT, "move_right": Vector2.RIGHT, "move_up": Vector2.UP, "move_down": Vector2.DOWN}[with]
 			_steer(_way)
 
-func _walk() -> void:
+func _walk(goal: Vector2) -> void:
 	_release("interact")
-	var goal: Vector2 = _nearest_goal()
 	var at: Vector2 = stage.room.jack.position
 	for corner: Vector2 in stage.room.ways.between(at, goal):
 		if at.distance_to(corner) > 2.0:
