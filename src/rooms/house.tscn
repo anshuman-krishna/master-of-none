@@ -17,6 +17,7 @@
 [ext_resource type="Script" path="res://src/stage/spot.gd" id="15"]
 [ext_resource type="Texture2D" path="res://assets/sprites/house/window_light.png" id="16"]
 [ext_resource type="Script" path="res://src/world/falling.gd" id="17"]
+[ext_resource type="Texture2D" path="res://assets/sprites/house/carton.png" id="18"]
 
 [sub_resource type="RectangleShape2D" id="r320x20_walls"]
 size = Vector2(320, 20)
@@ -202,14 +203,13 @@ texture = ExtResource("9")
 centered = false
 offset = Vector2(0, -13)
 
-[node name="Carton" type="ColorRect" parent="Actors/Bed"]
-offset_left = 2.0
-offset_top = -2.0
-offset_right = 30.0
-offset_bottom = 12.0
-color = Color(0.7098, 0.5412, 0.3608, 1)
+[node name="Carton" type="Sprite2D" parent="Actors"]
 visible = false
-mouse_filter = 2
+position = Vector2(212, 249)
+texture = ExtResource("18")
+centered = false
+offset = Vector2(0, -22)
+hframes = 3
 
 [node name="Crate" type="Sprite2D" parent="Actors"]
 position = Vector2(122, 220)
@@ -390,6 +390,9 @@ position = Vector2(220, 76)
 [node name="head_of_table" type="Marker2D" parent="Places"]
 position = Vector2(297, 84)
 
+[node name="beside_the_carton" type="Marker2D" parent="Places"]
+position = Vector2(202, 252)
+
 [node name="corner" type="Marker2D" parent="Places"]
 position = Vector2(150, 250)
 
@@ -504,7 +507,7 @@ pose = "idle"
 label = Vector2(0, -46)
 
 [node name="under_bed" type="Marker2D" parent="Spots"]
-position = Vector2(226, 232)
+position = Vector2(226, 236)
 script = ExtResource("15")
 verb = "push it under"
 hold = 1.0
@@ -513,7 +516,7 @@ label = Vector2(6, -50)
 sound = "sliding"
 
 [node name="hush" type="Marker2D" parent="Spots"]
-position = Vector2(226, 232)
+position = Vector2(226, 236)
 script = ExtResource("15")
 verb = "hush"
 hold = 1.6

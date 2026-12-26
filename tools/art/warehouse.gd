@@ -327,11 +327,16 @@ static func dish(full: bool) -> Canvas:
 		c.rect(6, 2, 2, 1, C.PAPER_MID)
 	return c
 
-static func carton() -> Canvas:
+## who is 1 or 2 for one of two that look out of it.
+static func carton(who: int = 0) -> Canvas:
 	var c: Canvas = Canvas.new(30, 22)
-	c.box(1, 7, 28, 14, C.INK, C.PINE, C.SAWN, C.TIMBER)
 	c.poly(PackedVector2Array([Vector2(1, 7), Vector2(5, 2), Vector2(25, 2), Vector2(28, 7)]), C.INK)
 	c.poly(PackedVector2Array([Vector2(4, 7), Vector2(7, 4), Vector2(23, 4), Vector2(26, 7)]), C.WALNUT)
+	if who > 0:
+		var x: int = 7 if who == 1 else 16
+		var fur: int = C.DUSK if who == 1 else C.STONE
+		c.stamp(x, 0, ["f.....f", "ff...ff", "fffffff", "ffeffef", "fffffff", "ffffff.", ".fffff."], {"f": fur, "e": C.INK})
+	c.box(1, 7, 28, 14, C.INK, C.PINE, C.SAWN, C.TIMBER)
 	c.rect(13, 8, 4, 12, C.PAPER_MID)
 	c.rect(4, 15, 6, 1, C.TIMBER)
 	return c

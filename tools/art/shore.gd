@@ -26,6 +26,7 @@ static func draw() -> void:
 		weeds(90 + i * 30, 20 + i).save(OUT + "weeds_%d.png" % (i + 1))
 	house_ground().save(OUT + "house_ground.png")
 	figure().save(OUT + "figure.png")
+	small_figure().save(OUT + "small_figure.png")
 
 ## noise along a strip whose right end meets its left end again.
 static func _along(n: FastNoiseLite, x: float, y: float, wide: int, seamless: bool) -> float:
@@ -305,6 +306,12 @@ static func figure() -> Canvas:
 		c.rect(x + 3, 8, 1, 4, C.INK)
 		c.rect(x + 6, 8, 1, 4, C.INK)
 	c.rect(1, 4, 5, 3, C.INK)
+	return c
+
+## what goes after him, on four legs.
+static func small_figure() -> Canvas:
+	var c: Canvas = Canvas.new(8, 5)
+	c.stamp(0, 0, [".......x", "x.x....x", "xxx...x.", ".xxxxxx.", "..x..x.."], {"x": C.INK})
 	return c
 
 ## the ground around the cut-open house: grass down from the water, and the yard with its stepping stones.

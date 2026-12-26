@@ -5,7 +5,7 @@ var _still_at_it: bool = true
 
 func _init() -> void:
 	hard = true
-	summary = "they were found. {they} was told no again. {their} father carried the box out of the house."
+	summary = "they were found. {they} was told no again. {their} father carried the box out of the house. the cat went after it."
 
 func play() -> void:
 	var house: House = enter("house", "by_the_table") as House
@@ -13,6 +13,8 @@ func play() -> void:
 	house.bring_parents("stove", "idle", "right", "hall", "idle", "left")
 	house.father.position = house.place("kitchen") + Vector2(24, -24)
 	house.father.pose = "idle"
+	house.carton(true)
+	var cat: Actor = house.add_actor("res://assets/sprites/cats/cat.tres", house.place("beside_the_carton"), "up", "sit")
 	house.jack.free = false
 	house.jack.face(house.father.position)
 	await stage.cover.open(0.8)
@@ -36,6 +38,9 @@ func play() -> void:
 	house.carton(false)
 	house.father.go_along([house.place("light") + Vector2(20, 0), house.place("in_the_frame"), house.place("kitchen"), house.place("hall")], 44.0, "carry", "carry")
 	house.mother.facing = "up"
+	cat.face(house.father.position)
+	await wait(1.0)
+	cat.go_along([house.place("light") + Vector2(16, 6), house.place("in_the_frame"), house.place("kitchen"), house.place("hall")], 46.0, "walk", "look")
 	await house.father.arrived
 	stage.cover.cut()
 	Sound.silence(0.05)

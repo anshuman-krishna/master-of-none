@@ -84,5 +84,13 @@ func _under_the_bed() -> void:
 	await use(["under_bed"])
 	house.jack.carrying = ""
 	house.carton(true)
-	await wait(1.8)
+	await wait(0.8)
+	var cat: Actor = house.add_actor("res://assets/sprites/cats/cat.tres", house.place("window"), "down", "look")
+	await wait(0.9)
+	cat.go(house.place("beside_the_carton"), 46.0, "walk", "look")
+	await cat.arrived
+	cat.facing = "right"
+	await wait(0.9)
+	cat.pose = "loaf"
+	await wait(1.2)
 	await stage.cover.shut(1.4)

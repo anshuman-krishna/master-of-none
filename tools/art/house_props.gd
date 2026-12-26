@@ -4,6 +4,8 @@ extends RefCounted
 
 const House = preload("house.gd")
 const Light = preload("light.gd")
+const Canvas = preload("canvas.gd")
+const Warehouse = preload("warehouse.gd")
 
 const OUT: String = "res://assets/sprites/house/"
 
@@ -16,6 +18,10 @@ static func draw() -> void:
 	House.chair(false).save(OUT + "stool.png")
 	House.bed(false).save(OUT + "bed.png")
 	House.bed(true).save(OUT + "bed_open.png")
+	var carton: Canvas = Canvas.new(90, 22)
+	for who: int in range(3):
+		carton.blit(Warehouse.carton(who), who * 30, 0)
+	carton.save(OUT + "carton.png")
 	House.wooden_box().save(OUT + "wooden_box.png")
 	House.crate().save(OUT + "crate.png")
 	House.cup().save(OUT + "cup.png")

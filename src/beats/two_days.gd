@@ -5,6 +5,7 @@ const FIRST_NIGHT: int = 3
 const SECOND_NIGHT: int = 3
 
 var _house: House
+var _cat: Actor
 var _restless: bool = false
 var _next_stir: float = 0.0
 
@@ -23,12 +24,16 @@ func _process(delta: float) -> void:
 	if _restless and _next_stir <= 0.0:
 		_next_stir = randf_range(1.5, 2.6)
 		Sound.play("stirring")
+		_house.looks_out(randi_range(1, 2))
+	elif _house != null and _next_stir < 0.9:
+		_house.looks_out(0)
 
 func _night(called: String, stirs: int) -> void:
 	_house = enter("house", "by_the_bed") as House
 	_house.mood("night")
 	_house.carton(true)
 	_house.bring_parents("head_of_table", "read", "down", "stove", "idle", "right")
+	_cat = _house.add_actor("res://assets/sprites/cats/cat.tres", _house.place("beside_the_carton"), "right", "loaf")
 	await card(called, 1.2)
 	await stage.cover.open(1.0)
 	for i: int in range(stirs):
@@ -49,7 +54,7 @@ func _stir(seconds: float) -> void:
 func _wake(value: bool) -> void:
 	_restless = value
 	_next_stir = 0.0
-	_house.carton_stirs(value)
+	_cat.pose = "look" if value else "loaf"
 	if value:
 		_house.father.pose = "seated"
 

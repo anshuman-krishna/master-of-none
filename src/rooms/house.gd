@@ -27,6 +27,7 @@ var _swarms: Dictionary = {}
 
 @onready var _air: CanvasModulate = $Air
 @onready var _lamp: PointLight2D = $Lights/Lamp
+@onready var _carton: Sprite2D = $Actors/Carton
 @onready var _panes: Array[PointLight2D] = [$Lights/HisWindow, $Lights/KitchenWindow]
 @onready var _lakes: Array[Lake] = [$Lake, $Outlook, $KitchenOutlook]
 
@@ -121,7 +122,8 @@ func front_door(is_open: bool) -> void:
 	ways = null
 
 func carton(there: bool) -> void:
-	($Actors/Bed/Carton as CanvasItem).visible = there
+	_carton.visible = there
 
-func carton_stirs(stirring: bool) -> void:
-	($Actors/Bed/Carton as CanvasItem).modulate = Color(1.3, 1.2, 1.0) if stirring else Color.WHITE
+## one of two, or 0 for nobody.
+func looks_out(who: int) -> void:
+	_carton.frame = who

@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://src/rooms/bank.gd" id="1"]
 [ext_resource type="Script" path="res://src/world/lake.gd" id="2"]
 [ext_resource type="Texture2D" path="res://assets/sprites/shore/figure.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/shore/small_figure.png" id="14"]
 [ext_resource type="Texture2D" path="res://assets/sprites/shore/bank_long.png" id="4"]
 [ext_resource type="Texture2D" path="res://assets/sprites/shore/reeds_2.png" id="5"]
 [ext_resource type="Texture2D" path="res://assets/sprites/shore/willow.png" id="6"]
@@ -35,6 +36,13 @@ texture = ExtResource("3")
 centered = false
 offset = Vector2(-5, -12)
 hframes = 2
+use_parent_material = false
+
+[node name="Behind" type="Sprite2D" parent="Lake/Figure"]
+position = Vector2(9, -1)
+texture = ExtResource("14")
+centered = false
+offset = Vector2(0, -5)
 use_parent_material = false
 
 [node name="Ground1" type="Sprite2D" parent="."]
