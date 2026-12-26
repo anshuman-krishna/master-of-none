@@ -18,6 +18,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/house/window_light.png" id="16"]
 [ext_resource type="Script" path="res://src/world/falling.gd" id="17"]
 [ext_resource type="Texture2D" path="res://assets/sprites/house/carton.png" id="18"]
+[ext_resource type="Texture2D" path="res://assets/sprites/house/bundle.png" id="19"]
 
 [sub_resource type="RectangleShape2D" id="r320x20_walls"]
 size = Vector2(320, 20)
@@ -211,6 +212,12 @@ centered = false
 offset = Vector2(0, -22)
 hframes = 3
 
+[node name="Bundle" type="Sprite2D" parent="Actors"]
+visible = false
+position = Vector2(398, 212)
+texture = ExtResource("19")
+offset = Vector2(0, -7)
+
 [node name="Crate" type="Sprite2D" parent="Actors"]
 position = Vector2(122, 220)
 texture = ExtResource("10")
@@ -377,6 +384,9 @@ position = Vector2(366, 132)
 
 [node name="doorstep" type="Marker2D" parent="Places"]
 position = Vector2(366, 204)
+
+[node name="by_the_step" type="Marker2D" parent="Places"]
+position = Vector2(398, 206)
 
 [node name="yard" type="Marker2D" parent="Places"]
 position = Vector2(470, 216)

@@ -231,21 +231,25 @@ static func chair(back: bool) -> Canvas:
 		c.rect(15, 1, 2, 14, C.TIMBER)
 	return c
 
-## the bed against the wall. blanket_down shows the sheet he has climbed out of.
-static func bed(blanket_down: bool) -> Canvas:
+## the bed against the wall. blanket_down shows the sheet he has climbed out of, bare has no blanket.
+static func bed(blanket_down: bool, bare: bool = false) -> Canvas:
 	var c: Canvas = Canvas.new(38, 64)
 	c.box(0, 0, 38, 14, C.INK, C.TIMBER, C.PINE, C.WALNUT)
 	c.rect(4, 4, 30, 1, C.WALNUT)
 	c.rect(4, 8, 30, 1, C.WALNUT)
 	c.box(1, 10, 36, 46, C.INK, C.DOCUMENT, C.CLINIC_WHITE, C.PALE_STEEL)
 	c.box(5, 11, 28, 11, C.ASH, C.FROST, C.CLINIC_WHITE, C.PALE_STEEL)
-	var top: int = 36 if blanket_down else 23
-	c.box(1, top, 36, 56 - top, C.INK, C.POND, C.WATER, C.POND_DEEP)
-	for i: int in range(top + 4, 55, 6):
-		c.rect(3, i, 32, 1, C.WATER)
-	for i: int in range(5, 36, 8):
-		c.rect(i, top + 2, 1, 53 - top, C.POND_DEEP)
-	c.rect(2, top + 1, 34, 3, C.FROST if not blanket_down else C.PALE_STEEL)
+	if bare:
+		for crease: Array in [[6, 30, 15, 27], [20, 33, 31, 38], [8, 44, 24, 41], [27, 47, 32, 44]]:
+			c.line(crease[0], crease[1], crease[2], crease[3], C.PALE_STEEL)
+	else:
+		var top: int = 36 if blanket_down else 23
+		c.box(1, top, 36, 56 - top, C.INK, C.POND, C.WATER, C.POND_DEEP)
+		for i: int in range(top + 4, 55, 6):
+			c.rect(3, i, 32, 1, C.WATER)
+		for i: int in range(5, 36, 8):
+			c.rect(i, top + 2, 1, 53 - top, C.POND_DEEP)
+		c.rect(2, top + 1, 34, 3, C.FROST if not blanket_down else C.PALE_STEEL)
 	c.box(0, 52, 38, 8, C.INK, C.TIMBER, C.PINE, C.WALNUT)
 	c.rect(1, 60, 3, 4, C.WALNUT)
 	c.rect(34, 60, 3, 4, C.WALNUT)
@@ -260,6 +264,24 @@ static func wooden_box() -> Canvas:
 	c.rect(10, 6, 4, 3, C.WALNUT)
 	c.rect(2, 2, 1, 9, C.TIMBER)
 	c.rect(21, 2, 1, 9, C.TIMBER)
+	return c
+
+## his blanket with something in it and its corners tied.
+static func bundle() -> Canvas:
+	var c: Canvas = Canvas.new(26, 18)
+	c.disc(12.5, 12, 12, 5.4, C.POND_DEEP)
+	c.disc(12.5, 11.4, 11, 4.8, C.POND)
+	c.disc(11.5, 10, 8, 3.2, C.WATER)
+	for fold: Array in [[12, 5, 4, 12], [13, 5, 13, 15], [14, 5, 21, 12]]:
+		c.line(fold[0], fold[1], fold[2], fold[3], C.POND_DEEP)
+	c.line(4, 9, 10, 13, C.COLD_BLUE)
+	c.line(16, 13, 22, 10, C.WATER)
+	c.poly(PackedVector2Array([Vector2(12, 6), Vector2(5, 0), Vector2(9, 0), Vector2(14, 5)]), C.WATER)
+	c.poly(PackedVector2Array([Vector2(12, 6), Vector2(18, 0), Vector2(22, 2), Vector2(14, 7)]), C.WATER)
+	c.line(5, 0, 9, 0, C.FROST)
+	c.line(18, 0, 22, 2, C.FROST)
+	c.rect(11, 4, 4, 3, C.COLD_BLUE)
+	c.rect(11, 6, 4, 1, C.POND_DEEP)
 	return c
 
 ## a crate for a bedside table, with the cup he waters from.

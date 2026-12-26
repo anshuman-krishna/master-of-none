@@ -17,7 +17,7 @@ var free: bool = true:
 		if not value:
 			velocity = Vector2.ZERO
 			_settle()
-## "cat", "board", "box", or nothing.
+## "cat", "board", "box", "blanket", or nothing.
 var carrying: String = "":
 	set(value):
 		carrying = value
@@ -76,7 +76,7 @@ func _physics_process(delta: float) -> void:
 		_settle()
 		return
 	body.facing = Actor.facing_of(way)
-	body.pose = _with_load("run" if runs and carrying.is_empty() else "walk")
+	body.pose = _with_load("run" if runs and carrying in ["", "blanket"] else "walk")
 	_walked += global_position.distance_to(before)
 	if _walked > (13.0 if runs else 10.0):
 		_walked = 0.0

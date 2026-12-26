@@ -11,6 +11,8 @@ const FACINGS: Dictionary = {"down": 0.0, "right": PI * 0.5, "up": PI, "left": -
 const WALK_FRAMES: int = 8
 const CARDBOARD: PackedByteArray = [Canvas.WALNUT, Canvas.PINE, Canvas.SAWN, Canvas.PAPER_MID]
 const PLANK: PackedByteArray = [Canvas.BARK, Canvas.TIMBER, Canvas.PINE, Canvas.SAWN]
+const BLANKET: PackedByteArray = [Canvas.POND_DEEP, Canvas.POND, Canvas.WATER, Canvas.COLD_BLUE]
+const HEM: PackedByteArray = [Canvas.POND_DEEP, Canvas.ASH, Canvas.PALE_STEEL, Canvas.FROST]
 const PAPER: PackedByteArray = [Canvas.ASH, Canvas.PALE_STEEL, Canvas.DOCUMENT, Canvas.CLINIC_WHITE]
 
 const PEOPLE: String = "res://assets/sprites/people/"
@@ -44,33 +46,48 @@ static func _jack(age: int, girl: bool, carries: Array, runs: bool = false) -> S
 			_carry(sheet, b, facing, thing)
 	return sheet
 
-## sixteen, soaked, with one hand kept against the front of the jacket.
+## sixteen, soaked, with one hand kept against the front of the jacket. and then once more with the
+## blanket from his bed over his shoulder.
 static func _jack_after(girl: bool) -> Sheets:
 	var b: People.Build = People.jack(16, girl)
 	b.top = PackedByteArray([Canvas.NIGHT, Canvas.FOREST_DEEP, Canvas.FOREST, Canvas.MOSS])
 	b.legs = PackedByteArray([Canvas.NIGHT, Canvas.SLATE_DARK, Canvas.SLATE, Canvas.SLATE])
-	var bundle: Callable = func(clay: Clay, chest: Vector3) -> void:
+	var kitten: Callable = func(clay: Clay, chest: Vector3) -> void:
 		var c: Cats.Coat = Cats.coat("kit_calico")
 		clay.ball(chest + Vector3(0.4, -3.4, 2.6), 3.0, 2, People.Part.TORSO)
 		Cats.head(clay, c, chest + Vector3(0.6, 0.6, 4.2), 2.6)
+	var both: Callable = func(clay: Clay, chest: Vector3) -> void:
+		kitten.call(clay, chest)
+		var wool: int = clay.ramp(BLANKET[0], BLANKET[1], BLANKET[2], BLANKET[3])
+		var hem: int = clay.ramp(HEM[0], HEM[1], HEM[2], HEM[3])
+		clay.ball(chest + Vector3(-1.6, -1.0, -b.chest_r - 3.6), 4.4, wool, People.Part.HELD)
+		clay.ball(chest + Vector3(-0.6, -5.0, -b.chest_r - 3.8), 5.0, wool, People.Part.HELD)
+		clay.limb(chest + Vector3(-2.6, 2.2, -b.chest_r - 1.6), chest + Vector3(-3.6, 2.6, 0.6), 1.8, 1.5, wool, People.Part.HELD + 1)
+		clay.limb(chest + Vector3(-3.6, 2.6, 0.6), chest + Vector3(-3.4, 0.6, b.chest_r + 1.4), 1.5, 1.2, hem, People.Part.HELD + 2)
 	var sheet: Sheets = Sheets.new(People.CELL)
+	for load_of: Array in [["", kitten], ["blanket_", both]]:
+		var held: Callable = load_of[1]
+		for facing: String in FACINGS:
+			var yaw: float = FACINGS[facing]
+			var hold: Callable = func(p: People.Pose) -> People.Pose:
+				var arm: float = b.shoulder_y - b.hip_y
+				p.hand_l = Vector3(-b.shoulder_w * 0.9, arm * 0.5, b.chest_r + 3.0)
+				if load_of[0] == "blanket_":
+					p.hand_r = Vector3(1.6, arm * 0.94, b.chest_r + 1.6)
+				return p
+			sheet.add("idle_" + load_of[0] + facing, [
+				People.draw(b, hold.call(People.idle(b, 0.0)), yaw, held),
+				People.draw(b, hold.call(People.idle(b, 0.5)), yaw, held),
+			] as Array[Canvas], 1.4)
+			for gait: Array in [["walk_", People.walk, 10.0], ["run_", People.run, 13.0]]:
+				var frames: Array[Canvas] = []
+				for i: int in range(WALK_FRAMES):
+					frames.append(People.draw(b, hold.call(gait[1].call(b, float(i) / WALK_FRAMES)), yaw, held))
+				sheet.add(gait[0] + load_of[0] + facing, frames, gait[2])
 	for facing: String in FACINGS:
 		var yaw: float = FACINGS[facing]
-		var hold: Callable = func(p: People.Pose) -> People.Pose:
-			var arm: float = b.shoulder_y - b.hip_y
-			p.hand_l = Vector3(-b.shoulder_w * 0.9, arm * 0.5, b.chest_r + 3.0)
-			return p
-		sheet.add("idle_" + facing, [
-			People.draw(b, hold.call(People.idle(b, 0.0)), yaw, bundle),
-			People.draw(b, hold.call(People.idle(b, 0.5)), yaw, bundle),
-		] as Array[Canvas], 1.4)
-		for gait: Array in [["walk_", People.walk, 10.0], ["run_", People.run, 13.0]]:
-			var frames: Array[Canvas] = []
-			for i: int in range(WALK_FRAMES):
-				frames.append(People.draw(b, hold.call(gait[1].call(b, float(i) / WALK_FRAMES)), yaw, bundle))
-			sheet.add(gait[0] + facing, frames, gait[2])
-		sheet.add("sit_" + facing, [People.draw(b, People.sit(b, 0.0), yaw, bundle), People.draw(b, People.sit(b, 0.5), yaw, bundle)] as Array[Canvas], 1.2)
-		sheet.add("tend_" + facing, [People.draw(b, People.tend(b, 0.0), yaw, bundle), People.draw(b, People.tend(b, 0.5), yaw, bundle)] as Array[Canvas], 2.4)
+		sheet.add("sit_" + facing, [People.draw(b, People.sit(b, 0.0), yaw, kitten), People.draw(b, People.sit(b, 0.5), yaw, kitten)] as Array[Canvas], 1.2)
+		sheet.add("tend_" + facing, [People.draw(b, People.tend(b, 0.0), yaw, kitten), People.draw(b, People.tend(b, 0.5), yaw, kitten)] as Array[Canvas], 2.4)
 	return sheet
 
 static func _stand_and_walk(sheet: Sheets, b: People.Build, facing: String, held: Callable) -> void:

@@ -7,6 +7,7 @@ const INSIDE: Array[String] = ["pen", "photograph", "jeep", "line", "tin"]
 func play() -> void:
 	var house: House = enter("house", "by_the_bed") as House
 	house.mood("dark")
+	house.take_blanket()
 	house.jack.dress(16, true)
 	await stage.cover.open(1.6)
 	await use(["box"])

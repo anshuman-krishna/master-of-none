@@ -127,3 +127,9 @@ func carton(there: bool) -> void:
 ## one of two, or 0 for nobody.
 func looks_out(who: int) -> void:
 	_carton.frame = who
+
+func take_blanket() -> void:
+	($Actors/Bed as Sprite2D).texture = preload("res://assets/sprites/house/bed_bare.png")
+
+func bundle(there: bool) -> void:
+	($Actors/Bundle as Sprite2D).visible = there

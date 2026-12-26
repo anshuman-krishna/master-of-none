@@ -1,0 +1,9 @@
+{
+  "id": "c0_afterwards",
+  "chapter": 0,
+  "location": "lake",
+  "nodes": [
+    { "type": "mute", "id": "n01", "speaker": "jack", "portrait": "jack16_neutral", "hold_ms": 3200, "next": "n02" },
+    { "type": "end", "id": "n02" }
+  ]
+}
