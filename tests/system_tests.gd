@@ -436,7 +436,6 @@ func _test_settings() -> void:
 	DirAccess.remove_absolute(SETTINGS)
 	Settings.load_file()
 
-func _test_rebinding() -> void:
 func _test_window() -> void:
 	_check("window: three times the picture on a desktop of 1080 lines", Settings.size_for(Vector2(1920, 1032)) == Vector2i(1440, 810))
 	_check("window: twice on a small laptop", Settings.size_for(Vector2(1366, 720)) == Vector2i(960, 540))
@@ -447,6 +446,7 @@ func _test_window() -> void:
 			hangs_over.append(desktop)
 	_check("window: it never hangs over the edge %s" % [hangs_over], hangs_over.is_empty())
 
+func _test_rebinding() -> void:
 	Settings.reset_bindings()
 	_check("keys: a new key is used", Settings.bind_key("interact", KEY_F) == "" and Settings.first_key("interact") == KEY_F)
 	var before: Key = Settings.first_key("pause")
