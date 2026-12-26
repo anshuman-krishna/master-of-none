@@ -19,6 +19,7 @@ var _picked: int = 0
 var _by_hand: bool = false
 var _who: Actor = Actor.new()
 var _time: float = 0.0
+var _is_put_away: bool = false
 
 func _init(who: SpriteFrames) -> void:
 	_who.sprite_frames = who
@@ -34,6 +35,19 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_time += delta
 	queue_redraw()
+
+## one letter, and whoever it was for has left the sheet.
+func lose() -> void:
+	var patience: float = 6.0
+	while typed.is_empty() and patience > 0.0:
+		await get_tree().process_frame
+		patience -= get_process_delta_time()
+	_is_put_away = true
+	_who.go(Vector2(SHEET.end.x + 60, SITS_AT.y - 8), 260.0, "run")
+	Sound.play("rustle")
+	await _who.arrived
+	_who.hide()
+	await get_tree().create_timer(1.6, false).timeout
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.is_pressed():
@@ -91,15 +105,16 @@ func _choose() -> void:
 		_finish()
 
 func _add(letter: String) -> void:
-	if typed.length() < GameState.MAX_TOKEN_LENGTH:
+	if typed.length() < GameState.MAX_TOKEN_LENGTH and not _is_put_away:
 		typed += letter
 		Sound.tick()
 
 func _take_away() -> void:
-	typed = typed.left(-1)
+	if not _is_put_away:
+		typed = typed.left(-1)
 
 func _finish() -> void:
-	if not GameState.clean_name(typed).is_empty():
+	if not GameState.clean_name(typed).is_empty() and not _is_put_away:
 		named.emit(typed)
 
 func _cell(i: int) -> Rect2:
@@ -114,7 +129,7 @@ func _draw() -> void:
 	draw_rect(LINE, Palette.STONE)
 	var at: Vector2 = LINE.position + Vector2(4, -20)
 	Lettering.draw(self, at, typed, face, Palette.POND, 2, false, 1)
-	if fmod(_time, 1.0) < 0.6:
+	if fmod(_time, 1.0) < 0.6 and not _is_put_away:
 		draw_rect(Rect2(at + Vector2(Lettering.measure(typed, face, 2) + 1, 1), Vector2(2, 15)), Palette.POND)
 	for i: int in range(LETTERS.length() + EXTRA.size()):
 		var cell: Rect2 = _cell(i)

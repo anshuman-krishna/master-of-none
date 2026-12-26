@@ -1,0 +1,9 @@
+{
+  "id": "c0_four_weeks",
+  "chapter": 0,
+  "location": "warehouse",
+  "nodes": [
+    { "type": "think", "id": "n01", "text": "later, then.", "next": "n02" },
+    { "type": "end", "id": "n02" }
+  ]
+}

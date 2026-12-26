@@ -50,11 +50,17 @@ func _out_of_the_water() -> void:
 	warehouse.carton(false)
 	warehouse.jack.carrying = "box"
 	var perched: Array[Kitten] = _waiting.duplicate()
+	for i: int in range(SPOTS.size()):
+		warehouse.spot(SPOTS[i]).verb = "lift %s in" % _called(i)
 	await use(SPOTS, func(spot: String) -> void: _lift_in(perched[SPOTS.find(spot)]))
 	cat.go(warehouse.place("entrance") + Vector2(20, -6), 60.0, "walk", "look")
 	await use(["door"])
 	_warehouse = null
 	await stage.cover.shut(0.5)
+
+func _called(which: int) -> String:
+	var given: String = GameState.get_player_token(GameState.KITTEN_TOKEN_KEYS[which]) if which < 3 else ""
+	return "her" if given.is_empty() else given
 
 func _lift_in(kitten: Kitten) -> void:
 	kitten.mew(-3.0)

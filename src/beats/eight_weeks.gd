@@ -45,7 +45,7 @@ func _two() -> void:
 	await wait(2.2)
 	await stage.cover.shut(0.9)
 
-## three of them get a name. the fourth will not hold still for it.
+## three of them get a name. the fourth will not hold still for one.
 func _four() -> void:
 	await _set_up("beside", "four weeks")
 	await _sit()
@@ -70,10 +70,16 @@ func _four() -> void:
 	last.mind = Kitten.Mind.HELD
 	last.go(at, 40.0, "walk", "sit")
 	await last.arrived
-	await wait(0.5)
+	last.facing = "up"
+	var lost: Naming = Naming.new(last.sprite_frames)
+	stage.speech.add_child(lost)
+	await lost.lose()
+	lost.queue_free()
 	last.mew()
 	last.go(_warehouse.place("on_top") + Vector2(0, 34), 110.0, "run", "look")
-	await wait(2.0)
+	await wait(1.2)
+	await stage.say("c0_four_weeks")
+	await wait(0.6)
 	await stage.cover.shut(0.9)
 
 ## up onto what he built, one level at a time.
