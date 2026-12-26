@@ -3,7 +3,7 @@
   "chapter": 0,
   "location": "home_kitchen",
   "nodes": [
-    { "type": "say", "id": "n01", "speaker": "jack", "portrait": "jack09_neutral", "text": "i did not.", "next": "n02" },
+    { "type": "say", "id": "n01", "speaker": "jack", "portrait": "jack09_neutral", "text": "i was coming back.", "next": "n02" },
     { "type": "end", "id": "n02" }
   ]
 }

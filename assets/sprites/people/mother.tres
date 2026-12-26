@@ -274,6 +274,70 @@ region = Rect2(288, 320, 48, 64)
 atlas = ExtResource("1")
 region = Rect2(336, 320, 48, 64)
 
+[sub_resource type="AtlasTexture" id="c68"]
+atlas = ExtResource("1")
+region = Rect2(384, 320, 48, 64)
+
+[sub_resource type="AtlasTexture" id="c69"]
+atlas = ExtResource("1")
+region = Rect2(432, 320, 48, 64)
+
+[sub_resource type="AtlasTexture" id="c70"]
+atlas = ExtResource("1")
+region = Rect2(480, 320, 48, 64)
+
+[sub_resource type="AtlasTexture" id="c71"]
+atlas = ExtResource("1")
+region = Rect2(528, 320, 48, 64)
+
+[sub_resource type="AtlasTexture" id="c72"]
+atlas = ExtResource("1")
+region = Rect2(0, 384, 48, 64)
+
+[sub_resource type="AtlasTexture" id="c73"]
+atlas = ExtResource("1")
+region = Rect2(48, 384, 48, 64)
+
+[sub_resource type="AtlasTexture" id="c74"]
+atlas = ExtResource("1")
+region = Rect2(96, 384, 48, 64)
+
+[sub_resource type="AtlasTexture" id="c75"]
+atlas = ExtResource("1")
+region = Rect2(144, 384, 48, 64)
+
+[sub_resource type="AtlasTexture" id="c76"]
+atlas = ExtResource("1")
+region = Rect2(192, 384, 48, 64)
+
+[sub_resource type="AtlasTexture" id="c77"]
+atlas = ExtResource("1")
+region = Rect2(240, 384, 48, 64)
+
+[sub_resource type="AtlasTexture" id="c78"]
+atlas = ExtResource("1")
+region = Rect2(288, 384, 48, 64)
+
+[sub_resource type="AtlasTexture" id="c79"]
+atlas = ExtResource("1")
+region = Rect2(336, 384, 48, 64)
+
+[sub_resource type="AtlasTexture" id="c80"]
+atlas = ExtResource("1")
+region = Rect2(384, 384, 48, 64)
+
+[sub_resource type="AtlasTexture" id="c81"]
+atlas = ExtResource("1")
+region = Rect2(432, 384, 48, 64)
+
+[sub_resource type="AtlasTexture" id="c82"]
+atlas = ExtResource("1")
+region = Rect2(480, 384, 48, 64)
+
+[sub_resource type="AtlasTexture" id="c83"]
+atlas = ExtResource("1")
+region = Rect2(528, 384, 48, 64)
+
 [resource]
 animations = [{
 "frames": [{
@@ -387,6 +451,23 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": SubResource("c16")
+}, {
+"duration": 1.0,
+"texture": SubResource("c17")
+}, {
+"duration": 1.0,
+"texture": SubResource("c18")
+}],
+"loop": 1,
+"name": &"weep_down",
+"speed": 2.6
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("c19")
+}, {
+"duration": 1.0,
+"texture": SubResource("c20")
 }],
 "loop": 1,
 "name": &"seated_down",
@@ -394,66 +475,10 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("c17")
+"texture": SubResource("c21")
 }, {
 "duration": 1.0,
-"texture": SubResource("c17")
-}, {
-"duration": 1.0,
-"texture": SubResource("c17")
-}, {
-"duration": 1.0,
-"texture": SubResource("c18")
-}, {
-"duration": 1.0,
-"texture": SubResource("c18")
-}, {
-"duration": 1.0,
-"texture": SubResource("c18")
-}, {
-"duration": 1.0,
-"texture": SubResource("c17")
-}, {
-"duration": 1.0,
-"texture": SubResource("c17")
-}, {
-"duration": 1.0,
-"texture": SubResource("c17")
-}, {
-"duration": 1.0,
-"texture": SubResource("c18")
-}, {
-"duration": 1.0,
-"texture": SubResource("c18")
-}, {
-"duration": 1.0,
-"texture": SubResource("c18")
-}, {
-"duration": 1.0,
-"texture": SubResource("c19")
-}, {
-"duration": 1.0,
-"texture": SubResource("c17")
-}, {
-"duration": 1.0,
-"texture": SubResource("c17")
-}, {
-"duration": 1.0,
-"texture": SubResource("c18")
-}, {
-"duration": 1.0,
-"texture": SubResource("c18")
-}, {
-"duration": 1.0,
-"texture": SubResource("c18")
-}],
-"loop": 1,
-"name": &"idle_right",
-"speed": 4.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("c20")
+"texture": SubResource("c21")
 }, {
 "duration": 1.0,
 "texture": SubResource("c21")
@@ -462,8 +487,52 @@ animations = [{
 "texture": SubResource("c22")
 }, {
 "duration": 1.0,
+"texture": SubResource("c22")
+}, {
+"duration": 1.0,
+"texture": SubResource("c22")
+}, {
+"duration": 1.0,
+"texture": SubResource("c21")
+}, {
+"duration": 1.0,
+"texture": SubResource("c21")
+}, {
+"duration": 1.0,
+"texture": SubResource("c21")
+}, {
+"duration": 1.0,
+"texture": SubResource("c22")
+}, {
+"duration": 1.0,
+"texture": SubResource("c22")
+}, {
+"duration": 1.0,
+"texture": SubResource("c22")
+}, {
+"duration": 1.0,
 "texture": SubResource("c23")
 }, {
+"duration": 1.0,
+"texture": SubResource("c21")
+}, {
+"duration": 1.0,
+"texture": SubResource("c21")
+}, {
+"duration": 1.0,
+"texture": SubResource("c22")
+}, {
+"duration": 1.0,
+"texture": SubResource("c22")
+}, {
+"duration": 1.0,
+"texture": SubResource("c22")
+}],
+"loop": 1,
+"name": &"idle_right",
+"speed": 4.0
+}, {
+"frames": [{
 "duration": 1.0,
 "texture": SubResource("c24")
 }, {
@@ -475,12 +544,7 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": SubResource("c27")
-}],
-"loop": 1,
-"name": &"walk_right",
-"speed": 10.0
 }, {
-"frames": [{
 "duration": 1.0,
 "texture": SubResource("c28")
 }, {
@@ -494,8 +558,8 @@ animations = [{
 "texture": SubResource("c31")
 }],
 "loop": 1,
-"name": &"busy_right",
-"speed": 3.0
+"name": &"walk_right",
+"speed": 10.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -503,71 +567,21 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": SubResource("c33")
+}, {
+"duration": 1.0,
+"texture": SubResource("c34")
+}, {
+"duration": 1.0,
+"texture": SubResource("c35")
 }],
 "loop": 1,
-"name": &"seated_right",
-"speed": 1.0
+"name": &"busy_right",
+"speed": 3.0
 }, {
 "frames": [{
-"duration": 1.0,
-"texture": SubResource("c34")
-}, {
-"duration": 1.0,
-"texture": SubResource("c34")
-}, {
-"duration": 1.0,
-"texture": SubResource("c34")
-}, {
-"duration": 1.0,
-"texture": SubResource("c35")
-}, {
-"duration": 1.0,
-"texture": SubResource("c35")
-}, {
-"duration": 1.0,
-"texture": SubResource("c35")
-}, {
-"duration": 1.0,
-"texture": SubResource("c34")
-}, {
-"duration": 1.0,
-"texture": SubResource("c34")
-}, {
-"duration": 1.0,
-"texture": SubResource("c34")
-}, {
-"duration": 1.0,
-"texture": SubResource("c35")
-}, {
-"duration": 1.0,
-"texture": SubResource("c35")
-}, {
-"duration": 1.0,
-"texture": SubResource("c35")
-}, {
 "duration": 1.0,
 "texture": SubResource("c36")
 }, {
-"duration": 1.0,
-"texture": SubResource("c34")
-}, {
-"duration": 1.0,
-"texture": SubResource("c34")
-}, {
-"duration": 1.0,
-"texture": SubResource("c35")
-}, {
-"duration": 1.0,
-"texture": SubResource("c35")
-}, {
-"duration": 1.0,
-"texture": SubResource("c35")
-}],
-"loop": 1,
-"name": &"idle_up",
-"speed": 4.0
-}, {
-"frames": [{
 "duration": 1.0,
 "texture": SubResource("c37")
 }, {
@@ -576,12 +590,28 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": SubResource("c39")
+}],
+"loop": 1,
+"name": &"weep_right",
+"speed": 2.6
 }, {
+"frames": [{
 "duration": 1.0,
 "texture": SubResource("c40")
 }, {
 "duration": 1.0,
 "texture": SubResource("c41")
+}],
+"loop": 1,
+"name": &"seated_right",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("c42")
+}, {
+"duration": 1.0,
+"texture": SubResource("c42")
 }, {
 "duration": 1.0,
 "texture": SubResource("c42")
@@ -590,11 +620,50 @@ animations = [{
 "texture": SubResource("c43")
 }, {
 "duration": 1.0,
+"texture": SubResource("c43")
+}, {
+"duration": 1.0,
+"texture": SubResource("c43")
+}, {
+"duration": 1.0,
+"texture": SubResource("c42")
+}, {
+"duration": 1.0,
+"texture": SubResource("c42")
+}, {
+"duration": 1.0,
+"texture": SubResource("c42")
+}, {
+"duration": 1.0,
+"texture": SubResource("c43")
+}, {
+"duration": 1.0,
+"texture": SubResource("c43")
+}, {
+"duration": 1.0,
+"texture": SubResource("c43")
+}, {
+"duration": 1.0,
 "texture": SubResource("c44")
+}, {
+"duration": 1.0,
+"texture": SubResource("c42")
+}, {
+"duration": 1.0,
+"texture": SubResource("c42")
+}, {
+"duration": 1.0,
+"texture": SubResource("c43")
+}, {
+"duration": 1.0,
+"texture": SubResource("c43")
+}, {
+"duration": 1.0,
+"texture": SubResource("c43")
 }],
 "loop": 1,
-"name": &"walk_up",
-"speed": 10.0
+"name": &"idle_up",
+"speed": 4.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -608,82 +677,27 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": SubResource("c48")
-}],
-"loop": 1,
-"name": &"busy_up",
-"speed": 3.0
 }, {
-"frames": [{
 "duration": 1.0,
 "texture": SubResource("c49")
 }, {
 "duration": 1.0,
 "texture": SubResource("c50")
+}, {
+"duration": 1.0,
+"texture": SubResource("c51")
+}, {
+"duration": 1.0,
+"texture": SubResource("c52")
 }],
 "loop": 1,
-"name": &"seated_up",
-"speed": 1.0
+"name": &"walk_up",
+"speed": 10.0
 }, {
 "frames": [{
-"duration": 1.0,
-"texture": SubResource("c51")
-}, {
-"duration": 1.0,
-"texture": SubResource("c51")
-}, {
-"duration": 1.0,
-"texture": SubResource("c51")
-}, {
-"duration": 1.0,
-"texture": SubResource("c52")
-}, {
-"duration": 1.0,
-"texture": SubResource("c52")
-}, {
-"duration": 1.0,
-"texture": SubResource("c52")
-}, {
-"duration": 1.0,
-"texture": SubResource("c51")
-}, {
-"duration": 1.0,
-"texture": SubResource("c51")
-}, {
-"duration": 1.0,
-"texture": SubResource("c51")
-}, {
-"duration": 1.0,
-"texture": SubResource("c52")
-}, {
-"duration": 1.0,
-"texture": SubResource("c52")
-}, {
-"duration": 1.0,
-"texture": SubResource("c52")
-}, {
 "duration": 1.0,
 "texture": SubResource("c53")
 }, {
-"duration": 1.0,
-"texture": SubResource("c51")
-}, {
-"duration": 1.0,
-"texture": SubResource("c51")
-}, {
-"duration": 1.0,
-"texture": SubResource("c52")
-}, {
-"duration": 1.0,
-"texture": SubResource("c52")
-}, {
-"duration": 1.0,
-"texture": SubResource("c52")
-}],
-"loop": 1,
-"name": &"idle_left",
-"speed": 4.0
-}, {
-"frames": [{
 "duration": 1.0,
 "texture": SubResource("c54")
 }, {
@@ -692,7 +706,12 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": SubResource("c56")
+}],
+"loop": 1,
+"name": &"busy_up",
+"speed": 3.0
 }, {
+"frames": [{
 "duration": 1.0,
 "texture": SubResource("c57")
 }, {
@@ -704,17 +723,28 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": SubResource("c60")
-}, {
-"duration": 1.0,
-"texture": SubResource("c61")
 }],
 "loop": 1,
-"name": &"walk_left",
-"speed": 10.0
+"name": &"weep_up",
+"speed": 2.6
 }, {
 "frames": [{
 "duration": 1.0,
+"texture": SubResource("c61")
+}, {
+"duration": 1.0,
 "texture": SubResource("c62")
+}],
+"loop": 1,
+"name": &"seated_up",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("c63")
+}, {
+"duration": 1.0,
+"texture": SubResource("c63")
 }, {
 "duration": 1.0,
 "texture": SubResource("c63")
@@ -723,11 +753,50 @@ animations = [{
 "texture": SubResource("c64")
 }, {
 "duration": 1.0,
+"texture": SubResource("c64")
+}, {
+"duration": 1.0,
+"texture": SubResource("c64")
+}, {
+"duration": 1.0,
+"texture": SubResource("c63")
+}, {
+"duration": 1.0,
+"texture": SubResource("c63")
+}, {
+"duration": 1.0,
+"texture": SubResource("c63")
+}, {
+"duration": 1.0,
+"texture": SubResource("c64")
+}, {
+"duration": 1.0,
+"texture": SubResource("c64")
+}, {
+"duration": 1.0,
+"texture": SubResource("c64")
+}, {
+"duration": 1.0,
 "texture": SubResource("c65")
+}, {
+"duration": 1.0,
+"texture": SubResource("c63")
+}, {
+"duration": 1.0,
+"texture": SubResource("c63")
+}, {
+"duration": 1.0,
+"texture": SubResource("c64")
+}, {
+"duration": 1.0,
+"texture": SubResource("c64")
+}, {
+"duration": 1.0,
+"texture": SubResource("c64")
 }],
 "loop": 1,
-"name": &"busy_left",
-"speed": 3.0
+"name": &"idle_left",
+"speed": 4.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -735,6 +804,69 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": SubResource("c67")
+}, {
+"duration": 1.0,
+"texture": SubResource("c68")
+}, {
+"duration": 1.0,
+"texture": SubResource("c69")
+}, {
+"duration": 1.0,
+"texture": SubResource("c70")
+}, {
+"duration": 1.0,
+"texture": SubResource("c71")
+}, {
+"duration": 1.0,
+"texture": SubResource("c72")
+}, {
+"duration": 1.0,
+"texture": SubResource("c73")
+}],
+"loop": 1,
+"name": &"walk_left",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("c74")
+}, {
+"duration": 1.0,
+"texture": SubResource("c75")
+}, {
+"duration": 1.0,
+"texture": SubResource("c76")
+}, {
+"duration": 1.0,
+"texture": SubResource("c77")
+}],
+"loop": 1,
+"name": &"busy_left",
+"speed": 3.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("c78")
+}, {
+"duration": 1.0,
+"texture": SubResource("c79")
+}, {
+"duration": 1.0,
+"texture": SubResource("c80")
+}, {
+"duration": 1.0,
+"texture": SubResource("c81")
+}],
+"loop": 1,
+"name": &"weep_left",
+"speed": 2.6
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("c82")
+}, {
+"duration": 1.0,
+"texture": SubResource("c83")
 }],
 "loop": 1,
 "name": &"seated_left",

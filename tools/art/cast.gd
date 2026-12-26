@@ -168,6 +168,10 @@ static func _mother() -> Sheets:
 			p.hand_r += Vector3(-0.4, -1.4 + cos(i * TAU / 4.0) * 0.8, 0.0)
 			busy.append(People.draw(b, p, yaw))
 		sheet.add("busy_" + facing, busy, 3.0)
+		var tears: Array[Canvas] = []
+		for i: int in range(4):
+			tears.append(People.draw(b, People.weep(b, i / 4.0), yaw))
+		sheet.add("weep_" + facing, tears, 2.6)
 		sheet.add("seated_" + facing, [People.draw(b, People.seated(b, 0.0, Vector2(6.0, 4.0)), yaw), People.draw(b, People.seated(b, 0.5, Vector2(6.0, 4.0)), yaw)] as Array[Canvas], 1.0)
 	return sheet
 

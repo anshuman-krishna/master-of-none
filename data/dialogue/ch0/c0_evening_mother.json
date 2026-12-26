@@ -1,0 +1,9 @@
+{
+  "id": "c0_evening_mother",
+  "chapter": 0,
+  "location": "home_kitchen",
+  "nodes": [
+    { "type": "say", "id": "n01", "speaker": "mother", "portrait": "mother_neutral", "text": "and what do i tell people now.", "next": "n02" },
+    { "type": "end", "id": "n02" }
+  ]
+}

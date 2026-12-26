@@ -4,6 +4,7 @@ extends Beat
 func play() -> void:
 	var house: House = enter("house", "hall") as House
 	house.mood("evening")
+	house.front_door(true)
 	house.bring_parents("head_of_table", "read", "down", "sink", "busy", "up")
 	house.jack.free = false
 	house.jack.face(house.place("by_the_table"))
@@ -17,10 +18,17 @@ func play() -> void:
 	box.queue_free()
 	house.mother.pose = "idle"
 	Sound.hush("dishes", 0.2)
-	await wait(2.4)
-	await say("c0_evening")
-	await wait(0.6)
-	house.mother.facing = "up"
 	await wait(1.6)
+	house.mother.face(house.jack.global_position)
+	await wait(1.2)
+	await say("c0_evening")
+	stage.free_hands(false)
+	house.mother.pose = "weep"
+	await wait(2.0)
+	await say("c0_evening_mother")
+	stage.free_hands(false)
+	await wait(1.2)
+	house.turn_page()
+	await wait(2.4)
 	await stage.cover.shut(2.0)
 	await wait(0.8)

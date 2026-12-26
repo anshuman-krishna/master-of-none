@@ -276,6 +276,17 @@ static func sit(b: Build, phase: float) -> Pose:
 	p.hand_r = Vector3(b.shoulder_w * 0.5, arm * 0.42, b.hip_y * 0.46)
 	return p
 
+## both hands in front of the face.
+static func weep(b: Build, phase: float) -> Pose:
+	var p: Pose = idle(b, 0.0)
+	var arm: float = b.shoulder_y - b.hip_y
+	p.hip.y = [0.0, -0.4, -0.9, -0.3][int(phase * 4.0)]
+	p.lean = 0.1
+	p.nod = 0.12
+	p.hand_l = Vector3(-b.shoulder_w * 0.72, arm * 1.62, b.chest_r + 4.6)
+	p.hand_r = Vector3(b.shoulder_w * 0.72, arm * 1.62, b.chest_r + 4.6)
+	return p
+
 ## one knee down, hands out to whatever needs seeing to.
 static func tend(b: Build, phase: float) -> Pose:
 	var p: Pose = Pose.new()
