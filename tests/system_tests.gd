@@ -698,7 +698,7 @@ func _test_words_stand_beside_the_picture() -> void:
 				box._node = node
 				box._text.text = node["text"]
 				var said: Rect2 = box.frame()
-				var caption: Rect2 = stage.hud.caption_frame("(two people shouting, two walls away)")
+				var caption: Rect2 = stage.hud.caption_frame(["(two people shouting, two walls away)", "(it goes quiet)"] as Array[String])
 				box.free()
 				if not Rect2(0, 0, 480, 270).encloses(said.merge(caption)):
 					faults.append("off the screen: " + node["text"])

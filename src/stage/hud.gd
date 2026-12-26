@@ -5,7 +5,10 @@ extends Control
 
 enum Hands { KEYS, PAD, MOUSE, FINGER }
 
-const CAPTION_SECONDS: float = 3.0
+## time to notice a caption, and then to read it without hurry.
+const CAPTION_SECONDS: float = 2.0
+const CAPTION_LETTERS_PER_SECOND: float = 12.0
+const CAPTIONS_AT_ONCE: int = 2
 const IDLE_BEFORE_GLINT: float = 4.0
 ## somebody who has never moved by then may not know how, or which of them they are.
 const IDLE_BEFORE_WALK: float = 2.0
@@ -21,8 +24,8 @@ static var hands: Hands = Hands.FINGER if OS.has_feature("web_android") or OS.ha
 
 var stage: Stage
 
-var _caption: String = ""
-var _caption_left: float = 0.0
+## each with the seconds it still has, the oldest first.
+var _captions: Dictionary = {}
 var _glint: Vector2 = Vector2.INF
 var _idle: float = 0.0
 var _time: float = 0.0
@@ -34,8 +37,9 @@ func _ready() -> void:
 
 func caption(text: String) -> void:
 	if Settings.on("captions"):
-		_caption = text
-		_caption_left = CAPTION_SECONDS
+		_captions[text] = CAPTION_SECONDS + text.length() / CAPTION_LETTERS_PER_SECOND
+		if _captions.size() > CAPTIONS_AT_ONCE:
+			_captions.erase(_captions.keys()[0])
 
 ## a place in the room, or Vector2.INF for none.
 func glint(at: Vector2) -> void:
@@ -43,7 +47,7 @@ func glint(at: Vector2) -> void:
 
 func clear() -> void:
 	_glint = Vector2.INF
-	_caption_left = 0.0
+	_captions.clear()
 
 ## what has to be done here. the rest is for whoever comes across it.
 func goals() -> Array[Vector2]:
@@ -101,7 +105,10 @@ func _show_cursor(value: bool) -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
-	_caption_left = maxf(0.0, _caption_left - delta)
+	for text: String in _captions.keys():
+		_captions[text] -= delta
+		if _captions[text] <= 0.0:
+			_captions.erase(text)
 	_idle = 0.0 if Input.is_anything_pressed() or Pointer.way() != Vector2.ZERO else _idle + delta
 	if stage.on_foot() and stage.room.jack.is_moving():
 		_has_walked = true
@@ -117,8 +124,8 @@ func _draw() -> void:
 	elif act == null and _is_lost():
 		var verb: String = "where to go" if is_pointing() else "walk"
 		_draw_prompt(stage.room.on_screen(stage.room.jack.position) + OVERHEAD, _names(["move_left", "move_right", "move_up", "move_down"]), verb)
-	if _caption_left > 0.0:
-		_draw_caption("(%s)" % _caption)
+	if not _captions.is_empty():
+		_draw_captions()
 
 func _is_lost() -> bool:
 	return not _has_walked and stage.on_foot() and _idle > IDLE_BEFORE_WALK and not goals().is_empty()
@@ -132,22 +139,34 @@ func _draw_glints() -> void:
 		draw_rect(Rect2(at - Vector2(wide, 0.5), Vector2(wide * 2, 1)), Palette.HEARTH)
 		draw_rect(Rect2(at - Vector2(0.5, wide), Vector2(1, wide * 2)), Palette.HEARTH)
 
-func _draw_caption(text: String) -> void:
-	var r: Rect2 = caption_frame(text)
-	draw_rect(r, Color(Palette.NIGHT, 0.75))
-	Lettering.draw(self, r.position + Vector2(3, 1), text, Lettering.Face.SPOKEN, Palette.PALE_STEEL)
+func _draw_captions() -> void:
+	var lines: Array[String] = []
+	for text: String in _captions:
+		lines.append("(%s)" % text)
+	var block: Rect2 = caption_frame(lines)
+	var row: Vector2 = Vector2(0, block.size.y + 1) / lines.size()
+	for i: int in range(lines.size()):
+		var wide: float = Lettering.measure(lines[i], Lettering.Face.SPOKEN) + 6
+		var r: Rect2 = Rect2(block.position + row * i + Vector2(floorf((block.size.x - wide) * 0.5), 0), Vector2(wide, row.y - 1))
+		draw_rect(r, Color(Palette.NIGHT, 0.85))
+		Lettering.draw(self, r.position + Vector2(3, 1), lines[i], Lettering.Face.SPOKEN, Palette.PALE_STEEL)
 
-## at the bottom, and out of the way of what is being said.
-func caption_frame(text: String) -> Rect2:
-	var tall: float = Lettering.line_height(Lettering.Face.SPOKEN)
-	var wide: float = Lettering.measure(text, Lettering.Face.SPOKEN)
-	var r: Rect2 = Rect2(roundf(240 - wide * 0.5), 252 - tall, wide, tall).grow_individual(3, 1, 3, 0)
+## the place for all of them together: at the bottom, and out of the way of what is being said or asked.
+func caption_frame(lines: Array[String]) -> Rect2:
+	var wide: float = 0.0
+	for line: String in lines:
+		wide = maxf(wide, Lettering.measure(line, Lettering.Face.SPOKEN) + 6)
+	var tall: float = lines.size() * (Lettering.line_height(Lettering.Face.SPOKEN) + 2) - 1
+	var r: Rect2 = Rect2(roundf(240 - wide * 0.5), 252 - tall, wide, tall)
 	var said: Rect2 = stage.covered()
 	if r.intersects(said):
 		if said.position.x > r.size.x + 8:
 			r.position.x = said.position.x - r.size.x - 4
 		else:
 			r.position.y = said.position.y - r.size.y - 4
+	var act: Act = Act.newest()
+	if act != null and r.intersects(frame_of(act).grow(4)):
+		r.position.y = frame_of(act).position.y - r.size.y - 5
 	return r
 
 static func _names(actions: Array[String]) -> String:
