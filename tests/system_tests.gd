@@ -525,12 +525,12 @@ func _test_a_finger() -> void:
 	var left: InputEventKey = InputEventKey.new()
 	left.physical_keycode = Settings.first_key("move_left")
 	left.pressed = true
-	Input.parse_input_event(left)
+	_send(left)
 	await _frames(3)
 	_check("finger: a key takes over from it", Steering.way() == Vector2.LEFT)
 	left = left.duplicate()
 	left.pressed = false
-	Input.parse_input_event(left)
+	_send(left)
 	await _frames(3)
 	_check("finger: and has the last word", Steering.way() == Vector2.ZERO)
 	_tap(stage, house.place("kitchen"))
@@ -608,7 +608,12 @@ func _finger(stage: Stage, at: Vector2, down: bool, which: int = 0) -> void:
 	event.index = which
 	event.position = stage.get_window().get_final_transform() * at
 	event.pressed = down
+	_send(event)
+
+## at once. on a busy machine many steps of the physics can go by before the next event is looked at.
+func _send(event: InputEvent) -> void:
 	Input.parse_input_event(event)
+	Input.flush_buffered_events()
 
 func _frames(count: int) -> void:
 	for i: int in range(count):
