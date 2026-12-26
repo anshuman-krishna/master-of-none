@@ -3,6 +3,8 @@ extends Beat
 
 const ROOM_FOR: int = 3
 const INSIDE: Array[String] = ["pen", "photograph", "jeep", "line", "tin"]
+## nobody puts the light on.
+const MOONLIGHT: Color = Color(0.46, 0.58, 0.9)
 
 func play() -> void:
 	var house: House = enter("house", "by_the_bed") as House
@@ -12,6 +14,7 @@ func play() -> void:
 	await stage.cover.open(1.6)
 	await use(["box"])
 	var box: Keepsakes = Keepsakes.new(INSIDE)
+	box.modulate = MOONLIGHT
 	stage.look_closely(box)
 	while box.taken.size() < ROOM_FOR:
 		box.take(await box.touch("take it"))
