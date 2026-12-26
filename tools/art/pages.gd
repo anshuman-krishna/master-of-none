@@ -96,7 +96,7 @@ static func _planks(c: Canvas, r: Rect2i, tones: PackedByteArray, wide: int, see
 
 static func after_the_winter(girl: bool) -> Canvas:
 	var c: Canvas = crop(Warehouse.set_piece(), 168, 56, FIRST)
-	c.blit(Warehouse.fallen(), 52, 50)
+	c.blit(Warehouse.fallen(3), 52, 50)
 	c.rect(58, 73, 9, 2, C.PAPER_MID)
 	c.line(66, 74, 72, 71, C.PAPER_LIGHT)
 	in_light(c, Color(0.62, 0.68, 0.82), func(x: int, y: int) -> bool: return x + y * 0.55 < 72 or x + y * 0.55 > 158)

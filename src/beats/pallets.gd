@@ -11,14 +11,24 @@ func play() -> void:
 	warehouse.shelter(0)
 	var cat: Actor = warehouse.add_actor(CAT, warehouse.place("beside"), "right", "sit")
 	await stage.cover.open(1.0)
-	await _build(warehouse)
+	for i: int in range(BOARDS):
+		await use(["boards"])
+		warehouse.jack.carrying = "board"
+		warehouse.loose_boards(BOARDS - 1 - i)
+		await use(["shelter"])
+		warehouse.jack.carrying = ""
+		warehouse.half_built(i + 1)
 	await wait(0.7)
-	warehouse.fall_down()
+	warehouse.half_built(0)
+	warehouse.fallen(BOARDS)
 	Sound.play("boards_falling")
 	cat.go(warehouse.place("hiding"), 130.0, "run", "look")
 	await wait(2.2)
-	warehouse.loose_boards(3)
-	await _build(warehouse)
+	for i: int in range(BOARDS):
+		await use(["shelter"])
+		warehouse.fallen(BOARDS - 1 - i)
+		warehouse.half_built(i + 1)
+	await use(["string"])
 	warehouse.shelter(1)
 	await wait(1.2)
 	cat.go(warehouse.place("in_the_shelter"), 34.0, "walk", "loaf")
@@ -30,12 +40,3 @@ func play() -> void:
 
 func settle() -> void:
 	GameState.skills["carpentry"] = maxi(1, SkillSystem.get_level("carpentry"))
-
-func _build(warehouse: Warehouse) -> void:
-	for i: int in range(BOARDS):
-		await use(["boards"])
-		warehouse.jack.carrying = "board"
-		warehouse.loose_boards(BOARDS - 1 - i)
-		await use(["shelter"])
-		warehouse.jack.carrying = ""
-		warehouse.half_built(i + 1)

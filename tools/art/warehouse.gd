@@ -26,7 +26,7 @@ static func draw() -> void:
 		boards(i).save(OUT + "boards_%d.png" % i)
 	for i: int in range(3):
 		heap(i + 1).save(OUT + "half_built_%d.png" % (i + 1))
-	fallen().save(OUT + "fallen.png")
+		fallen(i + 1).save(OUT + "fallen_%d.png" % (i + 1))
 	shelter_one().save(OUT + "shelter_1.png")
 	shelter_two().save(OUT + "shelter_2.png")
 	shelter_three().save(OUT + "shelter_3.png")
@@ -235,9 +235,9 @@ static func heap(pieces: int) -> Canvas:
 		c.poly(PackedVector2Array([Vector2(2, 10), Vector2(56, 5), Vector2(57, 9), Vector2(3, 14)]), NEW_WOOD[2])
 	return c
 
-static func fallen() -> Canvas:
+static func fallen(many: int) -> Canvas:
 	var c: Canvas = Canvas.new(76, 24)
-	for piece: Array in [[4, 16, 48, 8], [20, 20, 66, 12], [30, 6, 72, 20]]:
+	for piece: Array in [[4, 16, 48, 8], [20, 20, 66, 12], [30, 6, 72, 20]].slice(0, many):
 		for t: int in range(5):
 			c.line(piece[0], piece[1] + t, piece[2], piece[3] + t, [C.INK, OLD_WOOD[3], OLD_WOOD[2], OLD_WOOD[1], C.INK][t])
 	return c

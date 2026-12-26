@@ -120,6 +120,12 @@ texture = ExtResource("11")
 centered = false
 offset = Vector2(-30, -40)
 
+[node name="Fallen" type="Sprite2D" parent="Actors"]
+visible = false
+position = Vector2(336, 164)
+centered = false
+offset = Vector2(-38, -24)
+
 [node name="Dish" type="Sprite2D" parent="Actors"]
 position = Vector2(258, 184)
 texture = ExtResource("12")
@@ -291,6 +297,15 @@ hold = 1.4
 reach = 26.0
 label = Vector2(0, -58)
 after = "board"
+
+[node name="string" type="Marker2D" parent="Spots"]
+position = Vector2(330, 160)
+script = ExtResource("16")
+verb = "tie it"
+hold = 1.8
+reach = 26.0
+label = Vector2(0, -58)
+after = "twist"
 
 [node name="beside" type="Marker2D" parent="Spots"]
 position = Vector2(266, 176)

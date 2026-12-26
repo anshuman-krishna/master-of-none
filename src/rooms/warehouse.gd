@@ -18,6 +18,7 @@ var _wading: Array[Array] = []
 @onready var _flood: Flood = $Flood
 @onready var _shelter: Sprite2D = $Actors/Shelter
 @onready var _boards: Sprite2D = $Actors/Boards
+@onready var _fallen: Sprite2D = $Actors/Fallen
 
 func put_jack(at: String, age: int) -> Jack:
 	super(at, age)
@@ -59,8 +60,11 @@ func shelter(version: int) -> void:
 func half_built(pieces: int) -> void:
 	_stand("half_built_%d" % pieces if pieces > 0 else "")
 
-func fall_down() -> void:
-	_stand("fallen")
+## the same boards on the floor in front of it.
+func fallen(many: int) -> void:
+	_fallen.visible = many > 0
+	if many > 0:
+		_fallen.texture = load(ART + "fallen_%d.png" % many)
 
 func loose_boards(many: int) -> void:
 	_boards.texture = load(ART + "boards_%d.png" % many)

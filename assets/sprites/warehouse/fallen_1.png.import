@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bgm1po3vesocm"
-path="res://.godot/imported/fallen.png-5463638fcf3048c952b766d55d1c4dec.ctex"
+uid="uid://dqn7ajq3ngtbc"
+path="res://.godot/imported/fallen_1.png-67856ca0581a8d6ca254ca8ae6f1b20e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/warehouse/fallen.png"
-dest_files=["res://.godot/imported/fallen.png-5463638fcf3048c952b766d55d1c4dec.ctex"]
+source_file="res://assets/sprites/warehouse/fallen_1.png"
+dest_files=["res://.godot/imported/fallen_1.png-67856ca0581a8d6ca254ca8ae6f1b20e.ctex"]
 
 [params]
 
