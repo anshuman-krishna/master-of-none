@@ -1,6 +1,6 @@
 class_name ToyJeep
 extends CharacterBody2D
-## the jeep on the kitchen floor. a little slow to start and a little slow to stop.
+## the jeep on the floor. a little slow to start and a little slow to stop.
 
 const TOP_SPEED: float = 92.0
 const DIRECTIONS: int = 16
@@ -10,6 +10,10 @@ const LOCK: float = 9.0
 
 var driven: float = 0.0
 var driving: bool = true
+## somebody sits on it. it hums and goes nowhere.
+var loaded: bool = false
+## asked whether it can stand there. without one it goes wherever there is no wall.
+var dry: Callable
 
 var _heading: float = PI * 0.5
 
@@ -24,13 +28,18 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	var way: Vector2 = Pointer.way() if driving else Vector2.ZERO
 	velocity = velocity.move_toward(way * TOP_SPEED, (220.0 if way != Vector2.ZERO else 160.0) * delta)
+	if loaded:
+		velocity = Vector2.ZERO
 	var before: Vector2 = position
 	move_and_slide()
+	if dry.is_valid() and not dry.call(position):
+		position = before
+		velocity = Vector2.ZERO
 	driven += position.distance_to(before)
 	if velocity.length() > 6.0:
 		# the sheet starts facing the viewer and turns to the right from there
 		_heading = rotate_toward(_heading, atan2(velocity.x, velocity.y), LOCK * delta)
-	Sound.during("motor", velocity.length() > 6.0)
+	Sound.during("motor", velocity.length() > 6.0 or (loaded and way != Vector2.ZERO))
 	Sound.turn("motor", 0.55 + 0.5 * velocity.length() / TOP_SPEED)
 	queue_redraw()
 

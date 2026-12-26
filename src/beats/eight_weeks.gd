@@ -5,6 +5,9 @@ const CATS: Array[String] = ["kit_ginger", "kit_grey", "kit_patch", "kit_calico"
 ## as long as the tune, and a little.
 const SITTING: float = 38.0
 const BEFORE_ASKING: float = 12.0
+## what the jeep drives until one of them has a better idea, and how long it tries after that.
+const FAR_ENOUGH: float = 1300.0
+const TRYING: float = 2.6
 
 var _warehouse: Warehouse
 var _cat: Actor
@@ -101,18 +104,24 @@ func _six() -> void:
 	await wait(1.6)
 	await stage.cover.shut(0.9)
 
-## nothing to do but be chased, for as long as the player likes.
+## nothing to do but be chased, for as long as the player likes. he has brought the jeep.
 func _eight() -> void:
 	await _set_up("middle", "eight weeks")
-	for kitten: Kitten in _kittens:
-		kitten.mind = Kitten.Mind.CHASE
-		kitten.after = _warehouse.jack
+	_send_after(_warehouse.jack)
+	var jeep: ToyJeep = ToyJeep.new()
+	jeep.driving = false
+	jeep.collision_layer = 0
+	jeep.dry = func(at: Vector2) -> bool: return _warehouse.surface_at(at) != "water"
+	jeep.position = _warehouse.spot("jeep").position
+	_warehouse.actors.add_child(jeep)
+	allow("jeep", _drive.bind(jeep))
 	await stage.cover.open(1.0)
 	await wait(6.0)
 	await use(["beside"])
 	await _sit()
 	for i: int in range(_kittens.size()):
 		_kittens[i].mind = Kitten.Mind.HELD
+		_kittens[i].z_index = 0
 		_kittens[i].go(_warehouse.jack.position + Vector2(-9 + i * 7, 5 - (i % 2) * 3), 40.0, "walk", "sleep")
 	_cat.go(_warehouse.jack.position + Vector2(17, 1), 30.0, "walk", "loaf")
 	Sound.also("purr", 3.0)
@@ -120,6 +129,40 @@ func _eight() -> void:
 	await _stay()
 	Sound.silence(2.6)
 	await stage.cover.shut(2.6)
+
+## the same toy, and this time everybody looks.
+func _drive(jeep: ToyJeep) -> void:
+	var jack: Jack = _warehouse.jack
+	jack.free = false
+	jack.face(jeep.position)
+	jack.act("sit")
+	_send_after(jeep)
+	jeep.driving = true
+	await _steer(jeep, func(_act: Act) -> float: return jeep.driven / FAR_ENOUGH)
+	jeep.loaded = true
+	var rider: Kitten = _kittens[3]
+	rider.mind = Kitten.Mind.HELD
+	rider.z_index = 1
+	rider.go(jeep.position + Vector2(0, -7), 110.0, "run", "loaf")
+	await rider.arrived
+	rider.mew()
+	await _steer(jeep, func(act: Act) -> float: return act.progress + get_process_delta_time() / TRYING)
+	jeep.driving = false
+	jack.act("idle")
+	jack.free = true
+	_send_after(jack)
+
+func _steer(jeep: ToyJeep, how_far: Callable) -> void:
+	await Act.steer(self, "drive", ["move_left", "move_right", "move_up", "move_down"], func(act: Act) -> void:
+		act.here = _warehouse.on_screen(jeep.position)
+		act.progress = minf(how_far.call(act), 1.0)
+		_cat.face(jeep.position))
+
+func _send_after(whom: Node2D) -> void:
+	for kitten: Kitten in _kittens:
+		if kitten.mind != Kitten.Mind.HELD:
+			kitten.mind = Kitten.Mind.CHASE
+			kitten.after = whom
 
 ## until the tune is over or the player has had enough, whichever is first.
 func _stay() -> void:

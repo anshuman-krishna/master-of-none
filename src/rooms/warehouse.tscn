@@ -316,6 +316,13 @@ reach = 28.0
 label = Vector2(0, -66)
 after = "board"
 
+[node name="jeep" type="Marker2D" parent="Spots"]
+position = Vector2(236, 212)
+script = ExtResource("16")
+verb = "drive"
+reach = 18.0
+label = Vector2(0, -50)
+
 [node name="carton" type="Marker2D" parent="Spots"]
 position = Vector2(180, 234)
 script = ExtResource("16")
