@@ -28,8 +28,11 @@ func _lay_out() -> void:
 	rows.append(Menu.press_row("who made this", _menus.open_credits))
 	if not OS.has_feature("web"):
 		rows.append(Menu.press_row("leave", _menus.stage.leave))
-	menu.size = Vector2(110 * Lettering.scale(), rows.size() * menu.row_height())
-	menu.position = Vector2(470, 262) - menu.size
+	var widest: float = 0.0
+	for row: Dictionary in rows:
+		widest = maxf(widest, Lettering.measure(row["text"], Lettering.Face.SPOKEN))
+	menu.size = Vector2(Menu.MARGIN + widest, rows.size() * menu.row_height())
+	menu.position = Vector2(462, 256) - menu.size
 	menu.fill(rows, menu.picked)
 
 func _draw() -> void:

@@ -82,7 +82,7 @@ func open_settings() -> void:
 		rows.append(Menu.press_row("keys and buttons", open_keys))
 		rows.append(Menu.switch_row("only whole pixels", "whole_pixels"))
 	rows.append(Menu.press_row("done", shut))
-	_show(MenuPage.new("settings", "", rows, shut, 250.0))
+	_show(MenuPage.new("settings", "", rows, shut))
 
 func open_keys() -> void:
 	var page: KeysPage = KeysPage.new()
@@ -97,7 +97,7 @@ func open_new_game() -> void:
 			Menu.press_row("go on", open_who),
 			Menu.switch_row("ask before hard scenes", "ask_before_hard_scenes"),
 			Menu.press_row("not now", close),
-		] as Array[Dictionary], close, 250.0))
+		] as Array[Dictionary], close))
 
 func open_who() -> void:
 	var page: WhoPage = WhoPage.new()

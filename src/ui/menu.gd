@@ -8,6 +8,8 @@ extends Control
 signal backed_out
 
 const MARK: PackedVector2Array = [Vector2(0, 0), Vector2(3, 2), Vector2(0, 4)]
+## what the mark needs to the left of a row.
+const MARGIN: float = 10.0
 ## a finger that moves further than this pulls the list along and presses nothing.
 const PULL: float = 6.0
 
@@ -15,7 +17,6 @@ enum Grip { NONE, ROW, BAR, LIST }
 
 var rows: Array[Dictionary] = []
 var picked: int = 0
-var centred: bool = false
 var ink: Color = Palette.ASH
 var lit: Color = Palette.HEARTH
 ## stays what it was when the page opened, so that no row moves away under the first touch.
@@ -145,7 +146,7 @@ func _point_at(row: int) -> void:
 		picked = row
 
 func _bar(row: int) -> Rect2:
-	return Rect2(size.x - 62, (row - _top) * row_height() + row_height() * 0.5 - 3, 60, 5)
+	return Rect2(size.x - 60, (row - _top) * row_height() + row_height() * 0.5 - 3, 60, 5)
 
 func _draw() -> void:
 	var spoken: Lettering.Face = Lettering.Face.SPOKEN
@@ -153,18 +154,16 @@ func _draw() -> void:
 		var row: Dictionary = rows[i]
 		var color: Color = lit if i == picked else ink
 		var y: float = (i - _top) * row_height() + (row_height() - Lettering.line_height(spoken)) * 0.5
-		var width: float = Lettering.measure(row["text"], spoken)
-		var x: float = floorf((size.x - width) * 0.5) if centred else 10.0
 		if i == picked:
 			var mark: PackedVector2Array = MARK.duplicate()
 			for corner: int in range(mark.size()):
-				mark[corner] = Vector2(x - 8, y + Lettering.line_height(spoken) * 0.5 - 3) + mark[corner] * Lettering.scale()
+				mark[corner] = Vector2(MARGIN - 4 - 4 * Lettering.scale(), y + Lettering.line_height(spoken) * 0.5 - 3) + mark[corner] * Lettering.scale()
 			draw_colored_polygon(mark, lit)
-		Lettering.draw(self, Vector2(x, y), row["text"], spoken, color)
+		Lettering.draw(self, Vector2(MARGIN, y), row["text"], spoken, color)
 		if row.has("value"):
 			var value: Variant = row["value"].call()
 			if value is String:
-				Lettering.draw(self, Vector2(size.x - 2 - Lettering.measure(value, spoken), y), value, spoken, color)
+				Lettering.draw(self, Vector2(size.x - Lettering.measure(value, spoken), y), value, spoken, color)
 			else:
 				var bar: Rect2 = _bar(i)
 				draw_rect(bar, Palette.SLATE)

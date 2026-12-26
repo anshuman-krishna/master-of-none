@@ -27,9 +27,12 @@ func _lay_out() -> void:
 		rows.append({"text": NAMES[action], "press": _wait_for.bind(action), "value": _describe.bind(action)})
 	rows.append(Menu.press_row("put them all back", Settings.reset_bindings))
 	rows.append(Menu.press_row("done", closed.emit))
-	menu.position = Vector2(60 if Lettering.scale() == 1 else 10, 22 + Lettering.line_height(Lettering.Face.SPOKEN))
-	menu.size = Vector2(480 - 2 * menu.position.x, 240 - menu.position.y)
+	MenuPage.put_in_column(menu, MenuPage.HIGHEST + _heading().size() * Lettering.line_height(Lettering.Face.SPOKEN) + 8.0)
 	menu.fill(rows, menu.picked)
+
+func _heading() -> PackedStringArray:
+	var wide: float = MenuPage.column().y - MenuPage.column().x
+	return Lettering.wrap("keys and buttons" if _said.is_empty() else _said, Lettering.Face.SPOKEN, wide)
 
 func _describe(action: String) -> String:
 	if _waiting_for == action:
@@ -62,4 +65,7 @@ func _input(event: InputEvent) -> void:
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color(Palette.NIGHT, 0.92))
-	Lettering.draw(self, Vector2(menu.position.x + 10, 14), "keys and buttons" if _said.is_empty() else _said, Lettering.Face.SPOKEN, Palette.FROST)
+	var lines: PackedStringArray = _heading()
+	for i: int in range(lines.size()):
+		var at: Vector2 = Vector2(MenuPage.column().x, MenuPage.HIGHEST + i * Lettering.line_height(Lettering.Face.SPOKEN))
+		Lettering.draw(self, at, lines[i], Lettering.Face.SPOKEN, Palette.FROST)

@@ -10,6 +10,8 @@ const NAMES: Dictionary = {Face.SPOKEN: "dialogue", Face.PRINTED: "institutional
 const PLAIN_SIZE: int = 9
 const CELL: Vector2i = Vector2i(8, 9)
 const SPACE: int = 3
+## digits are all as wide as each other, so that numbers stand under each other.
+const DIGIT: int = 5
 
 static var _faces: Dictionary = {}
 static var _plain: FontVariation
@@ -107,7 +109,9 @@ static func _cut(stored: Dictionary, fitted: bool) -> Dictionary:
 					sheet.set_pixel(i * CELL.x + x, y, Color.WHITE)
 		var cell: Rect2i = Rect2i(Vector2i(i * CELL.x, 0), CELL)
 		var ink: Rect2i = sheet.get_region(cell).get_used_rect()
-		if fitted:
+		if fitted and String(letters[i]).is_valid_int():
+			cell = Rect2i(ink.get_center().x + cell.position.x - DIGIT / 2, 0, DIGIT, CELL.y)
+		elif fitted:
 			cell = Rect2i(cell.position.x + ink.position.x, 0, ink.size.x if ink.has_area() else SPACE, CELL.y)
 		glyphs[letters[i]] = Rect2(cell)
 	return {

@@ -42,6 +42,7 @@ func _ready() -> void:
 	await _test_a_finger()
 	_test_speech_is_under_the_mouse()
 	_test_letters()
+	await _test_every_page_fits()
 	_test_words_stand_beside_the_picture()
 	await _test_what_is_unfolded_stays()
 	await _test_volumes_are_heard()
@@ -653,6 +654,33 @@ func _test_letters() -> void:
 	var wide: Callable = func(letter: String, face: Lettering.Face) -> float: return Lettering.measure(letter, face, 1)
 	_check("letters: an i takes less room than an m", wide.call("i", Lettering.Face.SPOKEN) < wide.call("m", Lettering.Face.SPOKEN))
 	_check("letters: on a form every letter takes the same", wide.call("i", Lettering.Face.PRINTED) == wide.call("m", Lettering.Face.PRINTED))
+
+## the last page has to have room for something to press.
+func _test_every_page_fits() -> void:
+	var stage: Stage = (load("res://src/stage/stage.tscn") as PackedScene).instantiate()
+	add_child(stage)
+	var menus: Menus = stage.menus
+	for sizes: Array in [[false, false], [true, false], [false, true], [true, true]]:
+		Settings.put("large_text", sizes[0])
+		Settings.put("reading_font", sizes[1])
+		var crowded: Array[String] = []
+		for open: Callable in [menus.open_new_game, menus.open_credits, menus.open_ending, menus.open_saves, menus.open_settings]:
+			open.call()
+			var page: MenuPage = menus.top()
+			while true:
+				var words_end: float = page._text.position.y + page._text.height_for(page._text.size.x) if not page._body.is_empty() else 0.0
+				if words_end > page.menu.position.y or page.menu.size.y < page.menu.row_height() * mini(page.menu.rows.size(), 3):
+					crowded.append("%s, page %d" % [open.get_method(), page._page])
+				if page._page >= page._pages.size() - 1:
+					break
+				page._turn_over()
+			menus.close()
+		_check("pages: everything fits%s%s %s" % [", large" if sizes[0] else "", ", plain" if sizes[1] else "", crowded], crowded.is_empty())
+	await get_tree().process_frame
+	Settings.put("large_text", false)
+	Settings.put("reading_font", false)
+	stage.free()
+	Sound.silence(0.0)
 
 ## what is said in the house, with both of them in the kitchen while it is being said.
 func _test_words_stand_beside_the_picture() -> void:
