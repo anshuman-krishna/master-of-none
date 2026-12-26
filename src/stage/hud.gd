@@ -118,7 +118,7 @@ func _draw() -> void:
 		var verb: String = "where to go" if is_pointing() else "walk"
 		_draw_prompt(stage.room.on_screen(stage.room.jack.position) + OVERHEAD, _names(["move_left", "move_right", "move_up", "move_down"]), verb)
 	if _caption_left > 0.0:
-		_draw_label(Vector2(240, 252 - Lettering.line_height(Lettering.Face.SPOKEN)), "(%s)" % _caption, Palette.PALE_STEEL)
+		_draw_caption("(%s)" % _caption)
 
 func _is_lost() -> bool:
 	return not _has_walked and stage.on_foot() and _idle > IDLE_BEFORE_WALK and not goals().is_empty()
@@ -132,12 +132,23 @@ func _draw_glints() -> void:
 		draw_rect(Rect2(at - Vector2(wide, 0.5), Vector2(wide * 2, 1)), Palette.HEARTH)
 		draw_rect(Rect2(at - Vector2(0.5, wide), Vector2(1, wide * 2)), Palette.HEARTH)
 
-func _draw_label(middle: Vector2, text: String, color: Color) -> void:
-	var face: Lettering.Face = Lettering.Face.SPOKEN
-	var size_of: Vector2 = Vector2(Lettering.measure(text, face), Lettering.line_height(face))
-	var r: Rect2 = Rect2((middle - Vector2(size_of.x * 0.5, 0)).round(), size_of)
-	draw_rect(r.grow_individual(3, 1, 3, 0), Color(Palette.NIGHT, 0.75))
-	Lettering.draw(self, r.position, text, face, color)
+func _draw_caption(text: String) -> void:
+	var r: Rect2 = caption_frame(text)
+	draw_rect(r, Color(Palette.NIGHT, 0.75))
+	Lettering.draw(self, r.position + Vector2(3, 1), text, Lettering.Face.SPOKEN, Palette.PALE_STEEL)
+
+## at the bottom, and out of the way of what is being said.
+func caption_frame(text: String) -> Rect2:
+	var tall: float = Lettering.line_height(Lettering.Face.SPOKEN)
+	var wide: float = Lettering.measure(text, Lettering.Face.SPOKEN)
+	var r: Rect2 = Rect2(roundf(240 - wide * 0.5), 252 - tall, wide, tall).grow_individual(3, 1, 3, 0)
+	var said: Rect2 = stage.covered()
+	if r.intersects(said):
+		if said.position.x > r.size.x + 8:
+			r.position.x = said.position.x - r.size.x - 4
+		else:
+			r.position.y = said.position.y - r.size.y - 4
+	return r
 
 static func _names(actions: Array[String]) -> String:
 	if is_pointing():

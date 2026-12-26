@@ -9,10 +9,13 @@ const LETTERS_PER_SECOND: float = 30.0
 const PAUSES: Dictionary = {",": 0.15, ".": 0.35}
 const ELLIPSIS_PAUSE: float = 0.6
 const MARGIN: float = 8.0
+const ANYWHERE: Rect2 = Rect2(36, 6, 408, 258)
 
 ## speech that goes on by itself while the player is busy with something else.
 var flows: bool = false
-## at the top of the screen, when the bottom is where things are happening.
+## a part of the picture that can be covered. whatever fits in there is said in there.
+var place: Rect2
+## without such a place, at the top of the screen when the bottom is where things are happening.
 var on_top: bool = false
 ## waiting for the player to press on.
 var waiting: bool = false
@@ -64,7 +67,7 @@ func _start_saying(id: String, seconds: float) -> Act:
 	await _pause(1.2)
 	# from here on a finger is for saying it, not for going on
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var act: Act = Act.new(Act.How.HOLD, "", seconds, _box().end - Vector2(40, 13))
+	var act: Act = Act.new(Act.How.HOLD, "", seconds, frame().end - Vector2(40, 13))
 	act.going.connect(func(progress: float, _busy: bool) -> void: _text.shown = int(progress * _text.text.length() + 0.001))
 	add_child(act)
 	return act
@@ -164,16 +167,24 @@ func _process(delta: float) -> void:
 	_blink = fmod(_blink + delta, 1.0)
 	queue_redraw()
 
-func _box() -> Rect2:
-	var face: Lettering.Face = _text.face
-	var width: float = 408.0
-	var lines: int = maxi(_text.height_for(width - 2 * MARGIN) / Lettering.line_height(face), 2)
-	if not _options.is_empty():
-		lines = _options.size()
-	var tall: float = lines * Lettering.line_height(face) + 2 * MARGIN
-	if _named():
-		tall += Lettering.line_height(Lettering.Face.SPOKEN) + 1
-	return Rect2(floorf((480 - width) * 0.5), 6 if on_top else 264 - tall, width, tall)
+## what is covered on the screen right now.
+func frame() -> Rect2:
+	if _node.is_empty() or _node["type"] in ["set", "branch", "event", "end"]:
+		return Rect2()
+	var within: Rect2 = place if _fits_in_place() else ANYWHERE
+	var tall: float = _height(within.size.x)
+	return Rect2(within.position.x, within.position.y if _hangs() else within.end.y - tall, within.size.x, tall)
+
+func _fits_in_place() -> bool:
+	return _options.is_empty() and _height(place.size.x) + Frames.PORTRAIT <= place.size.y
+
+func _hangs() -> bool:
+	return place.position.y < 135.0 if _fits_in_place() else on_top
+
+func _height(width: float) -> float:
+	var line: int = Lettering.line_height(_text.face)
+	var lines: int = maxi(_text.height_for(width - 2 * MARGIN) / line, 2) if _options.is_empty() else _options.size()
+	return lines * line + 2 * MARGIN + (Lettering.line_height(Lettering.Face.SPOKEN) + 1 if _named() else 0)
 
 func _named() -> bool:
 	return _node.get("type", "") in ["say", "mute"] or _node.get("header", "") != ""
@@ -197,16 +208,16 @@ func _lay_out() -> void:
 			_text.italic = false
 			_text.face = Lettering.Face.SPOKEN
 	_portrait = load(PORTRAITS % _portrait_id()) if _node.has("portrait") else null
-	var box: Rect2 = _box()
+	var box: Rect2 = frame()
 	var down: float = MARGIN + (Lettering.line_height(Lettering.Face.SPOKEN) + 1 if _named() else 0)
 	_text.position = box.position + Vector2(MARGIN, down)
 	_text.size = Vector2(box.size.x - 2 * MARGIN, box.size.y - down - 2)
 	queue_redraw()
 
 func _draw() -> void:
-	if _node.is_empty() or _node["type"] in ["set", "branch", "event", "end"]:
+	var box: Rect2 = frame()
+	if not box.has_area():
 		return
-	var box: Rect2 = _box()
 	match _node["type"]:
 		"think":
 			Frames.thought(self, box)
@@ -215,7 +226,7 @@ func _draw() -> void:
 			Lettering.draw(self, box.position + Vector2(MARGIN, MARGIN - 2), _node.get("header", ""), Lettering.Face.PRINTED, Palette.STONE)
 		_:
 			if _portrait != null:
-				Frames.portrait(self, Vector2(box.position.x + MARGIN - 2, box.end.y - 1 if on_top else box.position.y + 1 - Frames.PORTRAIT), _portrait)
+				Frames.portrait(self, Vector2(box.position.x + MARGIN - 2, box.end.y - 1 if _hangs() else box.position.y + 1 - Frames.PORTRAIT), _portrait)
 			Frames.paper(self, box)
 			if _node.has("speaker"):
 				Frames.tag(self, box.position + Vector2(MARGIN - 2, 4), _node["speaker"])

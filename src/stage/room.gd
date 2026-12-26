@@ -8,6 +8,8 @@ const VIEW: Vector2 = Vector2(480, 270)
 
 @export var extent: Vector2 = VIEW
 @export var ground: String = "wood"
+## where on the screen nothing is lost when words stand in front of it. empty when that keeps changing.
+@export var words: Rect2
 
 var jack: Jack
 ## worked out when it is first asked for. whoever moves something solid puts null here.

@@ -42,6 +42,7 @@ func _ready() -> void:
 	await _test_a_finger()
 	_test_speech_is_under_the_mouse()
 	_test_letters()
+	_test_words_stand_beside_the_picture()
 	await _test_what_is_unfolded_stays()
 	await _test_volumes_are_heard()
 
@@ -652,6 +653,35 @@ func _test_letters() -> void:
 	var wide: Callable = func(letter: String, face: Lettering.Face) -> float: return Lettering.measure(letter, face, 1)
 	_check("letters: an i takes less room than an m", wide.call("i", Lettering.Face.SPOKEN) < wide.call("m", Lettering.Face.SPOKEN))
 	_check("letters: on a form every letter takes the same", wide.call("i", Lettering.Face.PRINTED) == wide.call("m", Lettering.Face.PRINTED))
+
+## what is said in the house, with both of them in the kitchen while it is being said.
+func _test_words_stand_beside_the_picture() -> void:
+	var stage: Stage = (load("res://src/stage/stage.tscn") as PackedScene).instantiate()
+	add_child(stage)
+	stage.enter("house", "in_the_room", 9)
+	for large: bool in [false, true]:
+		Settings.put("large_text", large)
+		var faults: Array[String] = []
+		for file: String in DirAccess.get_files_at("res://data/dialogue/ch0"):
+			for node: Dictionary in JSON.parse_string(FileAccess.get_file_as_string("res://data/dialogue/ch0/" + file))["nodes"]:
+				if not node["type"] in ["say", "think"]:
+					continue
+				var box: Speech = stage.open_box()
+				box._node = node
+				box._text.text = node["text"]
+				var said: Rect2 = box.frame()
+				var caption: Rect2 = stage.hud.caption_frame("(two people shouting, two walls away)")
+				box.free()
+				if not Rect2(0, 0, 480, 270).encloses(said.merge(caption)):
+					faults.append("off the screen: " + node["text"])
+				if caption.intersects(said):
+					faults.append("over a caption: " + node["text"])
+				if not large and said.intersects(Rect2(176, 8, 288, 130)):
+					faults.append("over the kitchen: " + node["text"])
+		_check("speech: it stands where nothing is lost, %s text %s" % ["large" if large else "small", faults], faults.is_empty())
+	Settings.put("large_text", false)
+	stage.free()
+	Sound.silence(0.0)
 
 ## a picture that is only loaded while it is being drawn is gone before it reaches the screen, and a white
 ## sheet comes up in its place.

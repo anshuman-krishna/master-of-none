@@ -128,6 +128,7 @@ polygon = PackedVector2Array(352, 141, 380, 141)
 
 [node name="House" type="Node2D"]
 script = ExtResource("1")
+words = Rect2(288, 142, 186, 122)
 
 [node name="Air" type="CanvasModulate" parent="."]
 color = Color(1, 1, 1, 1)

@@ -122,10 +122,19 @@ func say(id: String, flows: bool = false) -> void:
 func open_box(flows: bool = false) -> Speech:
 	var box: Speech = Speech.new()
 	box.flows = flows
-	# while his legs are free the floor has to stay in sight
-	box.on_top = _close_up == null and room != null and room.jack != null and (flows or room.on_screen(room.jack.position).y > 150.0)
+	if _close_up == null and room != null:
+		box.place = room.words
+		# while his legs are free the floor has to stay in sight
+		box.on_top = room.jack != null and (flows or room.on_screen(room.jack.position).y > 150.0)
 	speech.add_child(box)
 	return box
+
+## how much of the screen speech is covering.
+func covered() -> Rect2:
+	for box: Node in speech.get_children():
+		if box is Speech:
+			return (box as Speech).frame()
+	return Rect2()
 
 ## the list of trades, with one of them pointed out.
 func show_trades(trade: String) -> void:

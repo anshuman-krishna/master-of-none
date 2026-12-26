@@ -54,6 +54,7 @@ light_mode = 1
 [node name="Warehouse" type="Node2D"]
 script = ExtResource("1")
 ground = "stone"
+words = Rect2(8, 6, 304, 130)
 
 [node name="Air" type="CanvasModulate" parent="."]
 color = Color(1, 1, 1, 1)
