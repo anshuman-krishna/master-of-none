@@ -130,7 +130,7 @@ godot --headless --path . --export-release linux
 godot --headless --path . --export-release web
 ```
 
-The builds for Windows and the browser have been started and played to the end, by the player from the tests. The one for Linux has only been made, not started.
+The builds for Windows and the browser have been started and played to the end, by the player from the tests. The one for Linux has only been made, not started. Touch has been tried up to the first room in a desktop browser that pretends to be a phone, and not yet on a real one.
 
 ### Putting it on a page
 
@@ -168,3 +168,7 @@ godot --path .
 ```
 
 The third line is needed once, so that the engine reads all pictures and sounds. The last one plays the game. `godot --editor --path .` opens it in the editor instead.
+
+### Licence
+
+None has been chosen yet.
