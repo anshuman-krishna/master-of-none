@@ -115,9 +115,9 @@ Without a name at the end they make everything.
 GODOT=/path/to/godot tests/run.sh
 ```
 
-The same script runs on every push: a linter for every line a player can read, checks for saves, settings, sounds and text, and five playthroughs of the whole chapter, from the title screen to the end.
+The same script runs on every push: a linter for every line a player can read, checks for saves, settings, sounds and text, and six playthroughs of the whole chapter, from the title screen to the end.
 
-Whoever plays in those knows nothing about any scene. It reads the prompts on the screen, walks to where they are and presses what they ask for, so a scene that forgets to say what it wants fails. One run plays as the boy. One plays as the girl, and in every scene goes back to the title and continues from the save. One presses everything at random for a while before each scene. One skips whatever can be skipped. One has a finger and no keys, and puts it down anywhere at random first.
+Whoever plays in those knows nothing about any scene. It reads the prompts on the screen, walks to where they are and presses what they ask for, so a scene that forgets to say what it wants fails. One run plays as the boy. One plays as the girl, and in every scene goes back to the title and continues from the save. One presses everything at random for a while before each scene. One skips whatever can be skipped. One has a finger and no keys, and puts it down anywhere at random first. One is curious, and also does whatever nobody has to do.
 
 ### Exporting
 

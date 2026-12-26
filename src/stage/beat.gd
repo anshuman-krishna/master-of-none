@@ -37,6 +37,7 @@ func use(names: Array, each: Callable = Callable()) -> void:
 	var left: Array = names.duplicate()
 	for spot_name: String in names:
 		var spot: Spot = stage.room.spot(spot_name)
+		spot.optional = false
 		spot.open = true
 		spot.used.connect(func() -> void:
 			left.erase(spot_name)
@@ -45,6 +46,13 @@ func use(names: Array, each: Callable = Callable()) -> void:
 			CONNECT_ONE_SHOT)
 	while not left.is_empty():
 		await get_tree().process_frame
+
+## opens something that can be done and does not have to be. nobody waits for it.
+func allow(spot_name: String, each: Callable) -> void:
+	var spot: Spot = stage.room.spot(spot_name)
+	spot.optional = true
+	spot.open = true
+	spot.used.connect(each, CONNECT_ONE_SHOT)
 
 ## waits until jack is near enough to a place.
 func reach(place_name: String, within: float = 14.0) -> void:

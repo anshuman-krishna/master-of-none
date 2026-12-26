@@ -523,7 +523,16 @@ func _test_a_finger() -> void:
 	_check("finger: he gets there", house.jack.position.distance_to(house.place("kitchen")) < 4.0)
 	await _frames(140)
 	_check("hud: and not again after the first steps", not stage.hud._is_lost())
-	house.spot("box").open = false
+
+	var box: Spot = house.spot("box")
+	box.optional = true
+	_check("hud: what nobody has to do does not shine", stage.hud.goals().is_empty())
+	var opened: Array[bool] = [false]
+	box.used.connect(func() -> void: opened[0] = true)
+	_tap(stage, house.on_screen(box.position))
+	await _until_he_stands()
+	await _frames(12)
+	_check("finger: he goes there and does it all the same", opened[0])
 
 	_finger(stage, house.place("by_the_crate"), true)
 	await _frames(12)

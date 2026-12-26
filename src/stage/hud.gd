@@ -45,13 +45,15 @@ func clear() -> void:
 	_glint = Vector2.INF
 	_caption_left = 0.0
 
+## what has to be done here. the rest is for whoever comes across it.
 func goals() -> Array[Vector2]:
 	var found: Array[Vector2] = []
 	if _glint != Vector2.INF:
 		found.append(_glint)
 	if stage.room != null:
 		for spot: Spot in stage.room.open_spots():
-			found.append(spot.position)
+			if not spot.optional:
+				found.append(spot.position)
 	return found
 
 ## where a goal shines. one that is out of sight does so at the edge it lies behind.

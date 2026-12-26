@@ -17,6 +17,8 @@ signal used
 @export var label: Vector2 = Vector2(0, -22)
 
 var open: bool = false
+## nobody has to. it does not shine, and the scene gets on without it.
+var optional: bool = false
 var act: Act
 
 func offer(where: Vector2) -> void:

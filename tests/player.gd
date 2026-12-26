@@ -2,16 +2,23 @@ extends RefCounted
 ## somebody at the game who knows nothing about any scene: reads what the screen asks for and does that.
 ## by_keys.gd and by_touch.gd say how.
 
+const ENOUGH: int = 3
+
 var stage: Stage
 var girl: bool = false
 var skips: bool = false
+## does what nobody has to do as well, a few times over.
+var curious: bool = false
 var dice: RandomNumberGenerator
 var names: Array[String] = []
 var names_given: int = 0
 var saw_the_map: bool = false
+## what there was besides, and whether it was ever done.
+var detours: Dictionary = {}
 
 var _tick: int = 0
 var _delta: float = 0.0
+var _times: Dictionary = {}
 
 func play(delta: float) -> void:
 	_tick += 1
@@ -29,13 +36,39 @@ func play(delta: float) -> void:
 		if box is Speech and (box as Speech).waiting and Act.newest() == null:
 			_go_on()
 			return
+	_look_around()
 	var act: Act = Act.newest()
-	if act != null and act.how != Act.How.STILL:
+	if act != null and _can_wait(act):
+		act = null
+	elif act != null and act.how != Act.How.STILL:
 		_do(act)
-	elif act == null and stage.on_foot() and not stage.hud.goals().is_empty():
+		return
+	if act == null and stage.on_foot() and _nearest_goal() != Vector2.INF:
 		_walk()
 	else:
 		let_go()
+
+func _look_around() -> void:
+	if stage.room == null:
+		return
+	for spot: Spot in stage.room.open_spots():
+		var id: int = spot.get_instance_id()
+		if not spot.optional or _times.has(id):
+			continue
+		var called: String = "%s in %s" % [spot.name, GameState.beat]
+		_times[id] = 0
+		detours[called] = detours.get(called, false)
+		spot.used.connect(func() -> void:
+			_times[id] += 1
+			detours[called] = true)
+
+func _is_tempting(spot: Spot) -> bool:
+	return spot.optional and curious and _times.get(spot.get_instance_id(), 0) < ENOUGH
+
+## for whoever does only what they must, or has had enough of this one.
+func _can_wait(act: Act) -> bool:
+	var spot: Spot = act.get_parent() as Spot
+	return spot != null and spot.optional and not _is_tempting(spot)
 
 func _use_menu(page: Control) -> void:
 	if page is WhoPage:
@@ -56,7 +89,11 @@ func _wanted_row(words: Array) -> int:
 func _nearest_goal() -> Vector2:
 	var at: Vector2 = stage.room.jack.position
 	var nearest: Vector2 = Vector2.INF
-	for goal: Vector2 in stage.hud.goals():
+	var goals: Array[Vector2] = []
+	for spot: Spot in stage.room.open_spots():
+		if _is_tempting(spot):
+			goals.append(spot.position)
+	for goal: Vector2 in (stage.hud.goals() if goals.is_empty() else goals):
 		if at.distance_to(goal) < at.distance_to(nearest):
 			nearest = goal
 	return nearest

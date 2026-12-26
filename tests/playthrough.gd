@@ -9,6 +9,7 @@ extends Node
 ##   resume   goes back to the title at some point in every scene and continues from the save
 ##   mash     presses everything at random for a while before every scene
 ##   skip     skips every scene that can be skipped
+##   curious  also does what nobody has to do
 ##   from=rain    starts at that scene
 ##   until=rain   stops after it
 ##   shots=C:/somewhere   saves what is on screen every two seconds. needs a window, so no --headless
@@ -59,6 +60,7 @@ func _ready() -> void:
 	_player.stage = _stage
 	_player.girl = _options.has("girl")
 	_player.skips = _options.has("skip")
+	_player.curious = _options.has("curious")
 	_player.dice = _dice
 	_player.names = _names
 	if not _option("from").is_empty():
@@ -146,6 +148,10 @@ func _finish() -> void:
 		problems.append("a name or the drawn road was lost")
 	if not _player.saw_the_map:
 		problems.append("the map was never there to look at")
+	if _options.has("curious"):
+		for detour: String in _player.detours:
+			if not _player.detours[detour]:
+				problems.append("never got to the %s" % detour)
 	if _options.has("resume") and _left_once.size() < Chapter.BEATS.size() - 2:
 		problems.append("only left and came back %d times" % _left_once.size())
 	if not _listener.heard.is_empty():
