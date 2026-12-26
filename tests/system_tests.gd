@@ -282,10 +282,10 @@ func _test_save_refuses_bad_files() -> void:
 		"not json": "hello",
 		"a list": "[1, 2, 3]",
 		"cut short": good.left(good.length() / 3),
-		"an edited number": good.replace("61.5", "99.5"),
-		"no checksum": good.replace("\"check\"", "\"chock\""),
+		"a number nobody can have": good.replace("61.5", "961.5"),
+		"no run": good.replace("\"run\"", "\"walk\""),
 		"an old layout": "{\"save_version\": 1, \"game_state\": {}}",
-		"a run that is a word": "{\"version\": 2, \"check\": \"\", \"run\": \"no\"}",
+		"a run that is a word": "{\"version\": 2, \"run\": \"no\"}",
 		"far too big": good + " ".repeat(SaveManager.MAX_BYTES),
 		"nested a thousand deep": "[".repeat(1000) + "]".repeat(1000),
 	}
@@ -298,9 +298,16 @@ func _test_save_refuses_bad_files() -> void:
 	_check("saves: refuses binary junk", SaveManager.load_game(1) == SaveManager.Health.DAMAGED)
 	_write("slot_1.json", good.replace("\"version\": 2", "\"version\": 3"))
 	_check("saves: a save from a later version is left alone", SaveManager.load_game(1) == SaveManager.Health.NEWER)
+	_write("slot_1.json", good.replace("61.5", "99.5").replace("\"ash\"", "\"moss\""))
+	_check("saves: one changed by hand is taken as it is", SaveManager.load_game(1) == SaveManager.Health.GOOD
+		and is_equal_approx(GameState.hunger, 99.5) and GameState.get_player_token("kitten_1") == "moss")
+	_write("slot_1.json", good.replace("\"version\": 2,", "\"version\": 2, \"check\": \"d41d8cd9\","))
+	_check("saves: so is one that still has a checksum in it", SaveManager.load_game(1) == SaveManager.Health.GOOD)
+	_write("slot_1.json", "\ufeff" + good.replace("\n", "\r\n"))
+	_check("saves: and one that went through notepad", SaveManager.load_game(1) == SaveManager.Health.GOOD)
 	SaveManager.erase(1)
 
-## a correct checksum is not enough: these are files somebody signed again after editing them.
+## what can be written into a file by hand, but not played.
 func _test_save_checks_every_field() -> void:
 	_clear_saves()
 	_a_run(5)

@@ -166,7 +166,7 @@ func _open_slot(slot: int) -> void:
 			else:
 				rows.append(Menu.press_row("go on from here", resume.bind(slot)))
 		SaveManager.Health.DAMAGED:
-			body = "this file was damaged or changed by hand, so it cannot be trusted. it is left where it is, in the saves folder."
+			body = "this file is damaged, or was changed into something that cannot be played. it is left where it is, in the saves folder."
 		SaveManager.Health.NEWER:
 			body = "a later version of the game wrote this. update the game to go on from it."
 	rows.append(Menu.press_row("forget this save", _confirm_forget.bind(slot)))

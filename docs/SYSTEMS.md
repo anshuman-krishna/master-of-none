@@ -36,9 +36,9 @@ Locked: one corner of it stays folded until chapter five.
 
 ## Saves
 
-Three slots of readable JSON in `user://saves`, written before every scene.
+Three slots of readable JSON in `user://saves`, written before every scene. They are meant to be opened: a name, a number or the scene to go on from can be changed in any text editor.
 
-A save is written beside the old one, read back, and only then swapped in, so a crash or a power cut at any step leaves one whole file, and the one before it stays as a second chance. A checksum catches damage and hand edits. What gets past it still has to describe a run that could have happened: known fields, known trades and letters, numbers in range, names that could have been typed. A file that fails is set aside, never overwritten, and the title screen says that the slot is damaged. One from a newer version is left alone.
+A save is written beside the old one, read back, and only then swapped in, so a crash or a power cut at any step leaves one whole file, and the one before it stays as a second chance. What is in a file has to describe a run that could have happened: known fields, known trades and letters, numbers in range, names that could have been typed. A file that fails is set aside, never overwritten, and the title screen says that the slot is damaged. One from a newer version is left alone.
 
 ## Settings
 

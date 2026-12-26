@@ -52,7 +52,7 @@ The keys and buttons can be changed in the settings. The rest of what is in ther
 - volume for everything, for music and for sounds
 - whether to ask before the hard scenes
 
-There are three saves. The game writes one before every scene, so leaving costs a scene at most.
+There are three saves. The game writes one before every scene, so leaving costs a scene at most. They are plain JSON, and one that was changed by hand still loads as long as it makes sense.
 
 ### Scope
 

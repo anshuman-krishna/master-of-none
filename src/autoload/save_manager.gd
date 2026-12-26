@@ -1,7 +1,7 @@
 extends Node
-## three slots of readable json. a save is written beside the old one, read back, and only then swapped
-## in, so losing power at any step leaves one whole file. the checksum catches damage and hand edits;
-## what gets past it still has to satisfy GameState.find_fault().
+## three slots of readable json, which anybody may open and change. a save is written beside the old one,
+## read back, and only then swapped in, so losing power at any step leaves one whole file. whatever is in
+## a file, it has to satisfy GameState.find_fault() before it is used.
 
 enum Health { EMPTY, GOOD, RESTORED, DAMAGED, NEWER }
 
@@ -25,7 +25,7 @@ func save_game() -> bool:
 		return false
 	file.store_string(text)
 	file.close()
-	if _read(fresh)["health"] != Health.GOOD:
+	if FileAccess.get_file_as_string(fresh) != text or _read(fresh)["health"] != Health.GOOD:
 		push_error("save_manager: %s did not read back, keeping the old save" % fresh)
 		return false
 	return _swap_in(fresh)
@@ -96,12 +96,7 @@ func _swap_in(fresh: String) -> bool:
 	return error == OK
 
 func _pack(run: Dictionary) -> String:
-	# json has one kind of number, so the checksum is taken from what a reader will see
-	var as_read: Dictionary = JSON.parse_string(JSON.stringify(run, "", true, true))
-	return JSON.stringify({"version": VERSION, "check": _checksum(as_read), "run": as_read}, "\t", false, true)
-
-func _checksum(run: Dictionary) -> String:
-	return JSON.stringify(run, "", true, true).sha256_text()
+	return JSON.stringify({"version": VERSION, "run": run}, "\t", false, true)
 
 func _read(path: String) -> Dictionary:
 	if not FileAccess.file_exists(path):
@@ -124,6 +119,6 @@ func _read(path: String) -> Dictionary:
 		return {"health": Health.NEWER, "run": {}}
 	if version != float(VERSION) or not parsed.get("run") is Dictionary:
 		return damaged
-	if parsed.get("check") != _checksum(parsed["run"]) or not GameState.find_fault(parsed["run"]).is_empty():
+	if not GameState.find_fault(parsed["run"]).is_empty():
 		return damaged
 	return {"health": Health.GOOD, "run": parsed["run"]}
