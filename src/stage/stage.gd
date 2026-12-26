@@ -122,7 +122,8 @@ func say(id: String, flows: bool = false) -> void:
 func open_box(flows: bool = false) -> Speech:
 	var box: Speech = Speech.new()
 	box.flows = flows
-	box.on_top = room != null and _close_up == null and room.jack != null and room.on_screen(room.jack.position).y > 150.0
+	# while his legs are free the floor has to stay in sight
+	box.on_top = _close_up == null and room != null and room.jack != null and (flows or room.on_screen(room.jack.position).y > 150.0)
 	speech.add_child(box)
 	return box
 

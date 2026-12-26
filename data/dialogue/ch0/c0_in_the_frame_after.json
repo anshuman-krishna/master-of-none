@@ -1,0 +1,13 @@
+{
+  "id": "c0_in_the_frame_after",
+  "chapter": 0,
+  "location": "home_bedroom",
+  "nodes": [
+    { "type": "say", "id": "n01", "speaker": "father", "portrait": "father_neutral", "text": "five of them.", "next": "n02" },
+    { "type": "say", "id": "n02", "speaker": "mother", "portrait": "mother_neutral", "text": "we can't feed what we've got.", "next": "n03" },
+    { "type": "branch", "id": "n03", "flag": "kept_back", "if_true": "n04", "if_false": "n05" },
+    { "type": "say", "id": "n04", "speaker": "jack", "portrait": "jack16_neutral", "text": "they had mine.", "next": "n06" },
+    { "type": "mute", "id": "n05", "speaker": "jack", "portrait": "jack16_neutral", "hold_ms": 1800, "next": "n06" },
+    { "type": "end", "id": "n06" }
+  ]
+}

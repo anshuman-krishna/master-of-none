@@ -1,12 +1,15 @@
 {
   "id": "c0_in_the_frame",
   "chapter": 0,
-  "location": "home_bedroom",
+  "location": "home_kitchen",
   "nodes": [
     { "type": "say", "id": "n01", "speaker": "father", "portrait": "father_neutral", "text": "how long.", "next": "n02" },
-    { "type": "say", "id": "n02", "speaker": "mother", "portrait": "mother_neutral", "text": "under our roof. after the year we've had.", "next": "n03" },
-    { "type": "say", "id": "n03", "speaker": "father", "portrait": "father_neutral", "text": "cats are bad luck.", "next": "n04" },
-    { "type": "say", "id": "n04", "speaker": "mother", "portrait": "mother_neutral", "text": "and who pays. who do you think pays for all of it.", "next": "n05" },
-    { "type": "end", "id": "n05" }
+    { "type": "mute", "id": "n02", "speaker": "jack", "portrait": "jack16_neutral", "hold_ms": 1600, "next": "n03" },
+    { "type": "say", "id": "n03", "speaker": "mother", "portrait": "mother_neutral", "text": "you sit right there. every night.", "next": "n04" },
+    { "type": "say", "id": "n04", "speaker": "father", "portrait": "father_neutral", "text": "and where were you.", "next": "n05" },
+    { "type": "say", "id": "n05", "speaker": "mother", "portrait": "mother_neutral", "text": "where am i ever.", "next": "n06" },
+    { "type": "say", "id": "n06", "speaker": "father", "portrait": "father_neutral", "text": "bad luck. i said so last time.", "next": "n07" },
+    { "type": "say", "id": "n07", "speaker": "mother", "portrait": "mother_neutral", "text": "as if we were short of it.", "next": "n08" },
+    { "type": "end", "id": "n08" }
   ]
 }
