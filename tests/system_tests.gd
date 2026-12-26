@@ -715,6 +715,14 @@ func _test_volumes_are_heard() -> void:
 	Sound.silence(0.0)
 	await _expect_sound("silence is really silent", false)
 	Settings.put("sfx_volume", 1.0)
+	get_tree().paused = true
+	Sound.bed("rain", 0.0)
+	Sound.hush("rain", 60.0)
+	Sound.play("first")
+	await _expect_sound("what nobody holds on to any more is heard", true)
+	Sound.silence(0.05)
+	await _expect_sound("and a cut ends it, even in a pause", false)
+	get_tree().paused = false
 	var tone: AudioStreamPlayer = _steady_tone()
 	var full: float = await _loudest()
 	Settings.put("master_volume", 0.25)
