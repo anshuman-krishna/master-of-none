@@ -119,7 +119,7 @@ func _draw() -> void:
 	var act: Act = Act.newest()
 	if act != null and act.lasted >= act.hint_after:
 		if not act.other.is_empty():
-			_draw_prompt(act.other_at, _names(act.other_by), act.other, 0.0, Palette.CONCRETE)
+			_draw_prompt(act.other_at, _names(act.other_by), act.other, 0.0, Palette.ASH)
 		_draw_prompt(act.at, _how_to(act), act.verb, act.progress)
 	elif act == null and _is_lost():
 		var verb: String = "where to go" if is_pointing() else "walk"
@@ -203,7 +203,7 @@ func _draw_prompt(at: Vector2, keys: String, verb: String, progress: float = 0.0
 	var face: Lettering.Face = Lettering.Face.SPOKEN
 	var r: Rect2 = _frame(at, keys, verb)
 	var cap: float = _cap(keys)
-	draw_rect(r.grow_individual(3, 2, 3, 2), Color(Palette.NIGHT, 0.8))
+	draw_rect(r.grow_individual(3, 2, 3, 2), Color(Palette.NIGHT, 0.88))
 	if cap > 0.0:
 		var key: Rect2 = Rect2(r.position, Vector2(cap, r.size.y))
 		draw_rect(key, Palette.PALE_STEEL if ink == Palette.FROST else ink)

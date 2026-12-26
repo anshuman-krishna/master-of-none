@@ -12,6 +12,7 @@ const CELL: Vector2i = Vector2i(8, 9)
 const SPACE: int = 3
 ## digits are all as wide as each other, so that numbers stand under each other.
 const DIGIT: int = 5
+const WAIST: int = 4
 
 static var _faces: Dictionary = {}
 static var _plain: FontVariation
@@ -63,9 +64,10 @@ static func draw(on: CanvasItem, at: Vector2, line: String, face: Face, color: C
 		if glyph == null:
 			on.draw_char(ThemeDB.fallback_font, Vector2(pen, y + 7 * by), line[i], 8 * by, color)
 		elif italic:
-			for third: int in range(3):
-				var slice: Rect2 = Rect2(glyph.position + Vector2(0, third * 3), Vector2(glyph.size.x, minf(3, glyph.size.y - third * 3)))
-				on.draw_texture_rect_region(data["sheet"], Rect2(Vector2(pen + (2 - third) * by, y + third * 3 * by), slice.size * by), slice, color)
+			# they lean by one pixel and no more, or they run into each other
+			for half: int in range(2):
+				var slice: Rect2 = Rect2(glyph.position + Vector2(0, half * WAIST), Vector2(glyph.size.x, WAIST if half == 0 else glyph.size.y - WAIST))
+				on.draw_texture_rect_region(data["sheet"], Rect2(Vector2(pen + (1 - half) * by, y + half * WAIST * by), slice.size * by), slice, color)
 		else:
 			on.draw_texture_rect_region(data["sheet"], Rect2(Vector2(pen, y), glyph.size * by), glyph, color)
 		pen += _advance(line[i], face, by)

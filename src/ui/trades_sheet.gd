@@ -30,7 +30,7 @@ func _draw() -> void:
 	var pen: Vector2 = r.position + Vector2(12, 9)
 	for id: String in ids:
 		var level: int = SkillSystem.get_level(id)
-		var ink: Color = Palette.EMBER if id == lit else (Palette.INK if level > 0 else Palette.ASH)
+		var ink: Color = Palette.EMBER if id == lit else (Palette.INK if level > 0 else Palette.STONE)
 		Lettering.draw(self, pen, SkillSystem.get_display_name(id), face, ink)
 		var bar: Rect2 = Rect2(pen.x + 90 * Lettering.scale(), pen.y + line * 0.5 - 3, wide - 24 - 118 * Lettering.scale(), 4)
 		draw_rect(bar, Palette.PALE_STEEL)
